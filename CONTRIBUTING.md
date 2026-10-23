@@ -38,13 +38,6 @@ If you hit conflicts, an AI assistant (Claude Code, Codex) is good at resolving 
 file. Ask it to *explain* each conflict and keep both sides' intent. Never resolve a conflict
 with `--force` or by deleting someone else's changes.
 
-## Who owns what
-
-- **Lens and UI** (Winxon): `src/pages/index.astro`, `src/components/*`
-- **Math and education** (Chenchen): `src/pages/learn.astro`, plus any new `src/components/learn/*`
-
-Touching someone else's area is fine. Mention it in the PR so they can review.
-
 ## Before you open a PR
 
 - `npm run build` passes locally
