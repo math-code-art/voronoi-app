@@ -1,0 +1,99 @@
+---
+// Educational layer — the math behind the lens.
+// OWNER: Chenchen (branch `feature/math-content`). Each section below is a stub with
+// the outline agreed in the kickoff meeting; replace the `.stub` blocks with real
+// content. Keep the reading level museum-friendly: one idea per section, a picture
+// or a live mini-demo before any formula.
+import Layout from '../layouts/Layout.astro';
+
+const sections = [
+  {
+    id: 'seeds',
+    kicker: '01',
+    title: 'Seeds',
+    question: 'Where do the points come from?',
+    outline: [
+      'A Voronoi diagram starts from a set of points called seeds (or generators).',
+      'Uniform random seeds vs. seeds placed by a density field.',
+      'How VoroLens builds its density: darkness (w_b) + edges (w_e) of the image.',
+    ],
+  },
+  {
+    id: 'cells',
+    kicker: '02',
+    title: 'Cells',
+    question: 'Which seed owns this spot?',
+    outline: [
+      'Each cell is every location closer to its seed than to any other seed.',
+      'Cell borders are perpendicular bisectors between neighbouring seeds.',
+      'Colouring a cell with the image colour at its seed is what makes the mosaic.',
+    ],
+  },
+  {
+    id: 'alterations',
+    kicker: '03',
+    title: 'Alterations',
+    question: 'What happens when the seeds move?',
+    outline: [
+      'Lloyd relaxation: move every seed to the centre of its cell, then repeat.',
+      'Why a few steps look organic and many steps drift toward a regular honeycomb.',
+      'Masking: restricting the mosaic to one object (the SAM tab).',
+    ],
+  },
+];
+---
+<Layout title="Learn" description="The math behind VoroLens: seeds, cells, and how the cells change.">
+  <section class="section">
+    <div class="container narrow">
+      <p class="section-label">The math behind the lens</p>
+      <h1>How a <span class="grad">Voronoi mosaic</span> is made</h1>
+      <p class="lede">
+        Three ideas build every picture on the Lens page. Each section here explains one of them.
+      </p>
+
+      <ol class="toc">
+        {sections.map((s) => <li><a href={`#${s.id}`}><span>{s.kicker}</span>{s.title}</a></li>)}
+      </ol>
+
+      {sections.map((s) => (
+        <article class="topic" id={s.id}>
+          <p class="topic__kicker">{s.kicker}</p>
+          <h2>{s.title}</h2>
+          <p class="topic__q">{s.question}</p>
+          <div class="stub">
+            <p class="stub__label">Draft outline</p>
+            <ul>{s.outline.map((o) => <li>{o}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .narrow { max-width: 760px; }
+  h1 { margin-bottom: 0.75rem; }
+  .lede { color: var(--text); margin-bottom: 1.5rem; }
+
+  .toc { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.5rem; list-style: none; }
+  .toc a {
+    display: inline-flex; gap: 0.5rem; align-items: baseline;
+    font-family: var(--font-mono); font-size: 0.8rem; color: var(--text);
+    padding: 0.4rem 0.8rem; border: 1px solid var(--border-2); border-radius: 999px; background: var(--bg);
+    transition: border-color var(--dur-fast), color var(--dur-fast);
+  }
+  .toc a span { color: var(--accent); font-size: 0.7rem; }
+  .toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+  .topic { padding: 2rem 0; border-top: 1px solid var(--border); scroll-margin-top: calc(var(--nav-h) + 1rem); }
+  .topic__kicker { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); margin-bottom: 0.25rem; }
+  .topic__q { font-family: var(--font-serif); font-size: 1.3rem; color: var(--text); margin: 0.35rem 0 1rem; }
+
+  .stub {
+    border: 1px dashed var(--border-2); border-left: 3px solid var(--gold);
+    border-radius: var(--radius); background: var(--surface); padding: 0.9rem 1.1rem;
+  }
+  .stub__label { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .stub ul { list-style: disc; padding-left: 1.1rem; color: var(--muted); font-size: 0.92rem; }
+  .stub li + li { margin-top: 0.25rem; }
+</style>

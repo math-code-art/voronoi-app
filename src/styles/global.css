@@ -1,0 +1,226 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap');
+
+/* ─── Tokens ─────────────────────────────────────────────────── */
+:root {
+  /* Background layers */
+  --bg:         #ffffff;
+  --surface:    #f5f8fc;
+  --surface-2:  #eaf1f9;
+  --border:     #dde6f0;
+  --border-2:   #c5d3e3;
+
+  /* UCLA brand palette (official values from brand.ucla.edu — confirm against the
+     hex codes shared in Slack and adjust here; everything else reads these tokens). */
+  --ucla-blue:          #2774AE;
+  --ucla-darker-blue:   #005587;
+  --ucla-darkest-blue:  #003B5C;
+  --ucla-lighter-blue:  #8BB8E8;
+  --ucla-lightest-blue: #DAEBFE;
+  --ucla-gold:          #FFD100;
+  --ucla-darker-gold:   #FFC72C;
+  --ucla-darkest-gold:  #FFB81C;
+
+  /* Accent — UCLA blue carries text/links (AA on white); gold is a fill/highlight
+     colour only (it fails contrast as text on white), paired with darkest blue text. */
+  --accent:     var(--ucla-blue);
+  --accent-strong: var(--ucla-darker-blue);
+  --accent2:    #C99700;               /* gold darkened for the gradient's text end */
+  --accent-dim: rgba(39,116,174,0.10);
+  --gold:       var(--ucla-gold);
+  --on-gold:    var(--ucla-darkest-blue);
+
+  /* Text */
+  --text:   #0f2233;
+  --muted:  #4a5a6a;
+  --faint:  #d6e2ee;
+
+  /* Fonts */
+  --font-mono:  'IBM Plex Mono', 'Cascadia Code', monospace;
+  --font-body:  'DM Sans', system-ui, sans-serif;
+  --font-serif: 'DM Serif Display', Georgia, serif;
+
+  /* Layout */
+  --radius:  6px;
+  --nav-h:   58px;
+  --max-w:   1080px;
+
+  /* Motion */
+  --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:   cubic-bezier(0.4, 0, 1, 1);
+  --dur-fast:  120ms;
+  --dur-mid:   220ms;
+  --dur-slow:  400ms;
+}
+
+/* ─── Reset ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+
+  /* Subtle dot-grid background — references graph paper / coordinate planes */
+  background-image: radial-gradient(circle, var(--faint) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-attachment: fixed;
+}
+a { color: inherit; text-decoration: none; }
+img, video { max-width: 100%; display: block; }
+ul { list-style: none; }
+
+/* ─── Type scale ─────────────────────────────────────────────── */
+h1 {
+  font-family: var(--font-mono);
+  font-size: clamp(1.9rem, 5vw, 3rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+h2 {
+  font-family: var(--font-mono);
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+h3 {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+p { color: var(--muted); line-height: 1.75; }
+p.prominent { color: var(--text); font-size: 1.05rem; }
+code, pre {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+/* ─── Layout ─────────────────────────────────────────────────── */
+.container { max-width: var(--max-w); margin: 0 auto; padding: 0 1.5rem; }
+.section    { padding: 4.5rem 0; }
+.section-sm { padding: 2.5rem 0; }
+
+/* ─── Gradient text — UCLA blue→gold sweep ── */
+.grad {
+  background: linear-gradient(120deg, var(--accent) 0%, var(--accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Tags ───────────────────────────────────────────────────── */
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--border-2);
+  color: var(--muted);
+  background: var(--surface);
+}
+
+/* ─── Buttons ────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.35rem;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: opacity var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-mid) var(--ease-out);
+  cursor: pointer;
+  border: none;
+  white-space: nowrap;
+}
+.btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(39,116,174,0.18);
+}
+.btn-primary:hover {
+  box-shadow: 0 6px 20px rgba(39,116,174,0.28);
+}
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border-2);
+  color: var(--text);
+}
+.btn-ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ─── Card ───────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color var(--dur-mid) var(--ease-out),
+              transform var(--dur-mid) var(--ease-out),
+              box-shadow var(--dur-mid) var(--ease-out);
+  position: relative;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(39,116,174,0.05) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity var(--dur-mid) var(--ease-out);
+  pointer-events: none;
+}
+.card:hover {
+  border-color: rgba(39,116,174,0.35);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(23,23,28,0.08), 0 0 0 1px rgba(39,116,174,0.14);
+}
+.card:hover::before { opacity: 1; }
+
+/* ─── Divider ────────────────────────────────────────────────── */
+hr { border: none; border-top: 1px solid var(--border); }
+
+/* ─── Grids ──────────────────────────────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.25rem; }
+
+/* ─── Section label (mono kicker above headings) ─────────────── */
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+}
+
+/* ─── Animated entry ─────────────────────────────────────────── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fade-up var(--dur-slow) var(--ease-out) both;
+}
