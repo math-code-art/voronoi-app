@@ -1,0 +1,66 @@
+<div class="lloyd" data-lloyd>
+  <div class="lloyd-heading"><h4>Lloyd relaxation</h4><p>Move each seed to its cell’s center, then redraw the cells.</p></div>
+  <div class="lloyd-views">
+    <figure><figcaption>Before</figcaption><canvas data-before width="600" height="300" role="img" aria-label="Before Lloyd: hollow sites, filled cell centroids, and movement arrows."></canvas></figure>
+    <span class="between" aria-hidden="true">→</span>
+    <figure><figcaption>After one step</figcaption><canvas data-after width="600" height="300" role="img" aria-label="After one Lloyd step: cells are rebuilt around the moved seeds."></canvas></figure>
+  </div>
+  <p class="legend"><span class="hollow" aria-hidden="true"></span> Original seed <span class="solid" aria-hidden="true"></span> <span data-target-label>Cell center</span> <span aria-hidden="true">↗</span> Movement</p>
+  <p class="caption" data-lloyd-caption>Illustrative geometry, independent of the sample photograph.</p>
+</div>
+<script>
+  import { canvas, partition, centroid, trace, type Point } from './tutorial-pipeline';
+  import { MOVEMENT_EVENT, type Movement } from './tutorial-state';
+  document.querySelectorAll<HTMLElement>('[data-lloyd]').forEach(root => {
+    const css = getComputedStyle(root), token = (name: string) => css.getPropertyValue(name).trim();
+    const sites: Point[] = [{x:35,y:30},{x:76,y:40},{x:152,y:20},{x:249,y:40},{x:40,y:95},{x:119,y:77},{x:180,y:100},{x:259,y:92},{x:83,y:128},{x:228,y:135}];
+    const cells = partition(sites, 300, 150), centers = cells.map(centroid);
+    const sample = [cells, partition(centers, 300, 150)].map((view, index) => {
+      const frame = canvas(600, 300), c = frame.getContext('2d')!; c.scale(2, 2);
+      c.fillStyle = token('--bg'); c.fillRect(0, 0, 300, 150);
+      for (const cell of view) { trace(c, cell.polygon); c.strokeStyle = token('--border-2'); c.lineWidth = .8; c.stroke(); }
+      sites.forEach((site, i) => {
+        const center = centers[i];
+        c.strokeStyle = token('--muted'); c.lineWidth = .8;
+        if (!index) {
+          c.beginPath(); c.moveTo(site.x, site.y); c.lineTo(center.x, center.y); c.stroke();
+          const a = Math.atan2(center.y - site.y, center.x - site.x);
+          if (Math.hypot(center.x - site.x, center.y - site.y) > 4) {
+            c.beginPath(); c.moveTo(center.x - 4*Math.cos(a-.4), center.y - 4*Math.sin(a-.4)); c.lineTo(center.x, center.y); c.lineTo(center.x - 4*Math.cos(a+.4), center.y - 4*Math.sin(a+.4)); c.stroke();
+          }
+        }
+        c.beginPath(); c.arc(site.x, site.y, 2.8, 0, Math.PI*2); c.stroke();
+        c.beginPath(); c.arc(center.x, center.y, 2.3, 0, Math.PI*2); c.fillStyle = token('--accent'); c.fill();
+      });
+      return frame;
+    });
+    function display(frames: HTMLCanvasElement[], caption: string, live = false) {
+      root.querySelectorAll<HTMLCanvasElement>('canvas').forEach((output, i) => {
+        output.width = frames[i].width; output.height = frames[i].height;
+        output.getContext('2d')!.drawImage(frames[i], 0, 0);
+        output.setAttribute('aria-label', `${i ? 'After one Lloyd step' : 'Before Lloyd, showing movement arrows'}. ${caption}`);
+      });
+      root.querySelector('[data-lloyd-caption]')!.textContent = caption;
+      root.querySelector('[data-target-label]')!.textContent = live ? 'Moved seed' : 'Cell center';
+    }
+    display(sample, 'Illustrative geometry, independent of the sample photograph.');
+    window.addEventListener(MOVEMENT_EVENT, event => {
+      const movement = (event as CustomEvent<Movement | null>).detail;
+      if (movement) display(movement.frames, movement.caption, true);
+      else display(sample, 'Illustrative geometry. A before/after pair is available after a live Lloyd step.');
+    });
+  });
+</script>
+<style>
+  .lloyd { border-top: 1px solid var(--border); padding-top: 1.2rem; }
+  .lloyd-heading { display: flex; gap: 1rem; flex-wrap: wrap; align-items: baseline; margin-bottom: .8rem; }
+  h4 { font: .85rem var(--font-mono); } p { font-size: .78rem; }
+  .lloyd-views { display: grid; grid-template-columns: 1fr 25px 1fr; align-items: center; gap: .6rem; }
+  figure { min-width: 0; } figcaption { font: .62rem var(--font-mono); color: var(--muted); margin-bottom: .4rem; }
+  canvas { width: 100%; height: 150px; object-fit: contain; border: 1px solid var(--border); display: block; background: var(--bg); }
+  .between { text-align: center; color: var(--accent-strong); }
+  .legend, .caption { font: .6rem/1.8 var(--font-mono); margin-top: .5rem; }
+  .hollow, .solid { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 .2rem 0 .5rem; }
+  .hollow { border: 1px solid var(--muted); margin-left: 0; } .solid { background: var(--accent); }
+  @media (max-width: 620px) { .lloyd-views { grid-template-columns: 1fr 16px 1fr; gap: .3rem; } canvas { height: 100px; } }
+</style>
