@@ -12,12 +12,13 @@ export * from './sampling.js';
 export * from './partition.js';
 export * from './lloyd.js';
 export * from './render.js';
+export * from './styles.js';
 
 export function createMosaic() {
   const s = {
     W: 0, H: 0, npx: 0, rgba: null,
     lum: null, edge: null, dens: null, cdf: null, label: null,
-    mask: null, wb: 0.6, we: 0.4,
+    mask: null, wb: 0.6, we: 0.4, style: null,
     seedX: new Float32Array(0), seedY: new Float32Array(0), n: 0,
     colors: null, grid: null, acc: null,
   };
@@ -37,6 +38,7 @@ export function createMosaic() {
     // Restrict sampling, labels and rendering to mask[i] = 1 (null = whole image).
     setMask(mask) { s.mask = mask; },
     setWeights(wb, we) { s.wb = wb; s.we = we; },
+    setStyle(style) { s.style = style; },
     updateDensity() { computeDensity(s.lum, s.edge, s.wb, s.we, s.mask, s.dens, s.cdf); },
 
     resample(N, rand) {
@@ -59,6 +61,6 @@ export function createMosaic() {
       return t;
     },
 
-    render(out) { return renderMosaic(s.grid, s.colors, s.W, s.H, out, s.mask); },
+    render(out) { return renderMosaic(s.grid, s.colors, s.W, s.H, out, s.mask, s.style); },
   };
 }

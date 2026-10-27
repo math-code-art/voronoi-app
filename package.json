@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.0",
-    "astro": "^4.5.0"
+    "astro": "^4.5.0",
+    "d3-delaunay": "^6.0.4"
   },
   "devDependencies": {
     "vitest": "^2.1.9"
