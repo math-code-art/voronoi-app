@@ -1,0 +1,63 @@
+---
+// Style preset chips (native radios, so arrow keys work). The owning demo listens for
+// `change` on the radios named `${prefix}-preset` and applies presetById(value).
+import { PRESETS } from '../lib/presets.js';
+
+interface Props { prefix: string }
+const { prefix } = Astro.props;
+---
+<fieldset class="presets">
+  <legend class="presets__legend">Style</legend>
+  <div class="presets__chips">
+    {PRESETS.map((p, i) => (
+      <label class="preset" title={p.hint}>
+        <input type="radio" name={`${prefix}-preset`} value={p.id} checked={i === 0} autocomplete="off" />
+        <span class={`preset__swatch preset__swatch--${p.id}`} aria-hidden="true"></span>
+        {p.label}
+      </label>
+    ))}
+  </div>
+  <p class="presets__hint" id={`${prefix}-preset-hint`} aria-live="polite">{PRESETS[0].hint}</p>
+</fieldset>
+
+<style>
+  .presets { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .presets__legend {
+    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 0.45rem; padding: 0;
+  }
+  .presets__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .preset {
+    position: relative; display: inline-flex; align-items: center; gap: 0.45rem;
+    font-family: var(--font-mono); font-size: 0.74rem; color: var(--text); cursor: pointer;
+    padding: 0.4rem 0.7rem 0.4rem 0.45rem; min-height: 2.1rem;
+    border: 1px solid var(--border-2); border-radius: 999px; background: var(--bg);
+    transition: border-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
+  }
+  .preset:hover { border-color: var(--accent); }
+  .preset input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .preset:has(input:checked) { background: var(--gold); border-color: var(--gold); color: var(--on-gold); font-weight: 600; }
+  .preset:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Tiny previews of each look. */
+  .preset__swatch { width: 1.15rem; height: 1.15rem; border-radius: 50%; flex: none; border: 1px solid rgba(0,0,0,0.15); }
+  .preset__swatch--mosaic { background: conic-gradient(var(--ucla-blue) 0 30%, var(--ucla-lighter-blue) 0 55%, var(--ucla-darkest-blue) 0 80%, var(--ucla-gold) 0); }
+  .preset__swatch--glass {
+    background: conic-gradient(#c0392b 0 33%, var(--ucla-blue) 0 66%, var(--ucla-gold) 0);
+    box-shadow: inset 0 0 0 2px #181a22; border-color: #181a22;
+  }
+  .preset__swatch--tiles {
+    background:
+      linear-gradient(90deg, transparent 45%, #efe9dc 45% 55%, transparent 55%),
+      linear-gradient(0deg, transparent 45%, #efe9dc 45% 55%, transparent 55%),
+      conic-gradient(var(--ucla-blue) 0 25%, var(--ucla-lighter-blue) 0 50%, var(--ucla-darker-blue) 0 75%, var(--ucla-lightest-blue) 0);
+  }
+  .preset__swatch--lowpoly {
+    background:
+      linear-gradient(135deg, var(--ucla-darker-blue) 50%, transparent 50%),
+      linear-gradient(45deg, var(--ucla-gold) 50%, var(--ucla-blue) 50%);
+  }
+  .preset__swatch--honeycomb { background: radial-gradient(circle at 35% 35%, #ffec96, var(--ucla-darkest-gold) 60%, #8a5a00); }
+
+  .presets__hint { font-size: 0.72rem; color: var(--muted); margin: 0.45rem 0 0; min-height: 1.2em; }
+</style>
