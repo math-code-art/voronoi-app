@@ -45,6 +45,7 @@ const presets = [
         <input type="file" id="sam-file" accept="image/*" />
       </label>
       <button type="button" class="vdemo__download" id="sam-download">Download mosaic</button>
+      <button type="button" class="vdemo__ghost" id="sam-clear">Clear selection</button>
       <output id="sam-filename">sample 1</output>
     </div>
     <p class="vdemo__priv">
@@ -76,7 +77,7 @@ const presets = [
     </details>
 
     <div class="vdemo__buttons">
-      <button type="button" id="sam-clear">Clear selection</button>
+      <button type="button" id="sam-multi" aria-pressed="false">Select multiple</button>
       <button type="button" id="sam-grow">Grow</button>
       <button type="button" id="sam-relax">Relax &times;1</button>
       <button type="button" id="sam-breathe" aria-pressed="false">Breathe</button>
@@ -84,8 +85,8 @@ const presets = [
       <label class="vdemo__chk"><input type="checkbox" id="sam-showpts" /> Show points</label>
     </div>
     <p class="vdemo__hint">
-      Click an object to add it; click more objects to mosaic several at once.
-      <em>Clear selection</em> starts over.
+      Click an object to mosaic it; clicking another switches to that one. Turn on
+      <em>Select multiple</em> to mosaic several objects at once. <em>Clear selection</em> starts over.
     </p>
   </div>
 </div>
@@ -360,14 +361,32 @@ const presets = [
         document.body.appendChild(a); a.click(); a.remove();
       });
 
-      // Click an object to add it to the selection; click more objects to mosaic several at once.
+      // Click an object to select it. By default a click replaces the selection; with
+      // "Select multiple" on, it adds to it and every selected object is mosaicked.
+      const multiBtn = document.getElementById('sam-multi');
+      let multiSelect = false;
+      const samLive = () => useSam && samReady && samEncoded && worker;
+
       mosCanvas.addEventListener('click', (e) => {
         const rect = mosCanvas.getBoundingClientRect();
         const x = Math.min(W - 1, Math.max(0, (e.clientX - rect.left) / rect.width * W));
         const y = Math.min(H - 1, Math.max(0, (e.clientY - rect.top) / rect.height * H));
-        prompts.push({ x, y }); objectMasks.push(null);
-        if (useSam && samReady && samEncoded && worker) { motion.stop(); setStatus('Segmenting…'); sendDecode(prompts.length - 1); }
+        if (multiSelect) { prompts.push({ x, y }); objectMasks.push(null); }
+        else { generation++; prompts = [{ x, y }]; objectMasks = [null]; samMask = null; }   // drop masks still in flight
+        if (samLive()) { motion.stop(); setStatus('Segmenting…'); sendDecode(prompts.length - 1); }
         else fullUpdate();   // disc placeholder feedback until the model is ready
+      });
+
+      // Turning multi-select off keeps only the most recent object.
+      multiBtn.addEventListener('click', () => {
+        multiSelect = !multiSelect;
+        multiBtn.setAttribute('aria-pressed', String(multiSelect));
+        if (multiSelect || prompts.length <= 1) return;
+        generation++;
+        prompts = prompts.slice(-1); objectMasks = objectMasks.slice(-1);
+        rebuildUnion();
+        if (!objectMasks[0] && samLive()) { setStatus('Segmenting…'); sendDecode(0); }
+        fullUpdate();
       });
 
       document.getElementById('sam-clear').addEventListener('click', () => {
@@ -431,6 +450,13 @@ const presets = [
   }
   .vdemo__file:hover, .vdemo__download:hover { opacity: 0.88; }
   .vdemo__file input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .vdemo__ghost {
+    font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
+    color: var(--text); background: var(--bg);
+    border: 1px solid var(--border-2); border-radius: 5px; padding: 0.42rem 0.75rem;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .vdemo__ghost:hover { border-color: var(--accent); color: var(--accent); }
   #sam-filename { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
   .vdemo__priv { font-size: 0.68rem; color: var(--muted); margin: -0.3rem 0 0; }
 
