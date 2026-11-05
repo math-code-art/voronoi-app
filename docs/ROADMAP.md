@@ -14,7 +14,7 @@ Ported from math-code-art.github.io/vorolens.
 - Adaptive sampling: luminance + Sobel density → weighted seeds → Voronoi → Lloyd relaxation
 - SAM tab: SlimSAM in a Web Worker, so visitors can click an object and mosaic only that object
 - Upload / download, sliders for `w_b`, `w_e`, `N`
-- UCLA blue/gold palette, Learn page stubs for the math content
+- UCLA blue/gold palette, original education stubs (since retired in favor of Tutorial)
 
 Limits: the two demos copy the same ~250-line engine, rendering is CPU-only at 512 px, the
 UI speaks in parameters (`w_b`) instead of plain language, and it's built for a laptop, not a kiosk.
@@ -26,13 +26,13 @@ UI speaks in parameters (`w_b`) instead of plain language, and it's built for a 
 Goal: a polished page that a 10-year-old and a mathematician both enjoy in 2 minutes.
 
 ### Engine
-- **One shared engine** (`src/lib/voronoi/`): density, sampling, nearest-seed, Lloyd. Both tabs and the Learn page import it.
+- **One shared engine** (`src/lib/voronoi/`): density, sampling, nearest-seed, Lloyd. Both Lens tabs import it; Tutorial will consume the same computation’s process data.
 - **Move compute into a worker** so sliders never stutter, and raise the mosaic to 1024 px or more.
 
 ### Make the math visible (Winxon + Chenchen)
 - **Animated relaxation.** Seeds glide toward their centroids instead of jumping, so visitors *see* the cells settle. Add a play/pause "breathe" toggle.
 - **Grow mode.** Seeds appear one at a time, so the mosaic builds itself in front of you.
-- **Learn page with live mini-demos.** *Seeds*: drag a few points. *Cells*: watch bisectors form. *Alterations*: step Lloyd by hand. Each section is one interactive figure plus three sentences.
+- **Tutorial connected to Lens outputs.** Explain the visitor’s current image, mode, mask, style, parameters, and intermediate geometry from the same Lens computation. Keep mathematical detail optional; do not generate an unrelated point set.
 
 ### Nature connections, for younger visitors (from the kickoff meeting)
 - **"Where's Voronoi?" gallery.** Photos of a honeycomb, dragonfly wing, giraffe skin, leaf veins, cracked mud, and plant cells. Tap one to overlay the Voronoi diagram that fits it.
@@ -42,7 +42,7 @@ Goal: a polished page that a 10-year-old and a mathematician both enjoy in 2 min
 Plain-language presets that sit above the raw sliders, which move to an "Advanced" drawer:
 - **Stained glass:** dark lead lines between cells
 - **Tile mosaic:** grout gaps with slight colour jitter
-- **Low-poly:** the Delaunay triangulation, Voronoi's dual. It pairs nicely with a Learn section.
+- **Low-poly:** the Delaunay triangulation, Voronoi's dual. It pairs nicely with a Tutorial section.
 - **Honeycomb:** heavy relaxation in gold and amber
 
 ### Museum-ready
@@ -70,7 +70,7 @@ Goal: an installation, not just a page. Pick 1–2 of these for August 2027 depe
 | When | Milestone |
 | --- | --- |
 | Nov 2026 (next meeting) | Repo live, everyone invited, Chenchen's `feature/math-content` branch open, palette confirmed against Slack hex codes |
-| Dec 2026 – Jan 2027 | Shared engine refactor, animated relaxation, Learn mini-demos |
+| Dec 2026 – Jan 2027 | Shared engine refactor, animated relaxation, Tutorial process explanations |
 | Feb – Mar 2027 | Nature gallery + game, style presets, kiosk mode |
 | Apr 2027 | **v1 freeze.** Test on museum hardware, choose v2 stretch item(s) |
 | May – Jul 2027 | v2 stretch build, content proofreading, museum review |

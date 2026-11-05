@@ -25,8 +25,12 @@ npm run build      # static site in dist/
 | `src/components/VoronoiMosaicDemo.astro` | Density → sampling → Voronoi → Lloyd pipeline (whole image) | Winxon |
 | `src/components/SamMosaicDemo.astro` | Same pipeline restricted to SlimSAM object masks | Winxon |
 | `src/components/workers/sam.worker.js` | SlimSAM in a Web Worker (transformers.js, WebGPU→WASM) | Winxon |
-| `src/pages/learn.astro` | **Learn** page: seeds, cells, alterations (stubs for now) | Chenchen |
+| `src/pages/tutorial.astro` | **Tutorial** page: visual process explorer and mathematical explanations | Chenchen |
 | `src/styles/global.css` | Design tokens, including the UCLA blue/gold palette | — |
+
+The two pages are **Lens** (`/`) and **Tutorial** (`/tutorial`). Legacy `/learn` URLs
+redirect to Tutorial. The components in `src/components/learn/` are still used by
+Tutorial; the directory name is historical.
 
 Everything runs client-side. Images never leave the browser. The SAM model weights
 (~tens of MB) download from the Hugging Face CDN the first time someone opens the SAM tab.

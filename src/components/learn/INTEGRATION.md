@@ -1,11 +1,64 @@
 # Connecting the tutorial to the existing demos
 
-> Integration note (2026-11-04): the standalone Tutorial is now at `/tutorial`;
-> `/learn` is preserved from main. The proposed publisher examples below are a
-> historical draft for the pre-engine Tutorial branch (`bbe49fb`), not installed
-> code. Current main stores pipeline state in `mosaic.s` via `createMosaic()` and
-> animates it with `createMotion()`. Adapting that draft to the current engine is
-> separate future work; this Git integration does not add a live publisher.
+The application has two pages: **Lens** (`/`) and **Tutorial** (`/tutorial`).
+The obsolete standalone education page has been removed. `/learn` is a compatibility
+redirect only. The directory name `src/components/learn/` is historical: every
+component and utility in it is still used by Tutorial and is intentionally retained.
+
+## Current dependencies and the future Lens data flow
+
+The existing Tutorial is an explicitly labeled sample study, not a trace of the
+visitor's current Lens result. It does not depend on data or styles from the
+removed page. Its current inputs and limitations are:
+
+- `VoronoiProcessExplorer.astro` loads the fixed hummingbird image at
+  `public/samples/sam_sample2.jpg`, also available to Lens. Keep this shared asset.
+- `tutorial-pipeline.ts` independently computes sample luminance, Sobel edges,
+  density, points, cells and colors. Its fixed weights are brightness **0.6** and
+  edges **0.4**, with **320** sites and PRNG seed **1731**. The five views share
+  that one sample point set; it is not the point set used by a visitor's Lens.
+- Sample geometry uses clipped polygons; Lens uses its existing shared engine.
+  Static stage captions describe the basic mosaic rule, not every style preset.
+- `LloydIllustration.astro` uses a separate ten-site educational before/after
+  example unless actual movement data is supplied. The mode diagrams in
+  `tutorial.astro` are illustrative masks, not SAM predictions.
+- `tutorial-state.ts` is an optional same-document consumer for supplied source,
+  density, sites, labels, mosaic, weights, point count and mask information. No
+  current Lens publisher is installed. Its legacy contract has no selected
+  style/filter identifier and no cross-page handoff. Navigating to Tutorial
+  currently loads the sample study; it does not transfer Lens state.
+
+Future work must capture a consistent snapshot from the **actual Lens computation**:
+
+1. The visitor's image and source identity, active Adaptive/SAM mode, selected
+   objects, and actual mask. Distinguish model masks, temporary placeholders and
+   no selection; never imply SAM was used in Adaptive mode.
+2. Selected style/filter and preset, actual brightness/edge/point settings, and
+   any resolved rendering parameters. Do not substitute the sample's defaults.
+3. Actual luminance/edges/density, sampled sites, nearest-site ownership and
+   geometric intermediates for the same revision. Reuse them instead of drawing
+   another random point set and attributing it to Lens.
+4. Actual before/after site movement and the active seed count during animations,
+   plus the final rendered output including style and mask compositing. Confirm
+   labels belong to the displayed partition; mark unavailable stages honestly.
+5. A deliberate cross-page handoff and revision lifecycle. A `window` event alone
+   cannot survive navigation. Do not persist large image buffers unnecessarily.
+
+Current main stores engine data in the private `mosaic.s` object from
+`createMosaic()` (`rgba`, `W`, `H`, `lum`, `edge`, `dens`, `seedX`, `seedY`, `n`,
+`label`, `mask`, `wb`, `we`, `style`, `grid` and `acc`) and animates it through
+`createMotion()`. Image identity, selected preset and SAM prompt/model status also
+live in the UI closures. The selected style ID cannot be recovered reliably from
+style output alone. Exposing these consistently and adapting the consumer contract
+are a future milestone; this cleanup implements none of that system.
+
+## Historical publisher draft (not current integration instructions)
+
+The proposal below predates the extracted engine and uses the old UI variable
+names from Tutorial commit `bbe49fb`. It is retained as reference, not as code to
+paste into current main. The current engine and animation lifecycle above must be
+considered before implementing any publisher. No Lens algorithms, controls, or rendering have been
+changed for this cleanup.
 
 ## Current status
 
@@ -20,7 +73,7 @@ loads SAM, or adds sliders. Its standalone sample computation is skipped entirel
 The sample-only `tutorial-pipeline.ts` remains available for the independent Tutorial
 page and the explicitly illustrative geometry.
 
-## Available data, and where it lives
+## Pre-engine data names (historical)
 
 | Tutorial input | Existing Adaptive / SAM variable | Currently public? |
 | --- | --- | --- |
@@ -37,7 +90,7 @@ Reading public canvases and sliders alone cannot reconstruct the actual sampled
 points or ownership. The consumer deliberately does not reverse-engineer them or
 rerun a second mosaic pipeline.
 
-## Minimal hook for Winxon to review and add
+## Pre-engine publisher example (historical)
 
 This is proposed source, **not an installed hook**. Add the helper inside each
 demo's existing script closure, after its state variables are initialized and
@@ -122,7 +175,7 @@ movement, without recomputing centroids or cell ownership. The history requires
 uninterrupted publications for each action; no cumulative Lloyd count is invented.
 A different subsequent action clears the old movement comparison.
 
-## Mounting point (also requires Winxon's approval)
+## Earlier same-page mounting proposal (historical)
 
 Import this in `src/pages/index.astro`:
 
