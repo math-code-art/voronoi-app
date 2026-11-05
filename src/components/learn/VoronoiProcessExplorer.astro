@@ -1,0 +1,175 @@
+---
+interface Props {
+  id?: string;
+  mode?: 'adaptive' | 'sam';
+  compact?: boolean;
+}
+const { id = 'process', mode, compact = false } = Astro.props;
+const standalone = !mode;
+const steps = [
+  { name: 'Original', short: 'Start with the colors and details in an image.', title: 'Before the geometry', text: 'The image supplies both the features we measure and the colors we use at the end.' },
+  { name: 'Density Map', short: 'Darkness and edges guide where points are needed.', title: 'A map of importance', text: 'Pale blue means low sampling importance; blue is medium, and gold is high. This is more than a grayscale photo.' },
+  { name: 'Seed Distribution', short: 'Important areas tend to receive more points.', title: 'Points become seeds', text: 'Each dot is a seed. More nearby seeds usually mean smaller cells and finer detail.' },
+  { name: 'Voronoi Cells', short: 'Every location belongs to its nearest seed.', title: 'One seed, one territory', text: 'The boundaries separate neighboring seeds. These are the same points, with the image colors hidden.' },
+  { name: 'Final Mosaic', short: 'Each cell takes the image color at its seed.', title: 'Bring the colors back', text: 'Fill each territory with one sampled color. The shapes stay the same; the photograph becomes a mosaic.' },
+];
+---
+<div class:list={['explorer', { compact }]} data-process data-live-mode={mode ?? 'any'} data-sample={String(standalone)}>
+  <div class="process-meta"><span data-source-kind>{standalone ? 'Sample study' : 'Waiting for demo'}</span><p data-settings>{standalone ? '320 seeds · Brightness 0.6 · Edge 0.4' : 'Current settings will appear here'}</p></div>
+  <p class="swipe-hint">Swipe through the five stages →</p>
+  <div class="process-strip" role="tablist" aria-label="Mosaic process steps">
+    {steps.map((step, i) => <div class="step" role="presentation">
+      <button type="button" role="tab" id={`${id}-tab-${i}`} aria-controls={`${id}-panel-${i}`} aria-describedby={`${id}-summary-${i}`} aria-selected={i === 0 ? 'true' : 'false'} aria-label={`0${i + 1} ${step.name}`} tabindex={i === 0 ? 0 : -1} data-step={i} disabled>
+        <span class="thumbnail"><canvas data-preview={i} width="220" height="147" aria-hidden="true"></canvas></span>
+        <span class="step-label"><span class="number">0{i + 1}</span><span>{step.name}</span><span class="arrow" aria-hidden="true">→</span></span>
+      </button>
+      <p id={`${id}-summary-${i}`} class="step-summary">{step.short}</p>
+    </div>)}
+  </div>
+  <div class="process-body">
+    <figure>
+      <div class="visual">
+        <img data-source src={standalone ? `${import.meta.env.BASE_URL}samples/sam_sample2.jpg` : undefined} hidden={!standalone} width="1920" height="1280" alt="A hummingbird beside pink flowers, the source for this sample study." fetchpriority="high" />
+        <canvas data-frame width="660" height="441" role="img" aria-label="Original image" hidden></canvas>
+      </div>
+    </figure>
+    <div class="explanation">
+      {steps.map((step, i) => <div id={`${id}-panel-${i}`} role="tabpanel" aria-labelledby={`${id}-tab-${i}`} tabindex="0" hidden={i !== 0}>
+        <p class="micro">0{i + 1} / {step.name}</p><h3>{step.title}</h3><p class="step-text">{step.text}</p>
+      </div>)}
+      <p class="context" data-context>The same image and seeds connect all five views.</p>
+      <div class="step-nav"><button type="button" data-previous disabled aria-label="Previous process step">← Previous</button><span data-counter aria-live="polite">01 / 05</span><button type="button" data-next disabled aria-label="Next process step">Next →</button></div>
+    </div>
+  </div>
+  <p class="source-note" data-status role="status">{standalone ? 'Preparing the sample study. This page is independent of the Lens page.' : 'Waiting for this demo’s computed outputs.'}</p>
+  <noscript><p class="source-note">Enable JavaScript to see the five image previews. Their captions explain the complete process.</p></noscript>
+</div>
+
+<script>
+  import { createProcess } from './tutorial-pipeline';
+  import { isTutorialState, LiveProcessCache, STATE_EVENT, STATE_REQUEST, MOVEMENT_EVENT } from './tutorial-state';
+
+  document.querySelectorAll<HTMLElement>('[data-process]').forEach(root => {
+    const image = root.querySelector<HTMLImageElement>('[data-source]')!;
+    const frame = root.querySelector<HTMLCanvasElement>('[data-frame]')!;
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-step]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    const previews = Array.from(root.querySelectorAll<HTMLCanvasElement>('[data-preview]'));
+    const previous = root.querySelector<HTMLButtonElement>('[data-previous]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const style = getComputedStyle(root);
+    const token = (name: string) => style.getPropertyValue(name).trim();
+    const rgb = (name: string) => { const value = token(name); return [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16)); };
+    const palette = { blue: rgb('--ucla-blue'), low: rgb('--ucla-lightest-blue'), gold: rgb('--ucla-gold'), ink: token('--text'), paper: token('--bg'), border: token('--muted') };
+    const live = new LiveProcessCache(palette);
+    let frames: HTMLCanvasElement[] = [], selected = 0, hasLive = false;
+
+    function show(index: number, focus = false) {
+      selected = Math.max(0, Math.min(4, index));
+      tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === selected)); tab.tabIndex = i === selected ? 0 : -1; });
+      panels.forEach((panel, i) => panel.hidden = i !== selected);
+      const source = frames[selected];
+      if (source) {
+        frame.width = source.width; frame.height = source.height;
+        frame.getContext('2d')!.drawImage(source, 0, 0);
+        frame.hidden = false; image.hidden = true;
+        const name = tabs[selected].getAttribute('aria-label')!.slice(3);
+        frame.setAttribute('aria-label', `${name} — ${hasLive ? 'current demo state' : 'hummingbird sample study'}`);
+      }
+      root.querySelector('[data-counter]')!.textContent = `0${selected + 1} / 05`;
+      previous.disabled = !frames.length || selected === 0; next.disabled = !frames.length || selected === 4;
+      if (focus) tabs[selected].focus();
+    }
+    function display(updated: HTMLCanvasElement[]) {
+      updated.forEach((source, i) => {
+        if (frames[i] === source) return;
+        previews[i].width = source.width; previews[i].height = source.height;
+        previews[i].getContext('2d')!.drawImage(source, 0, 0);
+      });
+      // Shallow copy: retain identity for partial live updates, never recompute on selection.
+      frames = [...updated];
+      tabs.forEach(tab => tab.disabled = false);
+      show(selected); root.dataset.ready = 'true';
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(i));
+      tab.addEventListener('keydown', event => {
+        const target = event.key === 'ArrowRight' ? (selected + 1) % 5 : event.key === 'ArrowLeft' ? (selected + 4) % 5 : event.key === 'Home' ? 0 : event.key === 'End' ? 4 : null;
+        if (target !== null) { event.preventDefault(); show(target, true); }
+      });
+    });
+    previous.addEventListener('click', () => { show(selected - 1); if (previous.disabled) tabs[selected].focus(); });
+    next.addEventListener('click', () => { show(selected + 1); if (next.disabled) tabs[selected].focus(); });
+
+    window.addEventListener(STATE_EVENT, event => {
+      const state: unknown = (event as CustomEvent).detail;
+      if (!isTutorialState(state) || (root.dataset.liveMode !== 'any' && root.dataset.liveMode !== state.mode)) return;
+      try {
+        const result = live.update(state);
+        if (!result) return;
+        hasLive = true; root.dataset.live = state.mode;
+        display(result.frames);
+        root.querySelector('[data-source-kind]')!.textContent = `Live · ${state.mode === 'sam' ? 'SAM' : 'Adaptive Sampling'}`;
+        root.querySelector('[data-settings]')!.textContent = `${state.settings.seedCount} seeds · Brightness ${state.settings.brightnessWeight} · Edge ${state.settings.edgeWeight}`;
+        root.querySelector('[data-context]')!.textContent = result.context;
+        root.querySelector('[data-status]')!.textContent = state.mode === 'sam' ? 'Current demo outputs. Density and cells are restricted to the selection; the mosaic preserves the surrounding image.' : 'Current demo outputs, reused directly. Image previews update when the demo changes.';
+        // A newly received state invalidates a previously shown movement comparison.
+        window.dispatchEvent(new CustomEvent(MOVEMENT_EVENT, { detail: result.movement ?? null }));
+      } catch {
+        // A failed optional integration must not break the independent sample study.
+        root.querySelector('[data-status]')!.textContent = 'The latest demo preview could not be read. The last complete study is still shown.';
+      }
+    });
+    // Same-document handshake. No image data is written to browser storage.
+    window.dispatchEvent(new CustomEvent(STATE_REQUEST, { detail: { mode: root.dataset.liveMode } }));
+    if (root.dataset.sample !== 'true') return;
+    image.decode().then(() => {
+      if (hasLive) return;
+      display(createProcess(image, palette));
+      root.querySelector('[data-status]')!.textContent = 'Sample study · 320 fixed seeds, no relaxation. Computed from this image; not connected to the Lens page.';
+    }).catch(() => {
+      if (!hasLive) root.querySelector('[data-status]')!.textContent = 'The sample could not load. Reload to try again; all five stages are described above.';
+    });
+  });
+</script>
+
+<style>
+  .explorer { border: 1px solid var(--border-2); border-radius: var(--radius); background: var(--bg); overflow: hidden; }
+  [hidden] { display: none !important; }
+  .process-meta { display: flex; flex-wrap: wrap; gap: .3rem 1rem; justify-content: space-between; align-items: baseline; padding: .7rem 1rem; border-bottom: 1px solid var(--border); font: .65rem/1.5 var(--font-mono); }
+  .process-meta > span { color: var(--accent-strong); } .process-meta p { font: inherit; }
+  .swipe-hint { display: none; }
+  .process-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; padding: 1rem; border-bottom: 1px solid var(--border-2); }
+  .step { min-width: 0; } button { font: inherit; cursor: pointer; }
+  .step > button { display: block; width: 100%; padding: 0; border: 1px solid var(--border-2); border-radius: 3px; background: var(--bg); color: var(--text); text-align: left; overflow: hidden; }
+  .thumbnail { display: block; aspect-ratio: 3 / 2; background: var(--surface); }
+  .thumbnail canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .step-label { display: flex; gap: .35rem; align-items: baseline; padding: .5rem .4rem; min-height: 42px; font: .62rem/1.4 var(--font-mono); }
+  .number { font-size: .56rem; color: var(--accent-strong); } .arrow { margin-left: auto; }
+  .step:last-child .arrow { display: none; }
+  .step > button[aria-selected='true'] { border-color: var(--accent-strong); box-shadow: 0 0 0 1px var(--accent-strong); }
+  .step > button[aria-selected='true'] .step-label { background: var(--gold); color: var(--on-gold); }
+  .step > button:hover { border-color: var(--accent); }
+  button:focus-visible, [role='tabpanel']:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+  .step-summary { font-size: .71rem; line-height: 1.55; margin-top: .55rem; }
+  .process-body { display: grid; grid-template-columns: 1.15fr 1fr; }
+  figure { min-width: 0; padding: 1rem; border-right: 1px solid var(--border); background: var(--surface); }
+  .visual { height: 250px; display: flex; align-items: center; justify-content: center; }
+  .visual img, .visual canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .explanation { padding: 1.4rem 1.4rem .7rem; display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+  .micro { font: .62rem/1.6 var(--font-mono); color: var(--accent-strong); }
+  h3 { font: 1.55rem/1.2 var(--font-serif); margin: .45rem 0 .65rem; }
+  .step-text { font-size: .87rem; line-height: 1.6; }
+  .context { font-size: .74rem; line-height: 1.6; padding-left: .7rem; border-left: 2px solid var(--gold); margin-top: auto; }
+  .step-nav { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font: .63rem var(--font-mono); }
+  .step-nav button { background: none; border: 0; padding: .5rem 0; min-height: 44px; color: var(--accent-strong); }
+  .step-nav button:disabled { opacity: .4; cursor: default; color: var(--muted); }
+  .source-note { border-top: 1px solid var(--border); padding: .6rem 1rem; font-size: .65rem; line-height: 1.6; }
+  .compact .process-strip { gap: .5rem; padding: .7rem; }
+  .compact .step-label { font-size: .56rem; flex-wrap: wrap; }
+  .compact .arrow { display: none; }
+  .compact .visual { height: 180px; }
+  .compact .explanation { padding: 1rem; } .compact h3 { font-size: 1.3rem; }
+  @media (max-width: 800px) { .arrow { display: none; } .step-label { flex-wrap: wrap; gap: .15rem .3rem; font-size: .6rem; } .process-strip { gap: .5rem; } }
+  @media (max-width: 620px) { .swipe-hint { display: block; padding: .65rem .85rem 0; font: .6rem var(--font-mono); color: var(--accent-strong); } .process-strip { grid-template-columns: repeat(5, 132px); overflow-x: auto; gap: .65rem; padding: .85rem; scroll-snap-type: x proximity; } .step { scroll-snap-align: start; } .step-label { font-size: .61rem; min-height: 42px; } .step-summary { font-size: .7rem; } .process-body { grid-template-columns: 1fr; } figure { border-right: 0; border-bottom: 1px solid var(--border); padding: .85rem; } .visual { height: 205px; } .explanation { padding: 1rem 1rem .6rem; gap: .65rem; } .context { margin-top: 0; } .process-meta { font-size: .6rem; } }
+</style>

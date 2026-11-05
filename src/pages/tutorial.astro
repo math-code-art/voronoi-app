@@ -1,0 +1,107 @@
+---
+import Layout from '../layouts/Layout.astro';
+import VoronoiProcessExplorer from '../components/learn/VoronoiProcessExplorer.astro';
+import LloydIllustration from '../components/learn/LloydIllustration.astro';
+import { partition } from '../components/learn/tutorial-pipeline';
+const base = import.meta.env.BASE_URL;
+const sites = [{x:18,y:35},{x:91,y:23},{x:157,y:52},{x:239,y:22},{x:303,y:41},{x:370,y:20},{x:47,y:116},{x:116,y:91},{x:207,y:101},{x:277,y:93},{x:359,y:105},{x:20,y:177},{x:101,y:174},{x:170,y:157},{x:249,y:178},{x:313,y:157},{x:390,y:179}];
+const modes = [
+  { id: 'whole', tag: 'Whole image', name: 'Adaptive Sampling', text: 'Turn the whole image into a mosaic.', cells: partition(sites, 420, 200) },
+  { id: 'selected', tag: 'Selected region', name: 'Segment Anything (SAM)', text: 'Choose an object and apply the mosaic only to that region.', cells: partition(sites.filter(p => ((p.x-225)/110)**2 + ((p.y-105)/72)**2 < 1), 420, 200) },
+];
+const fills = ['var(--surface-2)', 'var(--ucla-lightest-blue)', 'var(--ucla-lighter-blue)', 'var(--accent)', 'var(--ucla-darkest-blue)', 'var(--gold)'];
+---
+<Layout title="Tutorial" description="One image, five stages. A visual guide to density, seeds, and Voronoi mosaics, with optional mathematics.">
+  <div class="container learn">
+    <header class="intro">
+      <p class="section-label">Math + Code + Art / See how it works</p>
+      <div class="intro-line"><h1>From pixels<br />to <span class="grad">territories.</span></h1><div><p>An image becomes a map. Points become cells. Colors turn the cells into a mosaic.</p><a class="text-link" href={base}>Try it in the interactive lens <span aria-hidden="true">↗</span></a></div></div>
+    </header>
+
+    <section id="process" aria-labelledby="process-heading">
+      <div class="section-heading"><h2 id="process-heading">How an image becomes a Voronoi mosaic</h2><p>Follow the five images. Tap any preview for a closer look.</p></div>
+      <VoronoiProcessExplorer />
+    </section>
+
+    <section id="interpretation" class="interpretation" aria-labelledby="interpretation-heading">
+      <h2 id="interpretation-heading">How the lens interprets an image</h2>
+      <ol class="ideas">
+        <li><span class="idea-label">READ <span aria-hidden="true">→</span></span><p>Measure light and dark, and the edges between them.</p><span class="stage-reference">Original → Density</span></li>
+        <li><span class="idea-label">DIVIDE <span aria-hidden="true">→</span></span><p>Use that information to place seeds and draw their territories.</p><span class="stage-reference">Seeds → Cells</span></li>
+        <li><span class="idea-label">COLOR</span><p>Let a color from the image fill each territory.</p><span class="stage-reference">Cells → Mosaic</span></li>
+      </ol>
+      <details class="math-details">
+        <summary><span>See the math</span><span class="math-hint">A little more about the five steps</span><span class="expand" aria-hidden="true">+</span></summary>
+        <div class="math-content">
+          <div class="math-grid">
+            <article><h3>A / Luminance</h3><p>Convert sRGB channels to linear light, then combine them into luminance L. Darkness is 1 − L.</p><p class="formula">L = 0.2126Rₗᵢₙ + 0.7152Gₗᵢₙ + 0.0722Bₗᵢₙ</p><p class="small">For a channel u in 0–1: uₗᵢₙ = u / 12.92 if u ≤ 0.04045; otherwise ((u + 0.055) / 1.055)<sup>2.4</sup>. This site uses luminance, not SVD tone analysis.</p><div class="tone-example" aria-label="Illustration: dark to light; darkness importance decreases as luminance increases."><span>Dark / more importance</span><span class="tone-ramp" aria-hidden="true"></span><span>Light / less</span></div></article>
+            <article><h3>B / Sobel edges</h3><p>Sobel estimates horizontal and vertical brightness changes. Combine them, then divide by the image’s strongest edge to get E.</p><p class="formula">Edge strength = √(Gₓ² + Gᵧ²)</p><svg class="edge-example" viewBox="0 0 300 42" role="img" aria-label="Illustration: a strong brightness change across an edge."><rect x="0" y="3" width="50" height="34" fill="var(--text)"/><rect x="50" y="3" width="50" height="34" fill="var(--surface-2)"/><path d="M26 20h48m-5-4 5 4-5 4" stroke="var(--gold)" fill="none"/><text x="117" y="25" fill="var(--muted)">strong change → strong edge</text></svg></article>
+            <article><h3>C / Weighted sampling</h3><p>Darkness and edges add sampling importance. A pixel’s share of total density is its chance of receiving a seed.</p><p class="formula">ρᵢ = max(0.000001, wᵦ(1 − Lᵢ) + wₑEᵢ)<br />P(pixel i) = ρᵢ / Σρ</p><p class="small">A tiny floor keeps all pixels eligible. Sampled sites are randomly positioned within their chosen pixels. In SAM, sampling is restricted to the mask.</p></article>
+            <article><h3>D / Nearest-site assignment</h3><p>Every location belongs to the seed with the shortest straight-line distance. Density places the seeds; it doesn’t change the distance rule.</p><p class="formula">d(x, p) = √((x − pₓ)² + (y − pᵧ)²)<br />{'Vᵢ = {x : d(x, pᵢ) ≤ d(x, pⱼ) for all j}'}</p><p class="small">The cell is filled with the original-image color at its seed, rather than an average over the cell.</p></article>
+          </div>
+          <LloydIllustration />
+          <p class="lloyd-note">The demo averages pixel positions to find each cell’s unweighted centroid. Too much relaxation can weaken image-aware density. In SAM, only masked cell pixels contribute, and moved seeds are kept inside the mask.</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="modes" class="mode-section" aria-labelledby="modes-heading">
+      <div class="section-heading"><h2 id="modes-heading">One idea, two scopes</h2></div>
+      <div class="modes">
+        {modes.map(mode => <article class="mode">
+          <svg viewBox="0 0 420 200" role="img" aria-label={mode.id === 'whole' ? 'Schematic: Voronoi cells cover the whole image.' : 'Schematic: Voronoi cells cover only an oval selection.'}>
+            <defs><clipPath id={`clip-${mode.id}`}><ellipse cx="225" cy="105" rx="110" ry="72" /></clipPath><linearGradient id={`background-${mode.id}`} x2="1" y2="1"><stop stop-color="var(--surface-2)"/><stop offset="1" stop-color="var(--ucla-lighter-blue)"/></linearGradient></defs>
+            <rect width="420" height="200" fill={`url(#background-${mode.id})`} />
+            <g clip-path={mode.id === 'selected' ? `url(#clip-${mode.id})` : undefined}>{mode.cells.map((cell, i) => <path d={`M${cell.polygon.map(p => `${p.x},${p.y}`).join('L')}Z`} fill={fills[i % fills.length]} stroke="var(--bg)" stroke-width="1.2" />)}</g>
+            {mode.id === 'selected' && <ellipse cx="225" cy="105" rx="110" ry="72" fill="none" stroke="var(--ucla-darkest-blue)" stroke-width="1.5" stroke-dasharray="4 4" />}
+          </svg>
+          <div><p class="mode-scope">{mode.tag}</p><h3>{mode.name}</h3><p>{mode.text}</p></div>
+        </article>)}
+      </div>
+      <p class="mode-note">Same nearest-seed geometry and seed-point color. The oval is an illustrative mask; SAM uses a temporary circular selection while loading or unavailable.</p>
+      <a class="text-link" href={base}>Make your own mosaic <span aria-hidden="true">→</span></a>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .learn { max-width: 1080px; }
+  .intro { padding: 2.5rem 0 2rem; }
+  .intro-line { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem; align-items: end; }
+  h1 { font-size: clamp(2rem, 5.2vw, 3.25rem); line-height: 1.08; letter-spacing: -.045em; }
+  .intro-line > div { max-width: 360px; } .intro-line p { font-size: .92rem; }
+  .text-link { display: inline-flex; align-items: center; gap: 1.2rem; margin-top: .75rem; padding-block: .3rem; min-height: 40px; color: var(--accent-strong); font: .72rem var(--font-mono); border-bottom: 1px solid var(--border-2); }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .section-heading { margin-bottom: .85rem; }
+  h2 { font: clamp(1.3rem, 2.7vw, 1.65rem)/1.2 var(--font-serif); letter-spacing: -.015em; }
+  .section-heading p { font-size: .8rem; margin-top: .4rem; }
+  .interpretation { padding-top: 2.3rem; }
+  .ideas { list-style: none; display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 1rem; background: var(--bg); border-block: 1px solid var(--border-2); }
+  .ideas li { padding: 1rem 1.2rem 1rem 0; } .ideas li + li { border-left: 1px solid var(--border); padding-left: 1.2rem; }
+  .idea-label { display: flex; justify-content: space-between; font: .75rem var(--font-mono); letter-spacing: .06em; color: var(--accent-strong); }
+  .idea-label > span { color: var(--muted); } .ideas p { font-size: .82rem; margin-top: .6rem; line-height: 1.55; }
+  .stage-reference { display: block; margin-top: .65rem; font: .59rem var(--font-mono); color: var(--muted); }
+  .math-details { margin-top: 1rem; border: 1px solid var(--border-2); border-radius: var(--radius); background: var(--bg); }
+  summary { display: flex; align-items: baseline; gap: 1rem; padding: .9rem 1.1rem; cursor: pointer; list-style: none; font: .78rem var(--font-mono); }
+  summary::-webkit-details-marker { display: none; } .math-hint { font-size: .65rem; color: var(--muted); } .expand { margin-left: auto; color: var(--accent); }
+  details[open] .expand { transform: rotate(45deg); }
+  .math-content { padding: .2rem 1.3rem 1.2rem; }
+  .math-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 2rem; margin: .7rem 0 1.3rem; }
+  .math-grid article { min-width: 0; } h3 { font: .8rem var(--font-mono); }
+  .math-grid article > p { margin-top: .5rem; font-size: .8rem; line-height: 1.65; }
+  .math-grid article .formula { color: var(--accent-strong); font: .68rem/1.9 var(--font-mono); overflow-wrap: anywhere; }
+  .math-grid article .small { font-size: .69rem; }
+  .tone-example { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .7rem; font: .52rem var(--font-mono); color: var(--muted); }
+  .tone-ramp { width: 90px; height: 15px; background: linear-gradient(to right, var(--text), var(--bg)); border: 1px solid var(--border-2); }
+  .edge-example { display: block; width: min(100%, 300px); height: 42px; margin-top: .8rem; } .edge-example text { font: 10px var(--font-mono); }
+  .lloyd-note { margin-top: .7rem; font-size: .7rem; }
+  .mode-section { padding-top: 2.2rem; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; }
+  .mode { display: grid; grid-template-columns: 125px 1fr; align-items: center; gap: 1rem; min-width: 0; background: var(--bg); }
+  .mode svg { width: 125px; height: 80px; object-fit: contain; border: 1px solid var(--border); }
+  .mode-scope { font: .58rem var(--font-mono); color: var(--accent-strong); margin-bottom: .35rem; }
+  .mode h3 { font-size: .77rem; } .mode div > p:last-child { font-size: .78rem; margin-top: .4rem; line-height: 1.55; }
+  .mode-note { font-size: .65rem; margin-top: .85rem; }
+  @media (max-width: 800px) { .mode { grid-template-columns: 95px 1fr; gap: .7rem; } .mode svg { width: 95px; height: 70px; } }
+  @media (max-width: 620px) { .intro { padding: 1.8rem 0; } .intro-line { grid-template-columns: 1fr; gap: .9rem; } h1 { font-size: clamp(2rem, 9vw, 3rem); } .intro-line > div { max-width: none; } .ideas { grid-template-columns: 1fr; } .ideas li, .ideas li + li { border-left: 0; padding: .8rem 0; } .ideas li + li { border-top: 1px solid var(--border); } .ideas li { display: grid; grid-template-columns: 75px 1fr; gap: 0 .8rem; } .idea-label { grid-row: 1 / 3; padding-top: .15rem; } .idea-label > span { display: none; } .ideas p { margin-top: 0; } .stage-reference { margin-top: .4rem; } .math-hint { display: none; } .math-grid { grid-template-columns: 1fr; } .math-content { padding-inline: 1rem; } .modes { grid-template-columns: 1fr; gap: 1.1rem; } .mode { grid-template-columns: 100px 1fr; } .mode svg { width: 100px; height: 70px; } }
+</style>
