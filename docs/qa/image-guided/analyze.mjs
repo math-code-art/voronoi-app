@@ -1,0 +1,16 @@
+// Offline audit of the recorded sky run; no diagnostic sites enter Tutorial.
+import fs from 'node:fs';
+import {computeLuminance,computeEdges,computeDensity} from '../../../src/lib/voronoi/field.js';
+import {sampleSeeds} from '../../../src/lib/voronoi/sampling.js';
+import {placementEvidence,placementCopy} from '../../../src/lib/trace/placement-evidence.js';
+import {samplingDistribution} from '../../../src/lib/trace/sampling-inspection.js';
+const c=JSON.parse(fs.readFileSync('output/playwright/tutorial-correspondence/reproduction.json')).case;
+const t={...c,runId:c.run,frameId:c.frame,realizationId:c.realization,source:{...c.source,rgba:Uint8ClampedArray.from(Object.values(c.source.rgba))},selection:{...c.selection,mask:Uint8Array.from(c.selection.mask)},features:{luminance:Float32Array.from(c.features.luminance),edges:Float32Array.from(c.features.edges)},density:Float32Array.from(c.density),cdf:Float32Array.from(c.cdf),sampledSites:{x:Float32Array.from(c.sampled.x),y:Float32Array.from(c.sampled.y)},sites:{x:Float32Array.from(c.current.x),y:Float32Array.from(c.current.y)},geometry:{},final:{}};
+const {width:W,height:H}=t.source,lum=new Float32Array(W*H),edge=lum.slice(),dens=lum.slice(),cdf=lum.slice();
+computeLuminance(t.source.rgba,W*H,lum);computeEdges(lum,W,H,edge);computeDensity(lum,edge,.3,.2,t.selection.mask,dens,cdf);
+const same=(a,b)=>a.every((v,i)=>v===b[i]),evidence=placementEvidence(t),distribution=samplingDistribution(t),p=distribution.probabilities,eligible=[...p.keys()].filter(i=>t.density[i]>0);
+function featureHalves(values){const indices=[...eligible].sort((a,b)=>values[b]-values[a]||a-b),rank=new Int32Array(p.length).fill(-1);indices.forEach((i,k)=>rank[i]=k);let mass=0,observed=0;const half=indices.length/2;for(const i of indices)mass+=p[i]*Math.max(0,Math.min(1,half-rank[i]));for(let k=0;k<t.sampledSites.x.length;k++){const x=t.sampledSites.x[k],i=Math.floor(t.sampledSites.y[k])*W+Math.floor(x),share=Math.max(0,Math.min(1,half-rank[i]));if(share===1||(share>0&&x-Math.floor(x)<share))observed++;}return {areaEach:half,higher:{mass,expected:300*mass,observed},lower:{mass:1-mass,expected:300*(1-mass),observed:300-observed}};}
+let state=59243;const rng=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+const study=placementEvidence({...t,sampledSites:sampleSeeds(t.cdf,W,60000,rng)}),bound=Math.sqrt(Math.log(4/1e-6)/(2*60000));
+const report={input:'previously recorded actual Lens run, not a fresh Tutorial draw',identity:{run:t.runId,frame:t.frameId},reconstruction:{luminance:same(lum,t.features.luminance),edges:same(edge,t.features.edges),density:same(dens,t.density),cdf:same(cdf,t.cdf)},evidence,copy:placementCopy(evidence),edgeDensityShare:evidence.contributions.edges/Object.values(evidence.contributions).reduce((a,b)=>a+b,0),edgeRankedEqualArea:featureHalves(t.features.edges),bins:distribution.bins,study:{separate:true,n:60000,seed:59243,alpha:1e-6,bound,higher:study.higher,lower:study.lower,pass:[study.higher,study.lower].every(g=>Math.abs(g.observed/60000-g.mass)<bound)}};
+fs.writeFileSync('output/playwright/tutorial-image-guided/analysis.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({...report,bins:undefined},null,2));

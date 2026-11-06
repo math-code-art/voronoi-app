@@ -1,9 +1,11 @@
-# Connecting the tutorial to the existing demos
+# Historical sample Tutorial notes
 
-The application has two pages: **Lens** (`/`) and **Tutorial** (`/tutorial`).
-The obsolete standalone education page has been removed. `/learn` is a compatibility
-redirect only. The directory name `src/components/learn/` is historical: every
-component and utility in it is still used by Tutorial and is intentionally retained.
+The live Tutorial now consumes actual Lens execution data. See
+[the implemented trace contract](../../../docs/TUTORIAL_TRACE.md).
+The sample components in this directory are preserved historical work and are no
+longer imported by the active Tutorial route. `/learn` remains a redirect only.
+
+The following notes describe the previous sample study and its original limitations.
 
 ## Current dependencies and the future Lens data flow
 

@@ -7,13 +7,15 @@ let labelScratch = new Int32Array(0);
 // Paint the mosaic into `out` (an ImageData of any size): each output pixel takes the
 // colour of its nearest seed. Pixels outside the mask are left transparent.
 // `style` (see styles.js) adds colour transforms, cell borders, or low-poly triangles.
-export function renderMosaic(grid, colors, W, H, out, mask, style = null) {
+export function renderMosaic(grid, colors, W, H, out, mask, style = null, capture = null) {
   const MW = out.width, MH = out.height, d = out.data;
   const sx = W / MW, sy = H / MH, n = grid.next.length;
   const cols = styleColors(colors, n, style);
   const edges = style && style.edges;
   if (edges && labelScratch.length !== MW * MH) labelScratch = new Int32Array(MW * MH);
-  const labels = edges ? labelScratch : null;
+  if (capture && capture.labels?.length !== MW * MH) capture.labels = new Int32Array(MW * MH);
+  const labels = capture ? capture.labels : edges ? labelScratch : null;
+  if (capture) { capture.width = MW; capture.height = MH; capture.colors = cols; capture.triangles = null; capture.trianglePoints = null; }
 
   for (let Y = 0; Y < MH; Y++) {
     for (let X = 0; X < MW; X++) {
@@ -26,7 +28,7 @@ export function renderMosaic(grid, colors, W, H, out, mask, style = null) {
     }
   }
 
-  if (style && style.triangles) drawTriangles(grid.seedX, grid.seedY, n, cols, W, H, out, mask);
+  if (style && style.triangles) drawTriangles(grid.seedX, grid.seedY, n, cols, W, H, out, mask, capture);
   if (edges) drawEdges(labels, MW, MH, d, edges.color, Math.max(1, Math.round((edges.width || 1) * Math.max(MW, MH) / 512)));
   return out;
 }

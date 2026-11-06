@@ -1,0 +1,272 @@
+import { getCurrentTrace, loadSavedTrace, subscribeTrace, readTutorialView, saveTutorialView, getRecoveryStatus, subscribeRecovery } from './session.js';
+import { tutorialSteps } from './steps.js';
+import { drawPresentation } from './presentation-canvas.js';
+import { resultView, frameForStep, sitePopulation, resolveStepId } from './exhibition-view.js';
+import { stepPresentation } from './presentation.js';
+import { downloadRecoveryReport } from './recovery-controls.js';
+import { readMathPreference, saveMathPreference, hasMathContent } from './tutorial-preferences.js';
+import { readingAnchor } from './reading-anchor.js';
+import { diagnose } from './diagnostics.js';
+import { inspectTrace, cdfChartPoints } from './sampling-inspection.js';
+import { stepMath, inspectionCopy } from './education.js';
+import { stageLayout } from './stage-layout.js';
+import { placementEvidence, placementCopy } from './placement-evidence.js';
+let installed = false, cleanup = () => {};
+const announcedRestorations = new WeakSet();
+export function installTutorial() {
+  if (installed) return; installed = true;
+  const mount = async () => {
+    cleanup();
+    const root = document.getElementById('computation-tutorial');
+    if (!root) return;
+    const $ = id => root.querySelector(`#trace-${id}`);
+    let trace = null, analysis = null, evidence = null, view = null, population = null, background = 'probability', steps = [], index = 0, feature = 'luminance', sitesView = 'rendered', colorsView = 'styled', disposed = false, layoutKey = '';
+    let mathExpanded = readMathPreference();
+    const anchor = readingAnchor(root);
+    const canvas = $('canvas'), scratch=document.createElement('canvas'), strip = $('steps');
+    const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior = () => reduced() ? 'instant' : 'smooth';
+    function showActiveStage() {
+      const button = strip.querySelector('[aria-current="step"]');
+      if (!button || strip.scrollWidth <= strip.clientWidth) return;
+      const item = button.getBoundingClientRect(), bounds = strip.getBoundingClientRect();
+      if (item.left < bounds.left || item.right > bounds.right) {
+        strip.scrollTo({ left: strip.scrollLeft + item.left - bounds.left - (bounds.width - item.width) / 2, behavior: behavior() });
+      }
+    }
+    let headingKey='';
+    function reserveHeading() {
+      const heading=$('heading'),width=heading.clientWidth,key=[innerWidth,width,steps.map(s=>s.id).join(',')].join(':');
+      if(!width||headingKey===key)return;headingKey=key;
+      const measure=heading.cloneNode(false);measure.removeAttribute('id');
+      Object.assign(measure.style,{position:'absolute',visibility:'hidden',pointerEvents:'none',width:`${width}px`,height:'auto',minHeight:'0',margin:'0'});
+      heading.parentElement.append(measure);let maximum=0;
+      for(const step of steps){measure.textContent=step.title;maximum=Math.max(maximum,measure.getBoundingClientRect().height);}
+      measure.remove();root.style.setProperty('--heading-height',`${Math.ceil(maximum)}px`);
+    }
+    function sizeStage() {
+      if (!trace || disposed) return;
+      const visual = root.querySelector('.process-visual'), navigation = root.querySelector('.journey-navigation');
+      reserveHeading();
+      const { width, height } = frameForStep(view,steps[index].id);
+      const stageTop = visual.getBoundingClientRect().top + scrollY;
+      const key = [width, height, visual.clientWidth, innerHeight, innerWidth, navigation.offsetHeight, stageTop].join(':');
+      if (key === layoutKey || !visual.clientWidth) return;
+      layoutKey = key;
+      const size = stageLayout({ width, height, availableWidth: visual.clientWidth, viewportHeight: innerHeight, desktop: innerWidth >= 900, navigationHeight: navigation.offsetHeight, stageTop, allowUpscale: frameForStep(view,steps[index].id)!==view.full });
+      root.style.setProperty('--display-width', `${size.width}px`);
+      root.style.setProperty('--display-height', `${size.height}px`);
+      inspectionNote();
+
+    }
+    const percent = n => `${(n*100).toFixed(1)}%`;
+    function inspectionNote(){
+      if(!analysis||!steps[index])return;
+      const copy=inspectionCopy(trace,steps[index].id,{analysis,view,population});
+      $('inspection-note').textContent=copy.note;$('inspection-note').hidden=!copy.note;
+    }
+    function paragraphs(element,values){element.replaceChildren(...values.map(value=>{const p=document.createElement('p');p.textContent=value;return p;}));}
+    function samplingData(){
+      const a=analysis.sampling,q=a.highProbability;
+      $('sampling-summary').textContent=`The highest-chance ${percent(q.area)} of the picture holds ${percent(q.mass)} of the total chance. ${q.expected===null?'Initial choices are unavailable for comparison.':`Across ${a.n} initial choices, this area averages ${q.expected.toFixed(1)} points and received ${q.observed}.`} This is a group of pixels chosen by their chance values, not a single object. Equal values are ordered left to right across rows.`;
+      $('bins').replaceChildren(...a.bins.map((b,i)=>{const tr=document.createElement('tr');for(const [j,text]of [String(i+1),b.expected.toFixed(1),b.observed===null?'Unavailable':String(b.observed)].entries()){const cell=document.createElement(j===0?'th':'td');if(j===0)cell.scope='row';cell.textContent=text;tr.append(cell);}return tr;}));
+      const points=cdfChartPoints(trace.cdf);
+      $('cdf-path').setAttribute('d',points.map(([x,y],i)=>`${i?'L':'M'}${(60+x*284).toFixed(3)} ${(150-y*130).toFixed(3)}`).join(' '));
+      $('cdf-end').textContent=trace.cdf.length.toLocaleString();
+      $('cdf-description').textContent='Accumulated chance as pixels are counted left to right, then top to bottom. The dashed line shows equally weighted locations for comparison; it is not an extra sampling component.';
+      $('cdf-note').textContent=`The line joins ${points.length-1} actual running totals from ${trace.cdf.length.toLocaleString()} pixels. It is a compact overview, not a horizontal slice through the image.${a.collapsedPositivePixels?` ${a.collapsedPositivePixels} positive weights round to zero intervals in these totals.`:''}`;
+      $('cdf-figure').dataset.runId=trace.runId;
+    }
+    function draw() {
+      if (!trace || !steps.length) return;
+      const step=steps[index];
+      if(!analysis.features.includes(feature))feature=analysis.features[0];
+      if(analysis.sites.length<2||!analysis.sites.includes(sitesView))sitesView='rendered';
+      if(!analysis.colors.includes(colorsView))colorsView=analysis.colors[0];
+      const math=stepMath(trace,step.id,feature);
+      $('math').hidden=!hasMathContent(math);
+      $('math').open=!$('math').hidden&&mathExpanded;
+      const advanced=$('math').open;
+      const siteMode=advanced?sitesView:(trace.sampledSites?'chosen':'rendered'),colorMode=advanced?colorsView:'styled',back=background;
+      const presentation=stepPresentation(step,trace,feature,{population,evidence});
+      root.dataset.step=step.id;root.dataset.stepCount=String(steps.length);
+      for(const button of strip.querySelectorAll('button')){if(button.dataset.step===step.id)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');}
+      $('stage-label').textContent=presentation.label;$('heading').textContent=step.title;
+      const inspectingCurrent=step.id==='sites'&&advanced&&siteMode==='rendered';
+      const inspectingImageColors=step.id==='colors'&&advanced&&colorMode==='source'&&(!trace.selection||trace.selection.mask.some(Boolean));
+      $('explanation').textContent=inspectingCurrent?`The gold points are the ${population.active} positions used in your Lens result. The initial choices can be compared when they are available.`:inspectingImageColors?'This comparison shows the image colors read at each point, before any style color changes.':step.text;
+      $('insight').textContent=inspectingCurrent?(analysis.movement.moved?'The links join recorded initial and current positions. They do not trace the paths taken.':'These are the positions used in this picture; no paired point displacement was recorded.'):inspectingImageColors?(analysis.visibleChangedColors?'Switch to Style colors to see the color changes.':'The style leaves these region colors unchanged in this picture.'):presentation.insight;
+      $('value').textContent=presentation.value;$('value').hidden=!presentation.value;
+      const placement=placementCopy(evidence),compare=step.id==='sites'&&!advanced&&evidence.hasOriginal&&evidence.eligiblePixels>0;
+      $('placement-comparison').hidden=!compare;
+      if(import.meta.env.DEV){$('placement-comparison').dataset.evidence=JSON.stringify(evidence);root.__voroLensDiagnostics={trace,analysis,evidence,view,population,downloadRecoveryReport};}
+      $('placement-comparison').dataset.runId=trace.runId;
+      $('placement-description').textContent=placement.comparison;
+      for(const name of ['higher','lower']){
+        $(`${name}-expected`).textContent=`≈ ${evidence[name].expected.toFixed(0)}`;
+        $(`${name}-observed`).textContent=String(evidence[name].observed);
+      }
+      $('placement-outcome').textContent=placement.outcome;
+      $('placement-exception').textContent=placement.exception;$('placement-exception').hidden=!placement.exception||!['probability','sites'].includes(step.id);
+      $('placement-blue').textContent=placement.blue;$('placement-blue').hidden=step.id!=='sites'||advanced;
+      $('math-intro').textContent=inspectingImageColors?`This comparison shows the image colors read at the current point locations.${analysis.visibleChangedColors?' The style transformations below explain how the other view is obtained.':''}`:math.what;
+      paragraphs($('detail'),math.how);paragraphs($('equations'),math.equations);paragraphs($('math-why'),math.why);
+      $('progress').textContent=`Step ${index+1} of ${steps.length}`;$('bar').max=steps.length;$('bar').value=index+1;
+      $('previous').disabled=index===0;$('next').disabled=index===steps.length-1;
+      $('feature-controls').hidden=step.id!=='features'||analysis.features.length<2;
+      $('site-controls').hidden=step.id!=='sites'||analysis.sites.length<2;
+      $('color-controls').hidden=step.id!=='colors'||analysis.colors.length<2;
+      $('inspect').hidden=['site-controls','color-controls'].every(id=>$(id).hidden);
+      $('seed-background').hidden=step.id!=='sites';$('seed-background').setAttribute('aria-pressed',String(background==='probability'));$('seed-background').textContent=background==='probability'?'Show points on image':'Show points on chances';
+      $('cdf-figure').hidden=step.id!=='probability';$('sampling').hidden=!['probability','sites'].includes(step.id);
+      for(const [key,value]of [['feature',feature],['sites',sitesView],['colors',colorsView]])for(const button of root.querySelectorAll(`[data-${key}]`))button.setAttribute('aria-pressed',String(button.dataset[key]===value));
+      root.dataset.inspection=step.id==='features'?feature:step.id==='sites'?siteMode:step.id==='colors'?colorMode:'';
+      const frame=frameForStep(view,step.id),ratio=frame.width/frame.height,focused=frame!==view.full;
+      root.dataset.frameShape=ratio<.4?'tall':ratio<.85?'portrait':ratio>1.8?'wide':ratio>1.15?'landscape':'square';
+      root.dataset.focus=focused?'selection':'full';root.dataset.roi=[frame.x,frame.y,frame.width,frame.height].join(',');
+      sizeStage();
+      const pointRadius=Math.min(3.5,Math.max(.75,(population.active<=20?3.5:2)*frame.width/Math.max(1,$('visual-frame').clientWidth)));
+      drawPresentation(canvas,scratch,trace,step.id,feature,{sites:siteMode,colors:colorMode,background:back,analysis,pointRadius},view);
+      canvas.setAttribute('aria-label',`${step.title}: ${trace.source.name}${focused?', closer view of selected area':''}`);
+      $('selection-outline').hidden=step.id!=='original'||!view.hasSelection;
+      $('point-legend').hidden=step.id!=='sites'||advanced||!trace.sampledSites;
+      const copy=inspectionCopy(trace,step.id,{analysis,view,population,feature,siteMode,colorMode,advanced});
+      $('caption').textContent=step.id==='sites'&&!advanced&&trace.sampledSites?(back==='probability'?'Initial choices · same chances map':'Initial choices · your image'):copy.caption;
+      $('resolution').textContent=focused?'Closer view · same selected area':view.hasSelection&&step.id==='original'?(trace.selection.kind==='placeholder'?'The outline shows the temporary circle':'The outline shows the applied selection'):'Whole picture';
+      $('focus-note').textContent=copy.focus;$('focus-note').hidden=!copy.focus;
+      $('zoom-open').hidden=false;inspectionNote();showActiveStage();
+    }
+    function rememberView(){if(trace&&steps[index])saveTutorialView({runId:trace.runId,stepId:steps[index].id,feature,sitesView,colorsView,background});}
+    function selectStep(next) {
+      if (!steps.length) return;
+      const resolved = Math.max(0, Math.min(steps.length - 1, next));
+      if (resolved === index) { showActiveStage(); return; }
+      if(steps[index]?.id==='probability'&&steps[resolved]?.id==='sites')background='probability';
+      anchor.before();
+      index = resolved;
+      $('restoration-note').hidden = true;
+      draw(); rememberView(); anchor.after(); diagnose('tutorial-step',{step:steps[index].id});
+    }
+    function renderSteps() {
+      const previous = [...strip.querySelectorAll('button')];
+      if (previous.length === steps.length && previous.every((button, i) => button.dataset.step === steps[i].id)) return;
+      const hadFocus = strip.contains(document.activeElement);
+      strip.replaceChildren(...steps.map((step, i) => {
+        const li = document.createElement('li'), button = document.createElement('button');
+        button.type = 'button'; button.dataset.step = step.id;
+        button.setAttribute('aria-label', `${i + 1}. ${step.title}`);
+        const number = document.createElement('span'); number.className = 'stage-number'; number.textContent = String(i + 1); number.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span'); label.textContent = stepPresentation(step, trace).label;
+        button.append(number, label); li.append(button);
+        button.onclick = () => selectStep(i);
+        return li;
+      }));
+      if (hadFocus) strip.querySelectorAll('button')[index]?.focus({ preventScroll: true });
+    }
+    function update(value) {
+      if (disposed) return;
+      if (!value) {
+        trace = null; steps = []; index = 0;
+        strip.replaceChildren();
+        $('empty').hidden = false; $('result').hidden = true;
+        delete root.__voroLensDiagnostics;
+        for (const key of ['runId', 'frameId', 'step', 'stepCount', 'frameShape']) delete root.dataset[key];
+        return;
+      }
+      let oldId = steps[index]?.id;
+      if(!oldId){const view=readTutorialView(value.runId);if(view){oldId=resolveStepId(view.stepId);mathExpanded=readMathPreference(view.mathOpen);if(['luminance','edges'].includes(view.feature))feature=view.feature;if(['sampled','rendered'].includes(view.sitesView))sitesView=view.sitesView;if(['styled','source'].includes(view.colorsView))colorsView=view.colorsView;if(['source','probability'].includes(view.background))background=view.background;}}
+      trace = value; analysis=inspectTrace(trace); evidence=placementEvidence(trace,analysis.sampling);view=resultView(trace);population=sitePopulation(trace,view);steps=tutorialSteps(trace);samplingData();
+      oldId=resolveStepId(oldId);root.dataset.activeCount=String(population.active);root.dataset.sampledCount=String(population.sampled??'unavailable');
+      $('selection-outline').setAttribute('viewBox',`0 0 ${view.full.width} ${view.full.height}`);for(const path of $('selection-outline').querySelectorAll('path'))path.setAttribute('d',view.outline);
+      if (!trace.sampledSites) sitesView = 'rendered';
+      const matched = steps.findIndex(s => s.id === oldId);
+      index = matched >= 0 ? matched : Math.min(index, steps.length - 1);
+      renderSteps();
+      $('empty').hidden = true; $('result').hidden = false;
+      root.dataset.runId = trace.runId; root.dataset.frameId = trace.frameId;
+      $('meta').textContent = `${trace.mode === 'sam' ? 'Selected area' : 'Whole image'} · ${trace.style.label}`;
+      $('source').textContent = trace.source.name;
+      const messages = [];
+      if (trace.interruptedRequest) messages.push('An earlier change was interrupted. This is the last saved picture.');
+      if (trace.status) messages.push('Lens was still working on a change. This is the picture it had displayed.');
+      if (trace.animation.paused && trace.animation.kind !== 'idle') messages.push('Your Lens animation is paused at this frame while you explore.');
+      $('status').hidden = !messages.length; $('status').textContent = messages.join(' ');
+      root.querySelector('.trace-footnote').textContent = trace.savedOnly
+        ? 'This is your saved Lens picture. Return to Lens to continue creating.'
+        : 'This follows your Lens picture. Return to Lens to continue creating.';
+      draw(); sizeStage(); recoveryUpdate(getRecoveryStatus());
+    }
+    strip.onkeydown = event => {
+      const buttons = [...strip.querySelectorAll('button')], current = buttons.indexOf(event.target);
+      if (current < 0) return;
+      const target = event.key === 'ArrowRight' ? current + 1 : event.key === 'ArrowLeft' ? current - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : null;
+      if (target == null) return;
+      event.preventDefault();
+      const next = Math.max(0, Math.min(buttons.length - 1, target));
+      buttons[next].focus({ preventScroll: true }); selectStep(next);
+    };
+    $('previous').onclick = () => selectStep(index - 1);
+    $('next').onclick = () => selectStep(index + 1);
+    for (const b of root.querySelectorAll('[data-feature]')) b.onclick = () => {
+      feature = b.dataset.feature;
+      for (const button of root.querySelectorAll('[data-feature]')) button.setAttribute('aria-pressed', String(button === b));
+      draw(); rememberView();
+    };
+    for (const [attribute, setMode] of [['sites', value => { sitesView = value; }], ['colors', value => { colorsView = value; }]]) {
+      for (const button of root.querySelectorAll(`[data-${attribute}]`)) button.onclick = () => {
+        setMode(button.dataset[attribute]);
+        for (const option of root.querySelectorAll(`[data-${attribute}]`)) option.setAttribute('aria-pressed', String(option === button));
+        draw(); rememberView();
+      };
+    }
+
+    $('seed-background').onclick=()=>{background=background==='probability'?'source':'probability';draw();rememberView();};
+    $('math').querySelector('summary').onclick = event => {
+      event.preventDefault();
+      mathExpanded = !mathExpanded; saveMathPreference(mathExpanded);
+      draw(); rememberView();
+    };
+    $('zoom-open').onclick = () => {
+      const zoom = $('zoom-canvas'); zoom.width = canvas.width; zoom.height = canvas.height;
+      zoom.getContext('2d').putImageData(canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height), 0, 0);
+      $('zoom').showModal();
+    };
+    $('zoom-close').onclick = () => $('zoom').close();
+    $('zoom').onclose = () => $('zoom-open').focus({ preventScroll: true });
+    const onScroll = () => { $('top').hidden = window.scrollY < 240; };
+    $('top').onclick = () => {
+      const html = document.documentElement, previous = html.style.scrollBehavior;
+      if (reduced()) html.style.scrollBehavior = 'auto';
+      root.querySelector('header').scrollIntoView({ behavior: behavior(), block: 'start' });
+      root.querySelector('header').focus({ preventScroll: true });
+      html.style.scrollBehavior = previous;
+    };
+    const onResize = () => { draw(); };
+    const observer = new ResizeObserver(() => sizeStage());
+    observer.observe(root.querySelector('.process-visual'));
+    observer.observe(root.querySelector('.journey-navigation'));
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    window.addEventListener('resize', onResize);
+    document.fonts?.ready.then(()=>{if(!disposed){headingKey='';layoutKey='';sizeStage();}});
+    const unsubscribe = subscribeTrace(update);
+    const recoveryUpdate=value=>{if(!trace)$('empty').textContent=['loading','empty','error','unavailable'].includes(value.kind)?value.message:'The selected Lens mode is preparing a result. The last saved checkpoint is retained.';const warning=$('local-warning');warning.hidden=!trace||!['error','unavailable'].includes(value.kind);warning.textContent=value.message;
+      if(value.kind==='restored'&&!announcedRestorations.has(value)){
+        announcedRestorations.add(value);
+        $('restoration-note').textContent='Your previous result has been restored.';
+        $('restoration-note').hidden=false;
+      }
+    };
+    const stopRecovery=subscribeRecovery(recoveryUpdate);recoveryUpdate(getRecoveryStatus());
+    cleanup = () => {
+      disposed = true; unsubscribe(); stopRecovery(); observer.disconnect(); anchor.dispose();
+      $('zoom').close(); $('zoom-canvas').width = $('zoom-canvas').height = 0;
+      window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize);
+      delete root.__voroLensDiagnostics;canvas.width = canvas.height = scratch.width = scratch.height = 0; strip.replaceChildren(); trace = null; steps = [];
+    };
+    const current = getCurrentTrace();
+    if (current) update(current); else update(await loadSavedTrace());
+  };
+  document.addEventListener('astro:before-swap', () => cleanup());
+  document.addEventListener('astro:page-load', mount);
+  mount();
+}

@@ -81,6 +81,10 @@ import PresetPicker from './PresetPicker.astro';
   import { createMosaic } from '../lib/voronoi/index.js';
   import { createMotion } from '../lib/motion.js';
   import { presetById } from '../lib/presets.js';
+  import { loadSavedTrace, getRecoveryStatus } from '../lib/trace/session.js';
+  import { restoreMosaic, paintFrame, restoreControls, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
+  import { restoreLensMode } from '../lib/trace/lens-bridge.js';
+  import { registerLensTrace } from '../lib/trace/lens-bridge.js';
 
   // Fixed long-side targets; the short side scales to the image's aspect ratio.
   const WORK_LONG = 220, MOS_LONG = 512, MIN_SHORT = 24;
@@ -102,6 +106,8 @@ import PresetPicker from './PresetPicker.astro';
 
     const mosaic = createMosaic();
     let N = 500, showPts = false;
+    let traceAdapter, inputRequest = 0, inputPending = '', originalFile = null;
+    let sourceInfo = { name: 'sample image', kind: 'builtin', originalWidth: 220, originalHeight: 220 };
     let mosImage = null;   // reused ImageData for the mosaic canvas
 
     // Size the working grid + mosaic to the image's aspect ratio: the long side is
@@ -177,6 +183,7 @@ import PresetPicker from './PresetPicker.astro';
         mctx.fillStyle = 'rgba(20,20,25,0.7)';
         for (let k = 0; k < n; k++) { mctx.beginPath(); mctx.arc(seedX[k] * scx, seedY[k] * scy, 1.7, 0, Math.PI * 2); mctx.fill(); }
       }
+      traceAdapter?.frame();
     }
 
     const breatheBtn = document.getElementById('vdemo-breathe');
@@ -242,26 +249,50 @@ import PresetPicker from './PresetPicker.astro';
       fileEl.addEventListener('change', () => {
         const file = fileEl.files && fileEl.files[0];
         if (!file) return;
+        const request = ++inputRequest; inputPending = 'Decoding a new image…'; traceAdapter?.pending();
         const url = URL.createObjectURL(file);
         const img = new Image();
-        img.onload = () => { setDimensions(img.width / img.height); drawImageFit(img); computeStats(); loadAndGrow(); URL.revokeObjectURL(url); if (fileName) fileName.textContent = file.name; };
-        img.onerror = () => { URL.revokeObjectURL(url); if (fileName) fileName.textContent = "couldn't read that file"; };
+        img.onload = () => { if (request !== inputRequest) { URL.revokeObjectURL(url); return; } inputPending = ''; originalFile = file; sourceInfo = { name: file.name, kind: 'upload', originalWidth: img.naturalWidth, originalHeight: img.naturalHeight }; setDimensions(img.width / img.height); drawImageFit(img); computeStats(); loadAndGrow(); URL.revokeObjectURL(url); if (fileName) fileName.textContent = file.name; };
+        img.onerror = () => { URL.revokeObjectURL(url); if (request !== inputRequest) return; inputPending = ''; traceAdapter?.pending(); if (fileName) fileName.textContent = "couldn't read that file"; };
         img.src = url;
       });
     }
     const sampleBtn = document.getElementById('vdemo-sample');
     if (sampleBtn) sampleBtn.addEventListener('click', () => {
+      inputRequest++; inputPending = ''; originalFile = null; sourceInfo = { name: 'sample image', kind: 'builtin', originalWidth: 220, originalHeight: 220 };
       setDimensions(1); drawProcedural(); computeStats(); loadAndGrow();
       if (fileEl) fileEl.value = '';
       if (fileName) fileName.textContent = 'sample image';
     });
 
-    // Initial render with the built-in sample (square), grown in.
-    setWeights();
-    setDimensions(1);
-    drawProcedural();
-    computeStats();
-    loadAndGrow();
+    // Read-only adapter: captures the actual rendered state, never calls sampling.
+    traceAdapter = registerLensTrace('adaptive', {
+      mosaic, motion, canvas: mosCanvas, original: () => src, pending: () => inputPending,
+      workspace: () => ({ version: 1, sourceBlob: originalFile }),
+      read: () => {
+        const preset = presetById(document.querySelector('input[name="vdemo-preset"]:checked')?.value);
+        return { mode: 'adaptive', source: sourceInfo, styleId: preset.id, styleLabel: preset.label, requestedCount: N, overlays: { points: showPts } };
+      },
+    });
+    // Restore a checkpoint before creating a new sample. Existing UI handlers and maths stay authoritative.
+    const panel = document.getElementById('panel-adaptive'); panel.inert = true;
+    loadSavedTrace().then(saved => {
+      if (!saved && getRecoveryStatus().kind === 'error') recoveryNotice(panel,'Recovery failed on page load; the page opened a new sample. Tutorial contains recovery details and local-data controls.');
+      if (saved?.mode === 'adaptive') {
+        recoveryNotice(panel,'Saved local workspace restored. Presentation motion is paused; the original source and applied settings are preserved.');
+        sourceInfo = sourceMetadata(saved); originalFile = saved.workspace?.sourceBlob ?? null;
+        setDimensions(saved.source.width / saved.source.height);
+        paintFrame(src, {width:saved.source.width,height:saved.source.height,rgba:saved.source.rgba});
+        paintFrame(origCanvas, {width:saved.source.width,height:saved.source.height,rgba:saved.source.rgba});
+        restoreMosaic(mosaic, saved); N=saved.parameters.seedCount; showPts=!!saved.overlays?.points;
+        restoreControls('vdemo',saved); renderDensity(); paintFrame(mosCanvas,saved.final);
+        traceAdapter.restored(saved);
+      } else {
+        if (saved?.mode === 'sam') restoreLensMode('sam');
+        setWeights(); setDimensions(1); drawProcedural(); computeStats(); loadAndGrow();
+      }
+    }).finally(() => { panel.inert=false; });
+
   }
 </script>
 

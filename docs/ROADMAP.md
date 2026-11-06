@@ -26,13 +26,13 @@ UI speaks in parameters (`w_b`) instead of plain language, and it's built for a 
 Goal: a polished page that a 10-year-old and a mathematician both enjoy in 2 minutes.
 
 ### Engine
-- **One shared engine** (`src/lib/voronoi/`): density, sampling, nearest-seed, Lloyd. Both Lens tabs import it; Tutorial will consume the same computation’s process data.
+- **One shared engine** (`src/lib/voronoi/`): density, sampling, nearest-seed, Lloyd. Both Lens tabs import it; Tutorial now consumes the same computation’s process data; see [the trace milestone](TUTORIAL_TRACE.md).
 - **Move compute into a worker** so sliders never stutter, and raise the mosaic to 1024 px or more.
 
 ### Make the math visible (Winxon + Chenchen)
 - **Animated relaxation.** Seeds glide toward their centroids instead of jumping, so visitors *see* the cells settle. Add a play/pause "breathe" toggle.
 - **Grow mode.** Seeds appear one at a time, so the mosaic builds itself in front of you.
-- **Tutorial connected to Lens outputs.** Explain the visitor’s current image, mode, mask, style, parameters, and intermediate geometry from the same Lens computation. Keep mathematical detail optional; do not generate an unrelated point set.
+- **Tutorial connected to Lens outputs (first milestone implemented).** Explain the visitor’s current image, mode, mask, style, parameters, and intermediate geometry from the same Lens computation. Keep mathematical detail optional; do not generate an unrelated point set.
 
 ### Nature connections, for younger visitors (from the kickoff meeting)
 - **"Where's Voronoi?" gallery.** Photos of a honeycomb, dragonfly wing, giraffe skin, leaf veins, cracked mud, and plant cells. Tap one to overlay the Voronoi diagram that fits it.

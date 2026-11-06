@@ -6,6 +6,7 @@ import { sampleSeeds, sampleSeedColors } from './sampling.js';
 import { buildGrid } from './partition.js';
 import { assignLabels, centroids, snapIntoMask } from './lloyd.js';
 import { renderMosaic } from './render.js';
+import { createExecutionTrace } from '../trace/engine.js';
 
 export * from './field.js';
 export * from './sampling.js';
@@ -14,7 +15,8 @@ export * from './lloyd.js';
 export * from './render.js';
 export * from './styles.js';
 
-export function createMosaic() {
+export function createMosaic({ trace: observe = true } = {}) {
+  const trace = createExecutionTrace(observe);
   const s = {
     W: 0, H: 0, npx: 0, rgba: null,
     lum: null, edge: null, dens: null, cdf: null, label: null,
@@ -24,10 +26,11 @@ export function createMosaic() {
   };
 
   return {
-    s,
+    s, trace,
 
     // New source pixels (RGBA, W x H working resolution): reallocate and recompute L and E.
     setSource(rgba, W, H) {
+      trace?.source();
       s.W = W; s.H = H; s.npx = W * H; s.rgba = rgba;
       s.lum = new Float32Array(s.npx); s.edge = new Float32Array(s.npx);
       s.dens = new Float32Array(s.npx); s.cdf = new Float32Array(s.npx); s.label = new Int32Array(s.npx);
@@ -39,11 +42,13 @@ export function createMosaic() {
     setMask(mask) { s.mask = mask; },
     setWeights(wb, we) { s.wb = wb; s.we = we; },
     setStyle(style) { s.style = style; },
-    updateDensity() { computeDensity(s.lum, s.edge, s.wb, s.we, s.mask, s.dens, s.cdf); },
+    updateDensity() { computeDensity(s.lum, s.edge, s.wb, s.we, s.mask, s.dens, s.cdf); if (trace) trace.densityWeights = { wb: s.wb, we: s.we }; },
 
     resample(N, rand) {
       const { x, y } = sampleSeeds(s.cdf, s.W, N, rand);
       s.seedX = x; s.seedY = y; s.n = N;
+      trace?.sample();
+      if (trace) trace.sampledSites = { x: x.slice(), y: y.slice() };
     },
 
     // Spatial index + colours for the first n seeds (n < s.n while the mosaic is growing).
@@ -61,6 +66,10 @@ export function createMosaic() {
       return t;
     },
 
-    render(out) { return renderMosaic(s.grid, s.colors, s.W, s.H, out, s.mask, s.style); },
+    render(out) {
+      const result = renderMosaic(s.grid, s.colors, s.W, s.H, out, s.mask, s.style, trace?.artifacts);
+      if (trace) { trace.renderRevision++; trace.lastRender = { runId: trace.runId, style: s.style ? structuredClone(s.style) : null }; }
+      return result;
+    },
   };
 }

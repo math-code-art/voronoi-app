@@ -95,6 +95,10 @@ const presets = [
   import { createMosaic } from '../lib/voronoi/index.js';
   import { createMotion } from '../lib/motion.js';
   import { presetById } from '../lib/presets.js';
+  import { loadSavedTrace } from '../lib/trace/session.js';
+  import { restoreMosaic, paintFrame, restoreControls, restoreSourceImage, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
+  import { registerLensTrace } from '../lib/trace/lens-bridge.js';
+  import { acceptsSamResult } from '../lib/trace/engine.js';
 
   const WORK_LONG = 220, MOS_LONG = 512, MIN_SHORT = 24;
   let W = WORK_LONG, H = WORK_LONG, NPX = W * H;
@@ -114,6 +118,8 @@ const presets = [
 
     // --- State ---
     let N = 500, showPts = false;
+    let traceAdapter, sourceRequest = 0, inputPending = '', samStatus = '';
+    let sourceInfo = null, originalFile = null, restoredSelection = false, restoredSourceReady = true, restoredIndividualMasks = true, restoredMaskKind = null;
     let prompts = [], objectMasks = [], generation = 0;   // multi-object selection; samMask is their union
 
     // --- SAM (Phase 2) state ---
@@ -166,6 +172,7 @@ const presets = [
     // Fill `mask`: nothing selected → empty; real masks → their union; otherwise a disc placeholder.
     function applyMask() {
       if (prompts.length === 0) { mask.fill(0); return; }
+      if (restoredSelection && samMask?.length === NPX) { mask.set(samMask); return; }
       if (useSam && samMask && samMask.length === NPX && hasObjectMask()) { mask.set(samMask); return; }
       const last = prompts[prompts.length - 1]; discMask(last.x, last.y);
     }
@@ -191,6 +198,7 @@ const presets = [
         mctx.lineWidth = 2; mctx.strokeStyle = '#ffffff';
         mctx.beginPath(); mctx.arc(mkx, mky, 7, 0, Math.PI * 2); mctx.stroke();
       }
+      traceAdapter?.frame();
     }
 
     const breatheBtn = document.getElementById('sam-breathe');
@@ -209,6 +217,7 @@ const presets = [
 
     // --- SAM helpers ---
     function setStatus(text) {
+      samStatus = text; traceAdapter?.pending();
       const el = document.getElementById('sam-status');
       if (!el) return;
       if (text) { el.textContent = text; el.hidden = false; } else { el.hidden = true; }
@@ -216,6 +225,7 @@ const presets = [
 
     // Send the current image (downsized to <=1024 long side) to the worker to encode.
     function postEncode() {
+      if (!restoredSourceReady) { setStatus('Restored result retained. Upload the original image before requesting new model selections.'); return; }
       if (!currentImg || !samReady || !useSam || !worker) return;
       const iw = currentImg.naturalWidth, ih = currentImg.naturalHeight;
       const scale = Math.min(1, 1024 / Math.max(iw, ih));
@@ -224,13 +234,13 @@ const presets = [
       ectx.drawImage(currentImg, 0, 0, pw, ph);
       const id = ectx.getImageData(0, 0, pw, ph);
       samEncoded = false; setStatus('Encoding image…');
-      worker.postMessage({ type: 'encode', data: id.data.buffer, width: pw, height: ph }, [id.data.buffer]);
+      worker.postMessage({ type: 'encode', data: id.data.buffer, width: pw, height: ph, sourceId: mosaic.trace.sourceId }, [id.data.buffer]);
     }
 
     // Ask the worker for the mask of one prompt (tagged with its index + generation).
     function sendDecode(idx) {
       const p = prompts[idx]; if (!p || !worker) return;
-      worker.postMessage({ type: 'decode', nx: p.x / W, ny: p.y / H, label: 1, id: idx, gen: generation });
+      worker.postMessage({ type: 'decode', nx: p.x / W, ny: p.y / H, label: 1, id: idx, gen: generation, sourceId: mosaic.trace.sourceId });
     }
 
     // Decode any prompts that don't yet have a mask (e.g. after the image finishes encoding).
@@ -255,7 +265,10 @@ const presets = [
       return out;
     }
 
-    function loadSource(img, name) {
+    function loadSource(img, name, kind = 'sample') {
+      restoredSelection = false; restoredSourceReady = true; if (kind !== 'upload') originalFile = null;
+      inputPending = '';
+      sourceInfo = { name, kind, originalWidth: img.naturalWidth, originalHeight: img.naturalHeight };
       currentImg = img;
       setDimensions(img.naturalWidth / img.naturalHeight);
       drawImageFit(img);
@@ -271,16 +284,20 @@ const presets = [
     }
 
     function loadFromUrl(url, name) {
+      const request = ++sourceRequest; inputPending = 'Loading a new image…'; traceAdapter?.pending();
       const img = new Image();
-      img.onload = () => loadSource(img, name);
-      img.onerror = () => { const el = document.getElementById('sam-filename'); if (el) el.textContent = 'could not load'; };
+      img.onload = () => { if (request === sourceRequest) loadSource(img, name); };
+      img.onerror = () => { if (request !== sourceRequest) return; inputPending = ''; traceAdapter?.pending(); const el = document.getElementById('sam-filename'); if (el) el.textContent = 'could not load'; };
       img.src = url;
     }
 
     // --- Wiring (gated so nothing runs until the SAM tab is opened) ---
     let started = false;
-    function start() {
+    async function start() {
       if (started) return; started = true;
+      const panel = document.getElementById('panel-sam'); panel.inert = true;
+      const saved = await loadSavedTrace();
+      if(saved?.mode==='sam')restoredSelection=true;
 
       // Spin up the SlimSAM worker (lazy — only once this tab is opened).
       worker = new Worker(new URL('./workers/sam.worker.js', import.meta.url), { type: 'module' });
@@ -292,9 +309,13 @@ const presets = [
         } else if (m.type === 'ready') {
           samReady = true; setStatus(''); postEncode();
         } else if (m.type === 'encoded') {
-          samEncoded = true; segmentPending();
+          if (!acceptsSamResult(m, mosaic.trace.sourceId, generation, prompts.length)) return;
+          samEncoded = true;
+          if (restoredSelection) setStatus(restoredIndividualMasks ? '' : 'Saved union retained. Select an object again to edit individual selections.');
+          else if (prompts.every((_, i) => objectMasks[i])) setStatus('');
+          else segmentPending();
         } else if (m.type === 'mask') {
-          if (m.gen === generation && m.id != null && m.id < prompts.length) {
+          if (acceptsSamResult(m, mosaic.trace.sourceId, generation, prompts.length)) {
             objectMasks[m.id] = decodedToWorkingMask(m.data, m.width, m.height);
             rebuildUnion();
             const pending = prompts.some((_, i) => !objectMasks[i]);
@@ -303,6 +324,8 @@ const presets = [
             if (!pending) motion.grow();   // the object's mosaic grows in once its mask is ready
           }
         } else if (m.type === 'error') {
+          if (m.sourceId && m.sourceId !== mosaic.trace.sourceId) return;
+          if (restoredSelection) { setStatus('Saved mask retained. The model is unavailable for new selections.'); return; }
           useSam = false; setStatus('Model unavailable — using placeholder'); fullUpdate();
           setTimeout(() => setStatus(''), 4000);
         }
@@ -322,10 +345,11 @@ const presets = [
       fileEl.addEventListener('change', () => {
         const file = fileEl.files && fileEl.files[0];
         if (!file) return;
+        const request = ++sourceRequest; inputPending = 'Decoding a new image…'; traceAdapter?.pending();
         const url = URL.createObjectURL(file);
         const img = new Image();
-        img.onload = () => { loadSource(img, file.name); URL.revokeObjectURL(url); document.querySelectorAll('.sam__preset').forEach((o) => o.classList.remove('is-active')); };
-        img.onerror = () => { URL.revokeObjectURL(url); if (fileName) fileName.textContent = "couldn't read that file"; };
+        img.onload = () => { if (request !== sourceRequest) { URL.revokeObjectURL(url); return; } originalFile = file; loadSource(img, file.name, 'upload'); URL.revokeObjectURL(url); document.querySelectorAll('.sam__preset').forEach((o) => o.classList.remove('is-active')); };
+        img.onerror = () => { URL.revokeObjectURL(url); if (request !== sourceRequest) return; inputPending = ''; traceAdapter?.pending(); if (fileName) fileName.textContent = "couldn't read that file"; };
         img.src = url;
       });
 
@@ -368,6 +392,9 @@ const presets = [
       const samLive = () => useSam && samReady && samEncoded && worker;
 
       mosCanvas.addEventListener('click', (e) => {
+        if (!restoredSourceReady) { setStatus('Upload the original image to request new model selections. The saved result remains available.'); return; }
+        if (restoredSelection && !restoredIndividualMasks) { generation++; prompts=[]; objectMasks=[]; samMask=null; }
+        restoredSelection = false;
         const rect = mosCanvas.getBoundingClientRect();
         const x = Math.min(W - 1, Math.max(0, (e.clientX - rect.left) / rect.width * W));
         const y = Math.min(H - 1, Math.max(0, (e.clientY - rect.top) / rect.height * H));
@@ -382,6 +409,8 @@ const presets = [
         multiSelect = !multiSelect;
         multiBtn.setAttribute('aria-pressed', String(multiSelect));
         if (multiSelect || prompts.length <= 1) return;
+        if (restoredSelection && !restoredIndividualMasks) { setStatus('Saved union retained. Select an object again to edit individual selections.'); return; }
+        restoredSelection = false;
         generation++;
         prompts = prompts.slice(-1); objectMasks = objectMasks.slice(-1);
         rebuildUnion();
@@ -390,14 +419,49 @@ const presets = [
       });
 
       document.getElementById('sam-clear').addEventListener('click', () => {
-        generation++; prompts = []; objectMasks = []; samMask = null; setStatus(''); fullUpdate();
+        restoredSelection = false; generation++; prompts = []; objectMasks = []; samMask = null; setStatus(''); fullUpdate();
       });
 
-      // Load the first preset.
-      const first = document.querySelector('.sam__preset');
-      if (first) { first.classList.add('is-active'); loadFromUrl(first.dataset.src, first.dataset.name); }
+      if (saved?.mode === 'sam') {
+        try {
+          const restored = await restoreSourceImage(saved);
+          currentImg=restored.image; restoredSourceReady=restored.fullSource; originalFile=restored.fullSource?restored.blob:null;
+          sourceInfo=sourceMetadata(saved); setDimensions(saved.source.width/saved.source.height);
+          paintFrame(src,{width:saved.source.width,height:saved.source.height,rgba:saved.source.rgba});
+          restoreMosaic(mosaic,saved); mask=mosaic.s.mask;
+          N=saved.parameters.seedCount; showPts=!!saved.overlays?.points;
+          generation=saved.selection.generation; prompts=structuredClone(saved.selection.prompts);
+          restoredIndividualMasks=!!saved.workspace?.objectMasks;
+          objectMasks=structuredClone(saved.workspace?.objectMasks??prompts.map(()=>null));
+          samMask=saved.selection.mask.slice(); useSam=saved.workspace?.useSam??saved.selection.kind==='sam'; restoredSelection=true; restoredMaskKind=saved.selection.kind;
+          multiSelect=!!saved.selection.multiple; multiBtn.setAttribute('aria-pressed',String(multiSelect));
+          restoreControls('sam',saved);
+          document.querySelectorAll('.sam__preset').forEach(button=>button.classList.toggle('is-active',saved.source.kind==='sample'&&button.dataset.name===saved.source.name));
+          layerImage.data.set(saved.region.rgba); paintFrame(layer,saved.region); paintFrame(mosCanvas,saved.final);
+          traceAdapter.restored(saved); recoveryNotice(panel,'Saved local workspace and exact applied selection restored. Model embeddings reload only to support further editing.');
+          if (restored.fullSource) { if(samReady) postEncode(); }
+          else setStatus('Restored result retained. Upload the original image before requesting new model selections.');
+        } catch { setStatus('Saved result is available in Tutorial; the original image could not be reopened.'); }
+      } else {
+        const first=document.querySelector('.sam__preset');if(first){first.classList.add('is-active');loadFromUrl(first.dataset.src,first.dataset.name);}
+      }
+      panel.inert=false;
+
     }
 
+    traceAdapter = registerLensTrace('sam', {
+      mosaic, motion, canvas: mosCanvas, original: () => currentImg || src, region: () => layer,
+      workspace: () => ({ version: 1, sourceBlob: originalFile, sourceURL: !originalFile && currentImg?.src && !currentImg.src.startsWith('blob:') ? currentImg.src : null, objectMasks: objectMasks.slice(), useSam }),
+      pending: () => inputPending || samStatus,
+      read: () => {
+        const preset = presetById(document.querySelector('input[name="sam-preset"]:checked')?.value);
+        return { mode: 'sam', source: sourceInfo, styleId: preset.id, styleLabel: preset.label, requestedCount: N,
+          selection: { kind: !prompts.length ? 'none' : restoredSelection ? restoredMaskKind : useSam && samMask && hasObjectMask() ? 'sam' : 'placeholder', generation,
+            prompts: prompts.map(p => ({ ...p })), resolvedObjects: objectMasks.filter(Boolean).length,
+            multiple: document.getElementById('sam-multi').getAttribute('aria-pressed') === 'true' },
+          overlays: { points: showPts, prompts: prompts.map(p => ({ ...p })) } };
+      },
+    });
     // Lazy: start when the SAM tab is first opened (or immediately if already visible).
     window.addEventListener('sam:activate', start, { once: true });
     if (mosCanvas.offsetParent !== null) start();

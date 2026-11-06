@@ -53,12 +53,13 @@ export function drawEdges(labels, MW, MH, d, color, r) {
 
 // Fill each Delaunay triangle of the seeds with the mean colour of its three corners.
 // Pixels outside the seeds' convex hull keep whatever was drawn before (the flat mosaic).
-export function drawTriangles(seedX, seedY, n, colors, W, H, out, mask) {
+export function drawTriangles(seedX, seedY, n, colors, W, H, out, mask, capture = null) {
   if (n < 3) return;
   const MW = out.width, MH = out.height, d = out.data, sx = MW / W, sy = MH / H;
   const pts = new Float64Array(n * 2);
   for (let k = 0; k < n; k++) { pts[k * 2] = seedX[k] * sx; pts[k * 2 + 1] = seedY[k] * sy; }
   const tri = new Delaunay(pts).triangles;
+  if (capture) { capture.triangles = tri; capture.trianglePoints = pts; }
   for (let t = 0; t < tri.length; t += 3) {
     const a = tri[t], b = tri[t + 1], c = tri[t + 2];
     const ax = pts[a * 2], ay = pts[a * 2 + 1], bx = pts[b * 2], by = pts[b * 2 + 1], cx = pts[c * 2], cy = pts[c * 2 + 1];

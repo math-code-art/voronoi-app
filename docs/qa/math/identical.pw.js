@@ -1,0 +1,10 @@
+async(page)=>{
+ await page.locator('.return-link').click();await page.locator('#tab-adaptive').click();await page.locator('label.preset:has(input[name="vdemo-preset"][value="mosaic"])').click();
+ const image=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,64,64);return c.toDataURL().split(',')[1];});
+ await page.locator('#vdemo-file').setInputFiles({name:'flat-black.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});await page.waitForFunction(()=>document.querySelector('#vdemo-filename')?.textContent==='flat-black.png');await page.locator('#vdemo-resample').click();await page.getByRole('link',{name:'Tutorial',exact:true}).click();await page.waitForFunction(()=>!!document.querySelector('#computation-tutorial')?.dataset.runId);
+ await page.locator('button[data-step="features"]').click();if(!await page.locator('#trace-feature-controls').isHidden()||!await page.locator('#trace-inspect').isHidden())throw new Error('identical feature control area left visible');
+ await page.locator('button[data-step="sites"]').click();if(!await page.locator('#trace-site-controls').isHidden())throw new Error('identical sites left visible');
+ await page.locator('button[data-step="colors"]').click();if(!await page.locator('#trace-color-controls').isHidden())throw new Error('identical RGB left visible');
+ await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{document.querySelector('astro-dev-toolbar')?.remove();window.scrollTo({top:Math.min(document.querySelector('#trace-heading').getBoundingClientRect().top,document.querySelector('#trace-visual-frame').getBoundingClientRect().top)+scrollY-190,behavior:'instant'});});await page.screenshot({path:'output/playwright/tutorial-math/identical-controls-390.png'});
+ return {featuresHidden:true,sitesHidden:true,colorsHidden:true,emptyControlAreaHidden:true,run:await page.locator('#computation-tutorial').getAttribute('data-run-id')};
+}

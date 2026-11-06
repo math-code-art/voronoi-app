@@ -4,6 +4,7 @@ import VoronoiMosaicDemo from '../components/VoronoiMosaicDemo.astro';
 import SamMosaicDemo from '../components/SamMosaicDemo.astro';
 ---
 <Layout title="VoroLens" description="Turn any image into a Voronoi mosaic — adaptive sampling and Segment Anything, right in your browser.">
+  <div id="lens-workspace" transition:persist="lens-workspace">
   <section class="section">
     <div class="container narrow">
       <p class="eyebrow">Voronoi Mosaic</p>
@@ -35,9 +36,12 @@ import SamMosaicDemo from '../components/SamMosaicDemo.astro';
       </p>
     </div>
   </section>
+  </div>
 </Layout>
 
 <script>
+  import { activateLensMode } from '../lib/trace/lens-bridge.js';
+  activateLensMode('adaptive', true);
   const tabs = Array.from(document.querySelectorAll('.demo-tab'));
   let samActivated = false;
   tabs.forEach((tab) => {
@@ -47,6 +51,7 @@ import SamMosaicDemo from '../components/SamMosaicDemo.astro';
         t.classList.toggle('is-active', on);
         t.setAttribute('aria-selected', String(on));
       });
+      activateLensMode(tab.dataset.panel === 'panel-sam' ? 'sam' : 'adaptive');
       document.getElementById('panel-adaptive').hidden = tab.dataset.panel !== 'panel-adaptive';
       document.getElementById('panel-sam').hidden = tab.dataset.panel !== 'panel-sam';
       if (tab.dataset.panel === 'panel-sam' && !samActivated) {

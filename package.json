@@ -5,7 +5,7 @@
   "private": true,
   "description": "VoroLens — interactive Voronoi mosaics for the Algorithmic Forms exhibition (Oceanside Museum of Art, Aug 2027).",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "astro dev --host 0.0.0.0",
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run"

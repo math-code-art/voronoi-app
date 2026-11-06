@@ -13,22 +13,43 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
 export function createMotion(mosaic, draw, { onBreatheChange } = {}) {
   let raf = 0, token = 0, timer = 0, breathing = false, breaths = 0;
+  let suspended = false, resumeFrame = null, clock = null, resumeTimer = null, timerDue = 0, remainingDelay = 0;
+  const describe = (kind, progress) => { if (mosaic.trace) mosaic.trace.animation = { kind, progress, paused: suspended }; };
 
   // Run one animation; starting another (or cancel()) abandons this one.
-  function run(duration, onFrame, onDone) {
+  function run(duration, onFrame, onDone, kind) {
     cancelFrames();
     const my = token;
-    if (prefersReducedMotion()) { onFrame(1, 1); onDone(); return; }
-    const t0 = performance.now();
-    const step = (now) => {
-      if (my !== token) return;
-      const t = Math.min(1, (now - t0) / duration);
-      onFrame(easeOut(t), t);
-      if (t < 1) raf = requestAnimationFrame(step); else onDone();
+    clock = { t0: performance.now(), pausedAt: suspended ? performance.now() : null };
+    const complete = () => {
+      resumeFrame = null; clock = null;
+      onDone(); describe(breathing ? 'breathe' : 'idle', 1);
     };
-    raf = requestAnimationFrame(step);
+    const step = (now) => {
+      if (my !== token || suspended) return;
+      const t = prefersReducedMotion() ? 1 : Math.min(1, (now - clock.t0) / duration);
+      describe(kind, t);
+      onFrame(easeOut(t), t);
+      if (t < 1) raf = requestAnimationFrame(step); else complete();
+    };
+    resumeFrame = () => {
+      if (prefersReducedMotion()) step(performance.now());
+      else raf = requestAnimationFrame(step);
+    };
+    if (!suspended) resumeFrame();
   }
-  function cancelFrames() { token++; cancelAnimationFrame(raf); clearTimeout(timer); }
+  function cancelFrames() {
+    token++; cancelAnimationFrame(raf); clearTimeout(timer);
+    resumeFrame = null; resumeTimer = null; clock = null;
+  }
+  function queueBreath() {
+    remainingDelay = prefersReducedMotion() ? 400 : 0;
+    resumeTimer = () => {
+      timerDue = performance.now() + remainingDelay;
+      timer = setTimeout(() => { resumeTimer = null; breatheStep(); }, remainingDelay);
+    };
+    if (!suspended) resumeTimer();
+  }
 
   function setBreathing(on) {
     if (breathing === on) return;
@@ -44,7 +65,7 @@ export function createMotion(mosaic, draw, { onBreatheChange } = {}) {
       const n = Math.min(N, Math.max(1, Math.round(GROW_START * Math.pow(N / GROW_START, t))));
       mosaic.partition(n);
       draw(t < 1);
-    }, () => { mosaic.partition(N); mosaic.assign(); draw(false); });
+    }, () => { mosaic.partition(N); mosaic.assign(); draw(false); }, 'grow');
   }
 
   function relax(done) {
@@ -54,6 +75,7 @@ export function createMotion(mosaic, draw, { onBreatheChange } = {}) {
     const fromX = s.seedX.slice(0, n), fromY = s.seedY.slice(0, n);
     const to = mosaic.relaxTargets();
     const shift = meanShift(fromX, fromY, to.x, to.y, n);
+    mosaic.trace?.beginRelax(fromX, fromY, to);
     run(RELAX_MS, (e) => {
       for (let k = 0; k < n; k++) {
         s.seedX[k] = fromX[k] + (to.x[k] - fromX[k]) * e;
@@ -61,7 +83,7 @@ export function createMotion(mosaic, draw, { onBreatheChange } = {}) {
       }
       mosaic.partition();
       draw(e < 1);
-    }, () => { mosaic.assign(); if (done) done(shift); });
+    }, () => { mosaic.assign(); mosaic.trace?.endRelax(s.seedX, s.seedY); if (done) done(shift); }, breathing ? 'breathe' : 'relax');
   }
 
   function breatheStep() {
@@ -69,7 +91,7 @@ export function createMotion(mosaic, draw, { onBreatheChange } = {}) {
       breaths++;
       if (!breathing) return;
       if (shift < SETTLED_PX || breaths >= MAX_BREATHS) { setBreathing(false); return; }
-      timer = setTimeout(breatheStep, prefersReducedMotion() ? 400 : 0);
+      queueBreath();
     });
   }
 
@@ -77,10 +99,25 @@ export function createMotion(mosaic, draw, { onBreatheChange } = {}) {
     grow,
     relaxOnce() { setBreathing(false); relax(); },
     toggleBreathe() {
-      if (breathing) { setBreathing(false); cancelFrames(); mosaic.assign(); draw(false); return; }
+      if (breathing) { setBreathing(false); cancelFrames(); mosaic.assign(); draw(false); describe('idle', 1); return; }
       setBreathing(true); breaths = 0; breatheStep();
     },
     // Stop whatever is animating (call before any change that resamples or reloads).
-    stop() { setBreathing(false); cancelFrames(); },
+    stop() { setBreathing(false); cancelFrames(); describe('idle', 1); },
+    // Navigation pauses the existing animation clock, never resamples or restarts a run.
+    suspend() {
+      if (suspended) return;
+      suspended = true; cancelAnimationFrame(raf); clearTimeout(timer);
+      if (clock) clock.pausedAt = performance.now();
+      if (resumeTimer) remainingDelay = Math.max(0, timerDue - performance.now());
+      if (mosaic.trace) mosaic.trace.animation.paused = true;
+    },
+    resume() {
+      if (!suspended) return;
+      suspended = false;
+      if (clock?.pausedAt != null) { clock.t0 += performance.now() - clock.pausedAt; clock.pausedAt = null; }
+      if (mosaic.trace) mosaic.trace.animation.paused = false;
+      if (resumeFrame) resumeFrame(); else if (resumeTimer) resumeTimer();
+    },
   };
 }

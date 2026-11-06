@@ -17,6 +17,12 @@ npm run dev        # http://localhost:4321
 npm run build      # static site in dist/
 ```
 
+`npm run dev` also exposes the app on your local network and prints a **Network**
+URL. On an iPhone connected to the same Wi-Fi, open that printed URL, make a Lens
+result, then choose Tutorial. Keep the development server running; images and
+workspace state stay within each device's browser. This is local development, not
+a public deployment.
+
 ## What's here
 
 | Path | What it is | Owner |
@@ -25,12 +31,14 @@ npm run build      # static site in dist/
 | `src/components/VoronoiMosaicDemo.astro` | Density → sampling → Voronoi → Lloyd pipeline (whole image) | Winxon |
 | `src/components/SamMosaicDemo.astro` | Same pipeline restricted to SlimSAM object masks | Winxon |
 | `src/components/workers/sam.worker.js` | SlimSAM in a Web Worker (transformers.js, WebGPU→WASM) | Winxon |
-| `src/pages/tutorial.astro` | **Tutorial** page: visual process explorer and mathematical explanations | Chenchen |
+| `src/pages/tutorial.astro` | **Tutorial** page: the current Lens execution, real artifacts and optional mathematics | Chenchen |
 | `src/styles/global.css` | Design tokens, including the UCLA blue/gold palette | — |
 
 The two pages are **Lens** (`/`) and **Tutorial** (`/tutorial`). Legacy `/learn` URLs
-redirect to Tutorial. The components in `src/components/learn/` are still used by
-Tutorial; the directory name is historical.
+redirect to Tutorial. `src/components/tutorial/` and `src/lib/trace/` display the actual
+Lens computation without resampling. The previous `src/components/learn/` sample study
+is preserved as historical work. See [the trace implementation report](docs/TUTORIAL_TRACE.md)
+for artifact provenance, QA, storage/reload limits and preview status.
 
 Everything runs client-side. Images never leave the browser. The SAM model weights
 (~tens of MB) download from the Hugging Face CDN the first time someone opens the SAM tab.
