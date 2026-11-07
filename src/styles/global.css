@@ -25,7 +25,9 @@
   --accent:     var(--ucla-blue);
   --accent-strong: var(--ucla-darker-blue);
   --accent2:    #C99700;               /* gold darkened for the gradient's text end */
-  --accent-dim: rgba(39,116,174,0.10);
+  --accent-rgb: 39,116,174;            /* --accent as channels, for tinted shadows/washes */
+  --accent-dim: rgba(var(--accent-rgb),0.10);
+  --on-accent:  #ffffff;               /* text on an --accent fill */
   --gold:       var(--ucla-gold);
   --on-gold:    var(--ucla-darkest-blue);
 
@@ -33,6 +35,19 @@
   --text:   #0f2233;
   --muted:  #4a5a6a;
   --faint:  #d6e2ee;
+  --logo-ink: var(--ucla-darkest-blue);
+
+  /* Chrome */
+  --nav-bg:      rgba(255,255,255,0.85);
+  --shadow-rgb:  23,23,28;
+  --swatch-ring: rgba(0,0,0,0.15);
+  --backdrop:    rgba(0,0,0,0.4);
+  /* Neutral surfaces that belong to the artwork, so they stay the same in both themes. */
+  --canvas-paper: #ffffff;
+  --overlay-bg:   rgba(23,23,28,0.82);
+  --overlay-text: #ffffff;
+
+  color-scheme: light;
 
   /* Fonts */
   --font-mono:  'IBM Plex Mono', 'Cascadia Code', monospace;
@@ -50,6 +65,65 @@
   --dur-fast:  120ms;
   --dur-mid:   220ms;
   --dur-slow:  400ms;
+}
+
+/* ─── Dark theme ────────────────────────────────────────────────
+   System mode (no data-theme) follows the device; data-theme forces
+   a scheme. The block is repeated because a media query can't be
+   OR-ed with an attribute selector. Keep the two copies identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg:         #0b1824;
+    --surface:    #112536;
+    --surface-2:  #17324a;
+    --border:     #22405b;
+    --border-2:   #2f5373;
+
+    --accent:        var(--ucla-lighter-blue);
+    --accent-strong: var(--ucla-lightest-blue);
+    --accent2:       var(--ucla-gold);
+    --accent-rgb:    139,184,232;
+    --accent-dim:    rgba(var(--accent-rgb),0.18);
+    --on-accent:     var(--ucla-darkest-blue);
+
+    --text:     #e7eff7;
+    --muted:    #a3b6c8;
+    --faint:    #173049;
+    --logo-ink: var(--text);
+
+    --nav-bg:      rgba(11,24,36,0.85);
+    --shadow-rgb:  0,0,0;
+    --swatch-ring: rgba(255,255,255,0.28);
+    --backdrop:    rgba(0,0,0,0.6);
+
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg:         #0b1824;
+  --surface:    #112536;
+  --surface-2:  #17324a;
+  --border:     #22405b;
+  --border-2:   #2f5373;
+
+  --accent:        var(--ucla-lighter-blue);
+  --accent-strong: var(--ucla-lightest-blue);
+  --accent2:       var(--ucla-gold);
+  --accent-rgb:    139,184,232;
+  --accent-dim:    rgba(var(--accent-rgb),0.18);
+  --on-accent:     var(--ucla-darkest-blue);
+
+  --text:     #e7eff7;
+  --muted:    #a3b6c8;
+  --faint:    #173049;
+  --logo-ink: var(--text);
+
+  --nav-bg:      rgba(11,24,36,0.85);
+  --shadow-rgb:  0,0,0;
+  --swatch-ring: rgba(255,255,255,0.28);
+  --backdrop:    rgba(0,0,0,0.6);
+
+  color-scheme: dark;
 }
 
 /* ─── Reset ──────────────────────────────────────────────────── */
@@ -155,11 +229,11 @@ code, pre {
 }
 .btn-primary {
   background: var(--accent);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(39,116,174,0.18);
+  color: var(--on-accent);
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb),0.18);
 }
 .btn-primary:hover {
-  box-shadow: 0 6px 20px rgba(39,116,174,0.28);
+  box-shadow: 0 6px 20px rgba(var(--accent-rgb),0.28);
 }
 .btn-ghost {
   background: transparent;
@@ -186,15 +260,15 @@ code, pre {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(39,116,174,0.05) 0%, transparent 60%);
+  background: linear-gradient(135deg, rgba(var(--accent-rgb),0.05) 0%, transparent 60%);
   opacity: 0;
   transition: opacity var(--dur-mid) var(--ease-out);
   pointer-events: none;
 }
 .card:hover {
-  border-color: rgba(39,116,174,0.35);
+  border-color: rgba(var(--accent-rgb),0.35);
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(23,23,28,0.08), 0 0 0 1px rgba(39,116,174,0.14);
+  box-shadow: 0 8px 24px rgba(var(--shadow-rgb),0.08), 0 0 0 1px rgba(var(--accent-rgb),0.14);
 }
 .card:hover::before { opacity: 1; }
 

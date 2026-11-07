@@ -316,7 +316,7 @@ import PresetPicker from './PresetPicker.astro';
   .vdemo figure { margin: 0; }
   .vdemo canvas {
     width: 100%; height: auto; display: block;
-    border: 1px solid var(--border-2); border-radius: 4px; background: #fff;
+    border: 1px solid var(--border-2); border-radius: 4px; background: var(--canvas-paper);
   }
   .vdemo figcaption {
     font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted);
@@ -328,7 +328,7 @@ import PresetPicker from './PresetPicker.astro';
   .vdemo__source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
   .vdemo__file, .vdemo__download {
     font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
-    color: var(--bg); background: var(--accent);
+    color: var(--on-accent); background: var(--accent);
     border: 1px solid var(--accent); border-radius: 5px; padding: 0.42rem 0.75rem;
     transition: opacity 0.15s;
   }

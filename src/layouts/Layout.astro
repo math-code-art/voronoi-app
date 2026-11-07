@@ -20,6 +20,33 @@ const links = [
 <html lang="en" data-vorolens-page={path === '/' ? 'lens' : 'tutorial'}>
 <head>
   <meta charset="UTF-8" />
+  <!-- Theme before first paint. System (no stored choice) leaves data-theme off so the CSS
+       media query follows the device live; Light/Dark set it. Re-applied on each Astro page swap,
+       which replaces <html>'s attributes with the incoming page's. -->
+  <script is:inline>
+    (function () {
+      if (window.__vorolensTheme) { window.__vorolensTheme.apply(); return; }
+      var KEY = 'vorolens-theme', current = 'system';
+      try { var v = localStorage.getItem(KEY); if (v === 'light' || v === 'dark') current = v; } catch (e) {}
+      function apply(doc) {
+        var root = (doc || document).documentElement;
+        if (current === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', current);
+        root.setAttribute('data-theme-choice', current);
+      }
+      window.__vorolensTheme = {
+        apply: apply,
+        set: function (c) {
+          current = c; // kept in memory too, so the toggle still works when storage is blocked
+          try { if (c === 'system') localStorage.removeItem(KEY); else localStorage.setItem(KEY, c); } catch (e) {}
+          apply();
+        },
+      };
+      apply();
+      // Set it on the incoming page before it is swapped in (no flash), and again after.
+      document.addEventListener('astro:before-swap', function (e) { apply(e.newDocument); });
+      document.addEventListener('astro:after-swap', function () { apply(); });
+    })();
+  </script>
   <ViewTransitions />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content={description} />
@@ -40,6 +67,11 @@ const links = [
           <li><a href={`${base}${l.href.slice(1)}`} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a></li>
         ))}
       </ul>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Theme: System. Switch to Light." title="Theme: System. Switch to Light.">
+        <svg class="theme-icon theme-icon--system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
+        <svg class="theme-icon theme-icon--light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+        <svg class="theme-icon theme-icon--dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+      </button>
     </nav>
   </header>
 
@@ -64,11 +96,12 @@ const links = [
 <style>
 .nav-wrap {
   position: sticky; top: 0; z-index: 100; height: var(--nav-h);
-  background: rgba(255,255,255,0.85);
+  background: var(--nav-bg);
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border);
 }
-.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+.nav-inner { display: flex; align-items: center; gap: 0.5rem; height: 100%; }
+.nav-logo { margin-right: auto; }
 
 .nav-logo {
   display: flex; align-items: center; gap: 0.55rem;
@@ -81,7 +114,7 @@ const links = [
     linear-gradient(118deg, var(--ucla-blue) 0 38%, transparent 38%),
     linear-gradient(-32deg, transparent 0 52%, var(--gold) 52%);
 }
-.nav-logo-text { color: var(--ucla-darkest-blue); }
+.nav-logo-text { color: var(--logo-ink); }
 
 .nav-links { display: flex; align-items: center; gap: 0.25rem; }
 .nav-links a {
@@ -92,6 +125,22 @@ const links = [
 .nav-links a:hover { color: var(--accent); border-color: var(--border-2); background: var(--surface); }
 .nav-links a[aria-current='page'] { color: var(--on-gold); background: var(--gold); }
 
+.theme-toggle {
+  display: grid; place-items: center; flex: none;
+  width: 40px; height: 40px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--border-2); background: var(--surface); color: var(--text);
+  touch-action: manipulation;
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+.theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-icon { display: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* The icon follows the attribute the head script sets, so it is right before any JS below runs. */
+:global(html:not([data-theme-choice])) .theme-icon--system,
+:global(html[data-theme-choice='system']) .theme-icon--system,
+:global(html[data-theme-choice='light']) .theme-icon--light,
+:global(html[data-theme-choice='dark']) .theme-icon--dark { display: block; }
+
 .footer { border-top: 1px solid var(--border); padding: 2.5rem 0; margin-top: 5rem; }
 .footer-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.25rem 2rem; flex-wrap: wrap; }
 .footer-brand { display: flex; flex-direction: column; gap: 0.3rem; }
@@ -101,6 +150,25 @@ const links = [
 </style>
 
 <script>
+  // Theme toggle: System → Light → Dark → System. State lives in the head script.
+  const order = ['system', 'light', 'dark'] as const;
+  type Choice = (typeof order)[number];
+  const names: Record<Choice, string> = { system: 'System', light: 'Light', dark: 'Dark' };
+  const theme = () => (window as any).__vorolensTheme;
+  const current = (): Choice => (document.documentElement.getAttribute('data-theme-choice') as Choice) || 'system';
+  const nextOf = (c: Choice): Choice => order[(order.indexOf(c) + 1) % order.length];
+  function label() {
+    const c = current(), text = `Theme: ${names[c]}. Switch to ${names[nextOf(c)]}.`;
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => { b.setAttribute('aria-label', text); b.title = text; });
+  }
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest?.('[data-theme-toggle]')) return;
+    theme()?.set(nextOf(current()));
+    label();
+  });
+  document.addEventListener('astro:page-load', label);
+  label();
+
   import { installTraceNavigation } from '../lib/trace/lens-bridge.js';
   installTraceNavigation();
 </script>
