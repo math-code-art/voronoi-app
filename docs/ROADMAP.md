@@ -25,20 +25,22 @@ UI speaks in parameters (`w_b`) instead of plain language, and it's built for a 
 
 Goal: a polished page that a 10-year-old and a mathematician both enjoy in 2 minutes.
 
+Status as of November 2026: ✅ done · ⚠️ partly done · ⬜ not started.
+
 ### Engine
-- **One shared engine** (`src/lib/voronoi/`): density, sampling, nearest-seed, Lloyd. Both Lens tabs import it; Tutorial now consumes the same computation’s process data; see [the trace milestone](TUTORIAL_TRACE.md).
-- **Move compute into a worker** so sliders never stutter, and raise the mosaic to 1024 px or more.
+- ✅ **One shared engine** (`src/lib/voronoi/`): density, sampling, nearest-seed, Lloyd. Both Lens tabs import it; Tutorial now consumes the same computation’s process data; see [the trace milestone](TUTORIAL_TRACE.md).
+- ⬜ **Move compute into a worker** so sliders never stutter, and raise the mosaic to 1024 px or more. (Today the Adaptive and SAM mosaics are computed on the page's main thread at 512 px; only the SAM model runs in a worker.)
 
 ### Make the math visible (Winxon + Chenchen)
-- **Animated relaxation.** Seeds glide toward their centroids instead of jumping, so visitors *see* the cells settle. Add a play/pause "breathe" toggle.
-- **Grow mode.** Seeds appear one at a time, so the mosaic builds itself in front of you.
-- **Tutorial connected to Lens outputs (first milestone implemented).** Explain the visitor’s current image, mode, mask, style, parameters, and intermediate geometry from the same Lens computation. Keep mathematical detail optional; do not generate an unrelated point set.
+- ✅ **Animated relaxation.** Seeds glide toward their centroids instead of jumping, so visitors *see* the cells settle. Add a play/pause "breathe" toggle.
+- ✅ **Grow mode.** Seeds appear one at a time, so the mosaic builds itself in front of you.
+- ✅ **Tutorial connected to Lens outputs.** Explain the visitor’s current image, mode, mask, style, parameters, and intermediate geometry from the same Lens computation. Keep mathematical detail optional; do not generate an unrelated point set. Since November 2026 the points step shows the same points as the Lens's "Show points".
 
 ### Nature connections, for younger visitors (from the kickoff meeting)
-- **"Where's Voronoi?" gallery.** Photos of a honeycomb, dragonfly wing, giraffe skin, leaf veins, cracked mud, and plant cells. Tap one to overlay the Voronoi diagram that fits it.
-- **Spot-the-pattern game.** Visitors pick which of 4 photos is "Voronoi-like," then get a one-line explanation of *why* (bees, cells, and cracks all divide space between neighbours).
+- ⬜ **"Where's Voronoi?" gallery.** Photos of a honeycomb, dragonfly wing, giraffe skin, leaf veins, cracked mud, and plant cells. Tap one to overlay the Voronoi diagram that fits it.
+- ⬜ **Spot-the-pattern game.** Visitors pick which of 4 photos is "Voronoi-like," then get a one-line explanation of *why* (bees, cells, and cracks all divide space between neighbours).
 
-### Style presets (more fun than sliders)
+### ✅ Style presets (more fun than sliders)
 Plain-language presets that sit above the raw sliders, which move to an "Advanced" drawer:
 - **Stained glass:** dark lead lines between cells
 - **Tile mosaic:** grout gaps with slight colour jitter
@@ -46,9 +48,11 @@ Plain-language presets that sit above the raw sliders, which move to an "Advance
 - **Honeycomb:** heavy relaxation in gold and amber
 
 ### Museum-ready
-- **Kiosk mode** (`?kiosk`): fullscreen, big touch targets, attract loop when idle, auto-reset after 60 s, upload hidden.
-- **Camera snapshot.** Take a selfie, get a mosaic of yourself. Processing stays on the device, so no images are stored.
-- Accessibility pass (contrast, keyboard, reduced motion), plus testing on the actual kiosk hardware.
+- ⬜ **Kiosk mode** (`?kiosk`): fullscreen, big touch targets, attract loop when idle, auto-reset after 60 s, upload hidden.
+- ⬜ **Camera snapshot.** Take a selfie, get a mosaic of yourself. Processing stays on the device, so no images are stored.
+- ⚠️ **Accessibility pass** (contrast, keyboard, reduced motion), plus testing on the actual kiosk hardware. So far: the light/dark themes pass WCAG AA contrast, the guided tour works with the keyboard, and motion respects reduced-motion settings. No full pass or hardware test yet.
+- ✅ **Guided tour** (added November 2026): dismissible cards that walk first-time visitors through the Lens, including photo tips.
+- ✅ **Light/dark toggle** (added November 2026): System → Light → Dark in the top bar.
 
 ---
 
@@ -69,9 +73,10 @@ Goal: an installation, not just a page. Pick 1–2 of these for August 2027 depe
 
 | When | Milestone |
 | --- | --- |
-| Nov 2026 (next meeting) | Repo live, everyone invited, Chenchen's `feature/math-content` branch open, palette confirmed against Slack hex codes |
-| Dec 2026 – Jan 2027 | Shared engine refactor, animated relaxation, Tutorial process explanations |
-| Feb – Mar 2027 | Nature gallery + game, style presets, kiosk mode |
-| Apr 2027 | **v1 freeze.** Test on museum hardware, choose v2 stretch item(s) |
+| Oct – Nov 2026 ✅ | Repo live, shared engine, animated relaxation, style presets, Tutorial connected to the Lens, guided tour, light/dark toggle |
+| Nov – Dec 2026 | Simplify Tutorial steps 1–2 (after the team meeting); kiosk mode; start collecting nature photos (with usage rights) and copy |
+| Jan 2027 | Compute in a worker and a sharper mosaic (1024 px or more); camera snapshot |
+| Feb – Mar 2027 | Nature gallery + spot-the-pattern game; paused layout items (phone/tablet/desktop) |
+| Mar – Apr 2027 | Accessibility pass. **v1 freeze (April).** Test on museum hardware, choose v2 stretch item(s) |
 | May – Jul 2027 | v2 stretch build, content proofreading, museum review |
 | Aug 2027 | Exhibition |

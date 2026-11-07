@@ -1,4 +1,4 @@
-// Card copy for the Lens guided tour (docs/PLAN.md §3).
+// Card copy for the Lens guided tour.
 // Each step points at elements tagged data-tour="<target>" inside the active demo panel.
 // Several elements may share a target; the spotlight then covers all of them.
 // A step whose target isn't on screen is skipped.
