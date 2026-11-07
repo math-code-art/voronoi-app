@@ -1,4 +1,4 @@
-import { samplingDistribution } from './sampling-inspection.js';
+import { samplingDistribution, siteMovement } from './sampling-inspection.js';
 import { chanceMaximum } from './chance-map.js';
 
 const cache = new WeakMap();
@@ -46,7 +46,7 @@ export function placementEvidence(t, distribution = samplingDistribution(t)) {
   const n = points?.x.length ?? t.parameters.seedCount;
   higher.expected = n * higher.mass; lower.expected = n * lower.mass;
   const evidence = {
-    runId: t.runId, frameId: t.frameId, realizationId: t.realizationId, n, hasOriginal: !!points,
+    runId: t.runId, frameId: t.frameId, realizationId: t.realizationId, n, hasOriginal: !!points, moved: siteMovement(t).moved,
     eligiblePixels: eligible.length, higher, lower, blue, zeroCenters, outsideEligible, outsideEligibleMass, outsideImage,
     expectedDensityRatio: lower.mass ? higher.mass / lower.mass : null,
     observedDensityRatio: lower.observed ? higher.observed / lower.observed : null,
@@ -62,7 +62,7 @@ export function placementCopy(evidence) {
   const percent = value => `${Math.round(value * 100)}%`;
   return {
     blue: blue.mass > 0
-      ? `A lower chance at each place can add up over a large area. Here blue holds ${percent(blue.mass)} of the total chance${evidence.hasOriginal ? ` and received ${blue.observed} of the ${n} points` : ''}.`
+      ? `A lower chance at each place can add up over a large area. Here blue holds ${percent(blue.mass)} of the total chance${evidence.hasOriginal ? ` and received ${blue.observed} of the ${n} points${evidence.moved ? ' when they were first placed' : ''}` : ''}.`
       : 'The colors compare the chance at one location with another. They do not count points across a whole area.',
     comparison: 'Each row covers half of the space available for points, grouped by its chances. These groups can include blue places too. The guide is the average count over many possible placements.',
     outcome: higher.mass === lower.mass

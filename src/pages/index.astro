@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import VoronoiMosaicDemo from '../components/VoronoiMosaicDemo.astro';
 import SamMosaicDemo from '../components/SamMosaicDemo.astro';
+import GuidedTour from '../components/tour/GuidedTour.astro';
 ---
 <Layout title="VoroLens" description="Turn any image into a Voronoi mosaic — adaptive sampling and Segment Anything, right in your browser.">
   <div id="lens-workspace" transition:persist="lens-workspace">
@@ -22,6 +23,7 @@ import SamMosaicDemo from '../components/SamMosaicDemo.astro';
         <button type="button" class="demo-tab is-active" id="tab-adaptive" data-panel="panel-adaptive" role="tab" aria-selected="true">Adaptive Sampling</button>
         <button type="button" class="demo-tab" id="tab-sam" data-panel="panel-sam" role="tab" aria-selected="false">Segment Anything (SAM)</button>
       </div>
+      <GuidedTour />
 
       <div id="panel-adaptive" role="tabpanel">
         <VoronoiMosaicDemo />

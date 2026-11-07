@@ -23,6 +23,16 @@ export function siteMovement(t) {
   const summarize=a=>({mean:a.reduce((x,y)=>x+y,0)/(a.length||1),median:median(a),max:a.reduce((x,y)=>Math.max(x,y),0)});
   return {available:true,moved,compared:count,countDifferent:a.x.length!==n,working:summarize(working),output:summarize(output)};
 }
+// Points-step views: 'lens' = the current Lens points (as Show points draws them),
+// 'start' = the first draw with lines to where each point is now. Older saved
+// names stay readable: 'rendered' was the current points; 'sampled'/'chosen'/'combined'
+// all showed the first draw.
+export const SITES_VIEWS=['lens','start'];
+export function resolveSitesView(view){
+  if(view==='rendered')return 'lens';
+  if(['sampled','chosen','combined'].includes(view))return 'start';
+  return SITES_VIEWS.includes(view)?view:null;
+}
 export function inspectionOptions(t) {
   const movement=siteMovement(t),featuresDifferent=different(t.features.luminance,t.features.edges);
   let changedColors=0,maxColorDifference=0,visibleChangedColors=0;
@@ -35,7 +45,8 @@ export function inspectionOptions(t) {
   if(changedColors)for(const k of t.geometry.labels)if(k>=0&&changed[k]&&!seen[k]){seen[k]=1;visibleChangedColors++;}
   return {
     features:featuresDifferent?['luminance','edges']:['luminance'],
-    sites:movement.available&&(movement.moved||movement.countDifferent)?['sampled','rendered']:[movement.available?'sampled':'rendered'],
+    // The Lens points come first. "Where they started" is offered only when motion moved them.
+    sites:movement.available&&movement.moved?['lens','start']:['lens'],
     colors:visibleChangedColors?['styled','source']:['source'],
     movement,changedColors,visibleChangedColors,maxColorDifference,featuresDifferent,
     maxFeatureDifference:t.features.luminance.reduce((max,v,i)=>Math.max(max,Math.abs(v-t.features.edges[i])),0),

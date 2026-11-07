@@ -21,7 +21,7 @@ import PresetPicker from './PresetPicker.astro';
         <figcaption>Density field</figcaption>
       </figure>
     </div>
-    <figure class="vdemo__hero">
+    <figure class="vdemo__hero" data-tour="mosaic">
       <canvas id="vdemo-mos" width="512" height="512" aria-label="Resulting Voronoi mosaic"></canvas>
       <figcaption>Voronoi mosaic</figcaption>
     </figure>
@@ -29,19 +29,19 @@ import PresetPicker from './PresetPicker.astro';
 
   <div class="vdemo__controls">
     <div class="vdemo__source">
-      <label class="vdemo__file">
+      <label class="vdemo__file" data-tour="upload">
         Upload image
         <input type="file" id="vdemo-file" accept="image/*" />
       </label>
-      <button type="button" id="vdemo-sample">Use sample</button>
-      <button type="button" class="vdemo__download" id="vdemo-download">Download mosaic</button>
+      <button type="button" id="vdemo-sample" data-tour="upload">Use sample</button>
+      <button type="button" class="vdemo__download" id="vdemo-download" data-tour="download">Download mosaic</button>
       <output id="vdemo-filename">sample image</output>
     </div>
     <p class="vdemo__priv">Your image is processed entirely in your browser &mdash; nothing is uploaded.</p>
 
     <PresetPicker prefix="vdemo" />
 
-    <details class="vdemo__advanced">
+    <details class="vdemo__advanced" data-tour="advanced">
       <summary>Advanced: sampling parameters</summary>
       <div class="vdemo__sliders">
         <label class="vdemo__row">
@@ -62,7 +62,7 @@ import PresetPicker from './PresetPicker.astro';
       </div>
     </details>
 
-    <div class="vdemo__buttons">
+    <div class="vdemo__buttons" data-tour="motion">
       <button type="button" id="vdemo-grow">Grow</button>
       <button type="button" id="vdemo-relax">Relax &times;1</button>
       <button type="button" id="vdemo-breathe" aria-pressed="false">Breathe</button>
@@ -80,6 +80,7 @@ import PresetPicker from './PresetPicker.astro';
 <script>
   import { createMosaic } from '../lib/voronoi/index.js';
   import { createMotion } from '../lib/motion.js';
+  import { drawPoints } from '../lib/points-overlay.js';
   import { presetById } from '../lib/presets.js';
   import { loadSavedTrace, getRecoveryStatus } from '../lib/trace/session.js';
   import { restoreMosaic, paintFrame, restoreControls, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
@@ -177,12 +178,8 @@ import PresetPicker from './PresetPicker.astro';
     // Mosaic rendered at MW x MH: for each output pixel, colour by nearest seed.
     function renderMosaic() {
       mctx.putImageData(mosaic.render(mosImage), 0, 0);
-      if (showPts) {
-        const { seedX, seedY } = mosaic.s, n = mosaic.s.grid.next.length;
-        const scx = MW / W, scy = MH / H;
-        mctx.fillStyle = 'rgba(20,20,25,0.7)';
-        for (let k = 0; k < n; k++) { mctx.beginPath(); mctx.arc(seedX[k] * scx, seedY[k] * scy, 1.7, 0, Math.PI * 2); mctx.fill(); }
-      }
+      // Same helper as the Tutorial points step: current points, after any motion.
+      if (showPts) drawPoints(mctx, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length, MW / W, MH / H);
       traceAdapter?.frame();
     }
 
@@ -316,7 +313,7 @@ import PresetPicker from './PresetPicker.astro';
   .vdemo figure { margin: 0; }
   .vdemo canvas {
     width: 100%; height: auto; display: block;
-    border: 1px solid var(--border-2); border-radius: 4px; background: #fff;
+    border: 1px solid var(--border-2); border-radius: 4px; background: var(--canvas-paper);
   }
   .vdemo figcaption {
     font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted);
@@ -328,7 +325,7 @@ import PresetPicker from './PresetPicker.astro';
   .vdemo__source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
   .vdemo__file, .vdemo__download {
     font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
-    color: var(--bg); background: var(--accent);
+    color: var(--on-accent); background: var(--accent);
     border: 1px solid var(--accent); border-radius: 5px; padding: 0.42rem 0.75rem;
     transition: opacity 0.15s;
   }

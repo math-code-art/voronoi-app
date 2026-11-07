@@ -29,7 +29,7 @@ const presets = [
         ))}
       </div>
     </div>
-    <figure class="vdemo__hero">
+    <figure class="vdemo__hero" data-tour="mosaic">
       <div class="sam__canvaswrap">
         <canvas id="sam-mos" width="512" height="512" aria-label="Segmented Voronoi mosaic — click to place the segmentation prompt"></canvas>
         <div id="sam-status" class="sam__status" hidden></div>
@@ -40,12 +40,12 @@ const presets = [
 
   <div class="vdemo__controls">
     <div class="vdemo__source">
-      <label class="vdemo__file">
+      <label class="vdemo__file" data-tour="upload">
         Upload Custom Image
         <input type="file" id="sam-file" accept="image/*" />
       </label>
-      <button type="button" class="vdemo__download" id="sam-download">Download mosaic</button>
-      <button type="button" class="vdemo__ghost" id="sam-clear">Clear selection</button>
+      <button type="button" class="vdemo__download" id="sam-download" data-tour="download">Download mosaic</button>
+      <button type="button" class="vdemo__ghost" id="sam-clear" data-tour="clear">Clear selection</button>
       <output id="sam-filename">sample 1</output>
     </div>
     <p class="vdemo__priv">
@@ -55,7 +55,7 @@ const presets = [
 
     <PresetPicker prefix="sam" />
 
-    <details class="vdemo__advanced">
+    <details class="vdemo__advanced" data-tour="advanced">
       <summary>Advanced: sampling parameters</summary>
       <div class="vdemo__sliders">
         <label class="vdemo__row">
@@ -76,8 +76,8 @@ const presets = [
       </div>
     </details>
 
-    <div class="vdemo__buttons">
-      <button type="button" id="sam-multi" aria-pressed="false">Select multiple</button>
+    <div class="vdemo__buttons" data-tour="motion">
+      <button type="button" id="sam-multi" aria-pressed="false" data-tour="multi">Select multiple</button>
       <button type="button" id="sam-grow">Grow</button>
       <button type="button" id="sam-relax">Relax &times;1</button>
       <button type="button" id="sam-breathe" aria-pressed="false">Breathe</button>
@@ -94,6 +94,7 @@ const presets = [
 <script>
   import { createMosaic } from '../lib/voronoi/index.js';
   import { createMotion } from '../lib/motion.js';
+  import { drawPoints } from '../lib/points-overlay.js';
   import { presetById } from '../lib/presets.js';
   import { loadSavedTrace } from '../lib/trace/session.js';
   import { restoreMosaic, paintFrame, restoreControls, restoreSourceImage, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
@@ -183,12 +184,8 @@ const presets = [
       if (currentImg) mctx.drawImage(currentImg, 0, 0, MW, MH); else mctx.drawImage(src, 0, 0, MW, MH);
       lctx.putImageData(mosaic.render(layerImage), 0, 0);
       mctx.drawImage(layer, 0, 0);
-      if (showPts) {
-        const { seedX, seedY } = mosaic.s, n = mosaic.s.grid.next.length;
-        const scx = MW / W, scy = MH / H;
-        mctx.fillStyle = 'rgba(20,20,25,0.8)';
-        for (let k = 0; k < n; k++) { mctx.beginPath(); mctx.arc(seedX[k] * scx, seedY[k] * scy, 1.7, 0, Math.PI * 2); mctx.fill(); }
-      }
+      // Same helper as the Tutorial points step: current points, after any motion.
+      if (showPts) drawPoints(mctx, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length, MW / W, MH / H);
       // Prompt markers — one per selected object (visible over both photo and mosaic)
       const mscx = MW / W, mscy = MH / H;
       for (const p of prompts) {
@@ -487,12 +484,12 @@ const presets = [
     color: transparent; user-select: none; margin-bottom: 0.5rem;
   }
   .vdemo figure { margin: 0; }
-  .vdemo canvas { width: 100%; height: auto; display: block; border: 1px solid var(--border-2); border-radius: 4px; background: #fff; }
+  .vdemo canvas { width: 100%; height: auto; display: block; border: 1px solid var(--border-2); border-radius: 4px; background: var(--canvas-paper); }
   #sam-mos { cursor: crosshair; }
   .sam__canvaswrap { position: relative; }
   .sam__status {
     position: absolute; top: 8px; left: 8px;
-    background: rgba(23, 23, 28, 0.82); color: #fff;
+    background: var(--overlay-bg); color: var(--overlay-text);
     font-family: var(--font-mono); font-size: 0.66rem;
     padding: 0.3rem 0.55rem; border-radius: 5px; pointer-events: none;
   }
@@ -509,7 +506,7 @@ const presets = [
 
   .vdemo__file, .vdemo__download {
     font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
-    color: var(--bg); background: var(--accent);
+    color: var(--on-accent); background: var(--accent);
     border: 1px solid var(--accent); border-radius: 5px; padding: 0.42rem 0.75rem; transition: opacity 0.15s;
   }
   .vdemo__file:hover, .vdemo__download:hover { opacity: 0.88; }
