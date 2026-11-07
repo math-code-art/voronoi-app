@@ -484,12 +484,12 @@ const presets = [
     color: transparent; user-select: none; margin-bottom: 0.5rem;
   }
   .vdemo figure { margin: 0; }
-  .vdemo canvas { width: 100%; height: auto; display: block; border: 1px solid var(--border-2); border-radius: 4px; background: #fff; }
+  .vdemo canvas { width: 100%; height: auto; display: block; border: 1px solid var(--border-2); border-radius: 4px; background: var(--canvas-paper); }
   #sam-mos { cursor: crosshair; }
   .sam__canvaswrap { position: relative; }
   .sam__status {
     position: absolute; top: 8px; left: 8px;
-    background: rgba(23, 23, 28, 0.82); color: #fff;
+    background: var(--overlay-bg); color: var(--overlay-text);
     font-family: var(--font-mono); font-size: 0.66rem;
     padding: 0.3rem 0.55rem; border-radius: 5px; pointer-events: none;
   }
@@ -506,7 +506,7 @@ const presets = [
 
   .vdemo__file, .vdemo__download {
     font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
-    color: var(--bg); background: var(--accent);
+    color: var(--on-accent); background: var(--accent);
     border: 1px solid var(--accent); border-radius: 5px; padding: 0.42rem 0.75rem; transition: opacity 0.15s;
   }
   .vdemo__file:hover, .vdemo__download:hover { opacity: 0.88; }

@@ -148,8 +148,9 @@ const base = import.meta.env.BASE_URL;
   .selection-shadow { stroke: var(--text); stroke-width: 3; }
   .selection-line { stroke: var(--gold); stroke-width: 1.5; }
   .point-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem .8rem; font-size: 13px; margin-top: .6rem; color: var(--muted); }
-  .point-lens { color: rgba(20,20,25,0.75); }
-  .point-start { color: #fff; -webkit-text-stroke: 1px var(--muted); }
+  /* Legend dots match the canvas dots; the paper outline keeps the dark one visible in dark mode. */
+  .point-lens { color: rgba(20,20,25,0.75); -webkit-text-stroke: 1px var(--canvas-paper); }
+  .point-start { color: var(--canvas-paper); -webkit-text-stroke: 1px var(--ucla-darkest-blue); }
   .focus-note { max-width: 65ch; margin: .7rem auto 0; font-size: 14px; line-height: 1.55; text-align: center; color: var(--muted); }
   .restoration-note { margin-block: .6rem; font-size: .85rem; color: var(--muted); }
   .trace-tutorial { overflow-anchor: none; }
@@ -215,12 +216,12 @@ const base = import.meta.env.BASE_URL;
   summary span { font-size: 23px; font-weight: 300; }
   details[open] summary span { transform: rotate(45deg); }
   details p { font-size: 16px; padding-block: .4rem 1rem; overflow-wrap: anywhere; }
-  button[aria-pressed='true'] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-  .step-navigation { position: fixed; z-index: 80; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: min(calc(100% - 48px), 1132px); display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 68px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); box-shadow: 0 -3px 16px rgb(0 0 0 / .04); }
+  button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .step-navigation { position: fixed; z-index: 80; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: min(calc(100% - 48px), 1132px); display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 68px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); box-shadow: 0 -3px 16px rgba(var(--shadow-rgb),.04); }
   .step-navigation button { height: 44px; width: 120px; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: .8rem; }
   #trace-zoom-open { margin-top: .8rem; font-size: 14px; color: var(--accent-strong); }
   dialog { margin: auto; max-width: min(92vw, 900px); max-height: 90svh; padding: 1rem; border: 1px solid var(--border-2); border-radius: var(--radius); color: var(--text); background: var(--bg); }
-  dialog::backdrop { background: rgb(0 0 0 / .45); }
+  dialog::backdrop { background: var(--backdrop); }
   .zoom-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
   .zoom-header h2 { font-size: 22px; }
   dialog p { font-size: 16px; }
