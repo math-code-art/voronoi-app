@@ -1,4 +1,5 @@
 import {recordedTriangleCount} from './geometry-inspection.js';
+import {siteMovement} from './sampling-inspection.js';
 export function contentFacts(t){
  const positive=t.density.find(v=>v>0),uniform=t.density.every(v=>v===0||v===positive);
  return {empty:!!t.selection&&!t.selection.mask.some(Boolean),uniform,triangles:recordedTriangleCount(t),style:t.style.effective??{},markers:!!t.overlays?.points||!!t.overlays?.prompts?.length};
@@ -6,7 +7,7 @@ export function contentFacts(t){
 // Educational statements are derived from applied settings and captured execution.
 // Source references and runtime identities belong to the audit/developer inspection.
 export function stepMath(t,id,feature='luminance'){
- const f=contentFacts(t),{brightnessWeight:wb,edgeWeight:we,seedCount:N,activeSeedCount:n}=t.parameters,s=f.style;
+ const f=contentFacts(t),{brightnessWeight:wb,edgeWeight:we,seedCount:N,activeSeedCount:n}=t.parameters,s=f.style,relaxed=siteMovement(t).moved>0;
  const item=(what,how,equations,why)=>({what,how,equations,why});
  if(id==='original')return item(
   'Lens begins with an image made of red, green and blue pixel values. The picture above is the background used for your result.',
@@ -34,9 +35,9 @@ export function stepMath(t,id,feature='luminance'){
    'The map uses the intervals between those stored totals. Fᵢ is the running total at pixel i; before the first pixel use 0, and for the last search pixel use 1 to include any rounding remainder.'],
   [f.empty?'Empty-mask fallback: ρᵢ = 1 for every image pixel':'ρᵢ = max(10⁻⁶, wᵦ(1 − Lᵢ) + wₑ Eᵢ)','Ideal model: Pᵢ = ρᵢ / Σⱼρⱼ','Map: Pᵢ = min(1, Fᵢ) − min(1, Fᵢ₋₁)'],
   ['Gold indicates a higher chance per location, not a larger total for a whole colored area. Positive chances range from pale blue through blue to gold; gray has a zero interval. One full-image maximum sets the color scale, including in a closer view.',
-   'There is no separate uniform/background share. Computer rounding can erase tiny intervals or leave a remainder at the final pixel. An exact random value of zero can also select a zero-chance first pixel. These are limitations of the existing sampler.']);
+   `${relaxed?'Relax moved the points after this first placement, toward the unweighted middle of each region, so your final points are spread more evenly than this map alone would give. ':''}There is no separate uniform/background share. Computer rounding can erase tiny intervals or leave a remainder at the final pixel. An exact random value of zero can also select a zero-chance first pixel. These are limitations of the existing sampler.`]);
  if(id==='sites')return item(
-  t.sampledSites?`${t.sampledSites.x.length} initial points were chosen using the previous map. The optional comparison shows positions used in the result when they differ.`:'The initial point set is unavailable in this saved picture; only positions used in the result can be shown.',
+  `The dots are the ${n} points in your Lens result, at their current positions.${t.sampledSites?` They began as ${t.sampledSites.x.length} points placed using the previous map${relaxed?'; Relax has since moved them, and Where they started shows the first placement':''}.`:' Their first placement is unavailable in this saved picture.'}`,
   ['For each point, one random value chooses a pixel from the running totals. Two further values place it horizontally and vertically within that pixel.',
    'Choices are made with replacement: a pixel may be chosen more than once. There is no duplicate-removal step or later mask-filtering pass.',
    n<N?`${n} of ${N} points are used in this picture. ${t.animation.kind==='grow'?'Grow gradually uses more points, in the order they were chosen.':'This saved picture uses part of the chosen set; it does not identify Grow as the cause.'}`:'The complete chosen set is used in this picture.'],
@@ -91,20 +92,20 @@ export function stepMath(t,id,feature='luminance'){
 }
 export const mathText=m=>[m.what,...m.how,...m.equations,...m.why].join(' ');
 
-export function inspectionCopy(t,id,{analysis,view,feature='luminance',siteMode='chosen',colorMode='styled',advanced=false,population}={}){
+export function inspectionCopy(t,id,{analysis,view,feature='luminance',siteMode='lens',colorMode='styled',advanced=false,population,background='source'}={}){
  const f=contentFacts(t),m=analysis.movement,focused=view.focus!==view.full;
  let note='';
- if(id==='sites')note=!m.available?'The initial choices are unavailable, so this saved picture cannot show their movement.':m.moved?'Some points have moved since the initial choices. Links in Positions used join their recorded before and current locations; they are not motion paths.':m.countDifferent?'The used points are a smaller part of the initial choices. Their paired locations have not moved.':'The initial and used positions are the same, so one view is enough.';
+ if(id==='sites')note=!m.available?'This saved picture does not include where the points were first placed.':m.moved?`${m.moved} of ${m.compared} points moved after they were first placed. Where they started joins each first position to its current one; the lines are not motion paths.`:m.countDifferent?`The mosaic uses the first ${t.parameters.activeSeedCount} of the ${t.sampledSites.x.length} points placed. None of them has moved.`:'';
  if(id==='colors')note=analysis.visibleChangedColors?`The style changes ${analysis.visibleChangedColors} region color${analysis.visibleChangedColors===1?'':'s'} visible in the mosaic. Compare the image and style colors.`:analysis.changedColors?'No changed base colors are visible through this selection.':'The sampled and styled region colors are the same in this picture.';
  if(id==='features')note=analysis.featuresDifferent?'Light and edges are different measurements. Very small differences can be hard to see at this scale.':'The light and edge measurements are equal for this image; one view represents both.';
- const captions={original:'The image behind your Lens result',mask:f.empty?'No selected mosaic area':'Blue: the applied selection',features:feature==='edges'?'Stronger edges appear lighter':'Greater luminance appears lighter',probability:'Gold: higher · blue: lower · gray: 0',sites:advanced?(siteMode==='rendered'?'Gold: positions used in the result':'Gray: initial choices'):t.sampledSites?(siteMode==='chosen'?'White: initial choices on the chances or image':'Positions used in the result'):'Initial choices unavailable',lloyd:'Lines: a calculated move · dots: positions used',ownership:f.empty?'No mosaic regions · dots: positions used':f.triangles?'Base Voronoi borders, before triangle fill':'Borders between nearest-point regions',colors:f.empty?'No mosaic color is painted':colorMode==='source'?'Image colors read at point locations':f.triangles?'Base region colors, before triangle fill':f.style.edges?'Assigned region colors, before borders':'Colors assigned to nearest-point regions',delaunay:'Actual triangle connections over your colored result',region:'The mosaic layer · checkerboard: transparent',final:'Your complete Lens picture'};
+ const captions={original:'The image behind your Lens result',mask:f.empty?'No selected mosaic area':'Blue: the applied selection',features:feature==='edges'?'Stronger edges appear lighter':'Greater luminance appears lighter',probability:'Gold: higher · blue: lower · gray: 0',sites:siteMode==='start'&&t.sampledSites?'Faint: where they started · lines: to where they are now':`Your Lens points · ${background==='probability'?'chances map':'your image'}`,lloyd:'Lines: a calculated move · dots: positions used',ownership:f.empty?'No mosaic regions · dots: positions used':f.triangles?'Base Voronoi borders, before triangle fill':'Borders between nearest-point regions',colors:f.empty?'No mosaic color is painted':colorMode==='source'?'Image colors read at point locations':f.triangles?'Base region colors, before triangle fill':f.style.edges?'Assigned region colors, before borders':'Colors assigned to nearest-point regions',delaunay:'Actual triangle connections over your colored result',region:'The mosaic layer · checkerboard: transparent',final:'Your complete Lens picture'};
  let focus='';
  if(focused){
   if(id==='features')focus='Both measurements use the whole image. This closer view shows the selection.';
   else if(id==='probability')focus='The closer view keeps the same chances and color scale.';
   else if(id==='sites'){
-   const current=advanced&&siteMode==='rendered',count=current?population.active:population.sampled,visible=current?population.activeVisible:population.sampledVisible;
-   focus=count!==null&&visible<count?`${visible} of ${count} ${current?'used positions':'initial choices'} are inside this closer view.`:'The same selected area stays in view through the middle steps.';
+   const current=siteMode!=='start'||!t.sampledSites,count=current?population.active:population.sampled,visible=current?population.activeVisible:population.sampledVisible;
+   focus=count!==null&&visible<count?`${visible} of ${count} ${current?'Lens points':'starting points'} are inside this closer view.`:'The same selected area stays in view through the middle steps.';
   }else focus='The same selected area stays in view through the middle steps.';
  }
  return {note,caption:captions[id],focus};

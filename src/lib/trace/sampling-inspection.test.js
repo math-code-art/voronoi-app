@@ -4,7 +4,7 @@ import { PRESETS } from '../presets.js';
 import { createMotion } from '../motion.js';
 import { captureComputation } from './engine.js';
 import { tutorialSteps } from './steps.js';
-import { effectiveProbabilities,samplingDistribution,samplingDiagnostics,siteMovement,inspectionOptions,cdfChartPoints } from './sampling-inspection.js';
+import { effectiveProbabilities,samplingDistribution,samplingDiagnostics,siteMovement,inspectionOptions,cdfChartPoints,resolveSitesView } from './sampling-inspection.js';
 const rng=()=>{let state=9127;return()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);};
 function fixture({N=500,W=13,H=11,style=null,flat=false,masked=false}={}){
  const m=createMosaic(),rgba=new Uint8ClampedArray(W*H*4);
@@ -54,7 +54,7 @@ describe('real sampling distribution, independent of display normalization',()=>
 describe('only real inspection differences',()=>{
  it.each(PRESETS.map(p=>[p.id,p.style]))('does not infer relaxation merely from the %s style',(_,style)=>{
   const t=fixture({style}).snapshot(),options=inspectionOptions(t);
-  expect(options.sites).toEqual(['sampled']);expect(siteMovement(t).moved).toBe(0);expect(tutorialSteps(t).map(s=>s.id)).not.toContain('lloyd');
+  expect(options.sites).toEqual(['lens']);expect(siteMovement(t).moved).toBe(0);expect(tutorialSteps(t).map(s=>s.id)).not.toContain('lloyd');
   expect(options.colors.length).toBe(['glass','tiles','honeycomb'].includes(_)?2:1);
  });
  it('retains the comparison and exact displacement metrics after real Lloyd movement',()=>{
@@ -62,11 +62,15 @@ describe('only real inspection differences',()=>{
   const {m,out,snapshot}=fixture({N:30});createMotion(m,()=>m.render(out)).relaxOnce();const t=snapshot(),d=siteMovement(t);
   const distances=Array.from(t.sites.x,(x,k)=>Math.hypot(x-t.sampledSites.x[k],t.sites.y[k]-t.sampledSites.y[k]));
   expect(d.moved).toBe(distances.filter(x=>x>0).length);expect(d.working.mean).toBe(distances.reduce((a,b)=>a+b,0)/30);expect(d.working.max).toBe(Math.max(...distances));
-  expect(inspectionOptions(t).sites).toEqual(['sampled','rendered']);expect(tutorialSteps(t).map(s=>s.id)).toContain('lloyd');
+  expect(inspectionOptions(t).sites).toEqual(['lens','start']);expect(tutorialSteps(t).map(s=>s.id)).toContain('lloyd');
  });
- it('retains genuine count differences during Grow without claiming any site displacement',()=>{
+ it('records the Grow count difference but offers no "Where they started" view when nothing moved',()=>{
   const {m,out,snapshot}=fixture();m.partition(20);m.render(out);const t=snapshot(),d=inspectionOptions(t);
-  expect(d.movement.moved).toBe(0);expect(d.movement.countDifferent).toBe(true);expect(d.sites).toHaveLength(2);
+  expect(d.movement.moved).toBe(0);expect(d.movement.countDifferent).toBe(true);expect(d.sites).toEqual(['lens']);
+ });
+ it('keeps older saved points-view names readable',()=>{
+  expect(resolveSitesView('rendered')).toBe('lens');for(const old of ['sampled','chosen','combined'])expect(resolveSitesView(old)).toBe('start');
+  expect(resolveSitesView('lens')).toBe('lens');expect(resolveSitesView('start')).toBe('start');expect(resolveSitesView('nonsense')).toBeNull();expect(resolveSitesView(undefined)).toBeNull();
  });
  it('hides identical feature/color arrays but retains nonzero differences even when subtle',()=>{
   const t=fixture({flat:true,style:PRESETS[1].style}).snapshot();expect(inspectionOptions(t).features).toHaveLength(1);expect(inspectionOptions(t).colors).toHaveLength(1);
