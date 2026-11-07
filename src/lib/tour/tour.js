@@ -6,7 +6,7 @@
 
 // ─── "Already seen" flag ─────────────────────────────────────────────
 // All storage for the tour goes through createSeenStore(). It uses localStorage today;
-// docs/PLAN.md §3 leaves open whether a cookie would suit better (expiry, kiosk reset).
+// docs/MEETING_TASKS.md ("Tour memory") leaves open whether a cookie would suit better.
 // Switching means changing only this function.
 
 export const TOUR_KEY_PREFIX = 'vorolens-tour-';
