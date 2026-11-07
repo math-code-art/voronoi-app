@@ -1,13 +1,16 @@
 // Read-only presentation of captured arrays. No engine/geometry/sampling imports.
 import { siteToOutput, outputToWorkingIndex } from './steps.js';
-import { samplingDistribution, siteMovement } from './sampling-inspection.js';
+import { samplingDistribution, siteMovement, resolveSitesView } from './sampling-inspection.js';
 import { chanceMaximum, chanceColor } from './chance-map.js';
 import { recordedTriangleOffsets } from './geometry-inspection.js';
+import { drawPoints } from '../points-overlay.js';
+// Faint dots for the first draw in the "Where they started" view only.
+const START_POINT = { color: 'rgba(255,255,255,0.8)' };
 function put(ctx, frame) { ctx.putImageData(new ImageData(new Uint8ClampedArray(frame.rgba), frame.width, frame.height), 0, 0); }
 export function drawTrace(canvas, t, step, feature = 'luminance', inspection = {}) {
   if (canvas.width !== t.final.width) canvas.width = t.final.width;
   if (canvas.height !== t.final.height) canvas.height = t.final.height;
-  const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height, radius=inspection.pointRadius??2.2;
+  const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height, sitesView = resolveSitesView(inspection.sites) ?? 'lens';
   if (step === 'final') { put(ctx, t.final); return; }
   if (step === 'region') { put(ctx, t.region); return; }
   put(ctx, t.original);
@@ -16,9 +19,8 @@ export function drawTrace(canvas, t, step, feature = 'luminance', inspection = {
   if (step === 'delaunay') put(ctx, t.final);
   const theme = getComputedStyle(canvas);
   const gold = inspection.palette?.gold || theme.getPropertyValue('--gold').trim();
-  const ink = inspection.palette?.ink || theme.getPropertyValue('--ucla-darkest-blue').trim();
   const probabilityBackground = step === 'sites' && inspection.background === 'probability';
-  const analysis = step === 'probability' || probabilityBackground || (step === 'sites' && inspection.sites === 'rendered') ? (inspection.analysis ?? {sampling:samplingDistribution(t),movement:siteMovement(t)}) : null;
+  const analysis = step === 'probability' || probabilityBackground ? (inspection.analysis ?? {sampling:samplingDistribution(t),movement:siteMovement(t)}) : null;
   const isMap = ['features', 'density', 'probability'].includes(step) || probabilityBackground;
   const values = step === 'features' ? t.features[feature] : step === 'density' ? t.density : analysis ? analysis.sampling.probabilities : null;
   let maximum = 1;
@@ -56,27 +58,21 @@ export function drawTrace(canvas, t, step, feature = 'luminance', inspection = {
     for (let k=0; k<it.beforeX.length; k++) { ctx.moveTo(...siteToOutput(it.beforeX[k],it.beforeY[k],t)); ctx.lineTo(...siteToOutput(it.targetX[k],it.targetY[k],t)); }
     ctx.stroke();
   }
-  if (step === 'sites' && inspection.sites === 'rendered' && t.sampledSites && analysis.movement.moved) {
-    // Exact endpoint displacements, not invented motion paths or enlarged movement.
+  const sx = t.final.width / t.source.width, sy = t.final.height / t.source.height, n = t.parameters.activeSeedCount;
+  if (step === 'sites' && sitesView === 'start' && t.sampledSites) {
+    // Where they started: the recorded first draw, with straight lines to where each
+    // active point is now. Lines join recorded endpoints; they are not motion paths.
+    const a = t.sampledSites;
     ctx.strokeStyle = gold; ctx.lineWidth = 1.25; ctx.beginPath();
-    for(let k=0;k<t.parameters.activeSeedCount;k++) {ctx.moveTo(...siteToOutput(t.sampledSites.x[k],t.sampledSites.y[k],t));ctx.lineTo(...siteToOutput(t.sites.x[k],t.sites.y[k],t));}
+    for (let k = 0; k < Math.min(n, a.x.length); k++) { ctx.moveTo(a.x[k] * sx, a.y[k] * sy); ctx.lineTo(t.sites.x[k] * sx, t.sites.y[k] * sy); }
     ctx.stroke();
+    drawPoints(ctx, a.x, a.y, a.x.length, sx, sy, START_POINT);
   }
-  if (step === 'sites' && inspection.sites === 'combined' && t.sampledSites) {
-    // Gray is the recorded original draw; gold is exactly the current active prefix.
-    // No chronological activation history or replacement positions are invented.
-    ctx.fillStyle='#a6adb4';ctx.strokeStyle=ink;ctx.lineWidth=radius*.18;
-    for(let k=0;k<t.sampledSites.x.length;k++){
-      const unchanged=k<t.parameters.activeSeedCount&&t.sampledSites.x[k]===t.sites.x[k]&&t.sampledSites.y[k]===t.sites.y[k];
-      if(unchanged)continue;
-      ctx.beginPath();ctx.arc(...siteToOutput(t.sampledSites.x[k],t.sampledSites.y[k],t),radius*.45,0,Math.PI*2);ctx.fill();ctx.stroke();
-    }
-  }
-  if (['sites', 'ownership', 'lloyd', 'delaunay'].includes(step)) {
-    const sampled = step === 'sites' && inspection.sites !== 'rendered' && inspection.sites !== 'combined' && t.sampledSites;
-    const sites = sampled ? t.sampledSites : t.sites;
-    const n = sampled ? t.parameters.seedCount : t.parameters.activeSeedCount;
-    ctx.fillStyle = sampled ? (inspection.sites === 'chosen' ? '#ffffff' : '#a6adb4') : gold; ctx.strokeStyle = ink; ctx.lineWidth = radius*.45;
-    for (let k=0;k<n;k++) { ctx.beginPath(); ctx.arc(...(step === 'delaunay' ? [t.geometry.trianglePoints[k*2], t.geometry.trianglePoints[k*2+1]] : siteToOutput(sites.x[k], sites.y[k], t)), radius, 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
-  }
+  // Every point dot in the Tutorial is the Lens's own current points, drawn by the
+  // same helper and in the same output frame as Lens "Show points".
+  if (step === 'delaunay') {
+    const pts = t.geometry.trianglePoints, xs = new Float64Array(n), ys = new Float64Array(n);
+    for (let k = 0; k < n; k++) { xs[k] = pts[k * 2]; ys[k] = pts[k * 2 + 1]; }
+    drawPoints(ctx, xs, ys, n);
+  } else if (['sites', 'ownership', 'lloyd'].includes(step)) drawPoints(ctx, t.sites.x, t.sites.y, n, sx, sy);
 }

@@ -21,7 +21,7 @@ describe('all educational execution paths',()=>{
    expect(text).not.toMatch(forbidden);for(const secret of [t.runId,t.frameId,t.realizationId,t.source.id,t.selection?.id].filter(Boolean))expect(text).not.toContain(secret);
    expect(math.what.length).toBeGreaterThan(15);expect(math.how.length).toBeGreaterThan(0);expect(math.why.length).toBeGreaterThan(0);
    expect(frameForStep(view,step.id)).toBe(['original','final'].includes(step.id)?view.full:view.focus);
-   if(step.id==='sites')expect(step.text).toContain(String(t.sampledSites.x.length));
+   if(step.id==='sites'){expect(step.text).toContain(`${t.parameters.activeSeedCount} points that made your mosaic`);expect(mathText(math)).toContain(`began as ${t.sampledSites.x.length} points`);}
   }
   expect(tutorialSteps(t).some(s=>s.id==='lloyd')).toBe(config.motion==='lloyd');expect(tutorialSteps(t).some(s=>s.id==='delaunay')).toBe(recordedTriangleCount(t)>0);expect(tutorialSteps(t).some(s=>s.id==='mask')).toBe(config.mode==='sam');
   expect(t).toEqual(before);expect(random).not.toHaveBeenCalled();

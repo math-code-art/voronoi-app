@@ -80,6 +80,7 @@ import PresetPicker from './PresetPicker.astro';
 <script>
   import { createMosaic } from '../lib/voronoi/index.js';
   import { createMotion } from '../lib/motion.js';
+  import { drawPoints } from '../lib/points-overlay.js';
   import { presetById } from '../lib/presets.js';
   import { loadSavedTrace, getRecoveryStatus } from '../lib/trace/session.js';
   import { restoreMosaic, paintFrame, restoreControls, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
@@ -177,12 +178,8 @@ import PresetPicker from './PresetPicker.astro';
     // Mosaic rendered at MW x MH: for each output pixel, colour by nearest seed.
     function renderMosaic() {
       mctx.putImageData(mosaic.render(mosImage), 0, 0);
-      if (showPts) {
-        const { seedX, seedY } = mosaic.s, n = mosaic.s.grid.next.length;
-        const scx = MW / W, scy = MH / H;
-        mctx.fillStyle = 'rgba(20,20,25,0.7)';
-        for (let k = 0; k < n; k++) { mctx.beginPath(); mctx.arc(seedX[k] * scx, seedY[k] * scy, 1.7, 0, Math.PI * 2); mctx.fill(); }
-      }
+      // Same helper as the Tutorial points step: current points, after any motion.
+      if (showPts) drawPoints(mctx, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length, MW / W, MH / H);
       traceAdapter?.frame();
     }
 

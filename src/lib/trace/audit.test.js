@@ -83,13 +83,14 @@ describe('Tutorial artifact provenance and read-only inspection',()=>{
     for(const step of steps)for(const path of step.artifacts)expect(path.split('.').reduce((v,key)=>v?.[key],t)).toBeDefined();
     expect(steps.some(s=>s.id==='delaunay')).toBe(!!t.geometry.triangles?.length);expect(steps.some(s=>s.id==='lloyd')).toBe(false);
   });
-  it('presents exact recorded sampled and rendered positions after actual Lloyd execution',()=>{
+  it('presents exact recorded first-draw and current Lens positions after actual Lloyd execution',()=>{
     const {m,out,snapshot}=computation();vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('cancelAnimationFrame',vi.fn());
-    createMotion(m,()=>m.render(out)).relaxOnce();const t=snapshot(),a=recordingCanvas();
-    drawTrace(a.canvas,t,'sites','luminance',{sites:'sampled'});
-    expect(a.ctx.arc.mock.calls.map(c=>c.slice(0,2))).toEqual([...t.sampledSites.x].map((x,k)=>[x,t.sampledSites.y[k]]));
-    a.ctx.arc.mockClear();drawTrace(a.canvas,t,'sites','luminance',{sites:'rendered'});
-    expect(a.ctx.arc.mock.calls.map(c=>c.slice(0,2))).toEqual([...t.sites.x].map((x,k)=>[x,t.sites.y[k]]));
+    createMotion(m,()=>m.render(out)).relaxOnce();const t=snapshot(),a=recordingCanvas(),current=[...t.sites.x].map((x,k)=>[x,t.sites.y[k]]);
+    drawTrace(a.canvas,t,'sites','luminance',{sites:'start'});
+    // Where they started: every first-draw position, then the current Lens points on top.
+    expect(a.ctx.arc.mock.calls.map(c=>c.slice(0,2))).toEqual([...[...t.sampledSites.x].map((x,k)=>[x,t.sampledSites.y[k]]),...current]);
+    a.ctx.arc.mockClear();drawTrace(a.canvas,t,'sites','luminance',{sites:'lens'});
+    expect(a.ctx.arc.mock.calls.map(c=>c.slice(0,2))).toEqual(current);
     expect(tutorialSteps(t).some(s=>s.id==='lloyd')).toBe(true);
   });
   it('renders captured working-grid feature values at the shared output coordinate mapping',()=>{

@@ -28,13 +28,16 @@ const base = import.meta.env.BASE_URL;
           <div id="trace-visual-frame" class="visual-frame"><canvas id="trace-canvas" role="img" aria-label="Current process visualization"></canvas><svg id="trace-selection-outline" aria-hidden="true" hidden><path class="selection-shadow" /><path class="selection-line" /></svg></div>
           <figcaption><span id="trace-caption"></span><span id="trace-resolution"></span></figcaption>
         </figure>
-        <p id="trace-point-legend" class="point-legend" hidden><span class="point-chosen">●</span> Points actually chosen</p>
+        <p id="trace-point-legend" class="point-legend" hidden><span><span class="point-lens" aria-hidden="true">●</span> Your Lens points</span><span id="trace-legend-start" hidden><span class="point-start" aria-hidden="true">●</span> Where they started</span></p>
         <p id="trace-focus-note" class="focus-note" hidden></p>
       </div>
       <section class="explanation-panel" aria-labelledby="trace-heading">
         <div id="trace-reading" class="step-reading">
           <p id="trace-explanation"></p>
-          <button type="button" id="trace-seed-background" aria-pressed="true" hidden>Show points on image</button>
+          <button type="button" id="trace-seed-background" aria-pressed="false" hidden>Show points on chances</button>
+            <div id="trace-site-controls" class="inspection-options" hidden role="group" aria-label="Which points">
+              <button type="button" data-sites="lens" aria-pressed="true">Your Lens points</button><button type="button" data-sites="start" aria-pressed="false">Where they started</button>
+            </div>
             <div id="trace-feature-controls" class="inspection-options" hidden role="group" aria-label="Image feature">
               <button type="button" data-feature="luminance" aria-pressed="true">Light</button><button type="button" data-feature="edges" aria-pressed="false">Edges</button>
             </div>
@@ -64,9 +67,6 @@ const base = import.meta.env.BASE_URL;
         <section class="math-section"><h3>Why does this matter for my image?</h3><div id="trace-math-why"></div></section>
           <div id="trace-inspect" class="inspection-area" hidden>
             <p class="insight-label">Compare this calculation</p>
-            <div id="trace-site-controls" class="inspection-options" hidden role="group" aria-label="Site positions">
-              <button type="button" data-sites="sampled" aria-pressed="true">Initial choices</button><button type="button" data-sites="rendered" aria-pressed="false">Positions used</button>
-            </div>
             <div id="trace-color-controls" class="inspection-options" hidden role="group" aria-label="Cell colors">
               <button type="button" data-colors="styled" aria-pressed="true">Style colors</button><button type="button" data-colors="source" aria-pressed="false">Image colors</button>
             </div>
@@ -148,7 +148,8 @@ const base = import.meta.env.BASE_URL;
   .selection-shadow { stroke: var(--text); stroke-width: 3; }
   .selection-line { stroke: var(--gold); stroke-width: 1.5; }
   .point-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem .8rem; font-size: 13px; margin-top: .6rem; color: var(--muted); }
-  .point-chosen { color: #fff; -webkit-text-stroke: 1px var(--ucla-darkest-blue); }
+  .point-lens { color: rgba(20,20,25,0.75); }
+  .point-start { color: #fff; -webkit-text-stroke: 1px var(--muted); }
   .focus-note { max-width: 65ch; margin: .7rem auto 0; font-size: 14px; line-height: 1.55; text-align: center; color: var(--muted); }
   .restoration-note { margin-block: .6rem; font-size: .85rem; color: var(--muted); }
   .trace-tutorial { overflow-anchor: none; }

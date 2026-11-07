@@ -94,6 +94,7 @@ const presets = [
 <script>
   import { createMosaic } from '../lib/voronoi/index.js';
   import { createMotion } from '../lib/motion.js';
+  import { drawPoints } from '../lib/points-overlay.js';
   import { presetById } from '../lib/presets.js';
   import { loadSavedTrace } from '../lib/trace/session.js';
   import { restoreMosaic, paintFrame, restoreControls, restoreSourceImage, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
@@ -183,12 +184,8 @@ const presets = [
       if (currentImg) mctx.drawImage(currentImg, 0, 0, MW, MH); else mctx.drawImage(src, 0, 0, MW, MH);
       lctx.putImageData(mosaic.render(layerImage), 0, 0);
       mctx.drawImage(layer, 0, 0);
-      if (showPts) {
-        const { seedX, seedY } = mosaic.s, n = mosaic.s.grid.next.length;
-        const scx = MW / W, scy = MH / H;
-        mctx.fillStyle = 'rgba(20,20,25,0.8)';
-        for (let k = 0; k < n; k++) { mctx.beginPath(); mctx.arc(seedX[k] * scx, seedY[k] * scy, 1.7, 0, Math.PI * 2); mctx.fill(); }
-      }
+      // Same helper as the Tutorial points step: current points, after any motion.
+      if (showPts) drawPoints(mctx, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length, MW / W, MH / H);
       // Prompt markers — one per selected object (visible over both photo and mosaic)
       const mscx = MW / W, mscy = MH / H;
       for (const p of prompts) {

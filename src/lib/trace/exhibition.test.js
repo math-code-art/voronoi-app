@@ -8,6 +8,7 @@ import {drawTrace} from './visuals.js';
 import {tutorialSteps} from './steps.js';
 import {stageLayout} from './stage-layout.js';
 import {stepPresentation} from './presentation.js';
+import {POINT_STYLE} from '../points-overlay.js';
 function fixture({N=500,maskAt=(x,y)=>x>=12&&x<17&&y>=8&&y<13,style=null}={}){
  const W=32,H=24,OW=96,OH=72,m=createMosaic(),rgba=Uint8ClampedArray.from({length:W*H*4},(_,i)=>i%4===3?255:(i*19)%256);
  m.setSource(rgba,W,H);if(maskAt)m.setMask(Uint8Array.from({length:W*H},(_,i)=>+maskAt(i%W,Math.floor(i/W))));m.setStyle(style);m.updateDensity();let seed=1027;m.resample(N,()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296));
@@ -32,13 +33,14 @@ describe('recorded sampled to active progression',()=>{
   motion.grow();vi.advanceTimersByTime(288);motion.suspend();const t=snapshot(),p=sitePopulation(t);
   expect(t.animation.kind).toBe('grow');expect(t.parameters.activeSeedCount).toBe(10);expect(t.sampledSites.x).toEqual(original);expect(t.sites.x).toEqual(original);
   expect(p).toMatchObject({sampled:500,active:10,inactive:490,sampledInside:500,activeInside:10,activation:'array-prefix',cause:'grow'});
-  expect(stepPresentation({id:'sites'},t).value).toBe('10 of the 500 points are being used while the picture grows.');expect(tutorialSteps(t).find(s=>s.id==='sites').text).toContain('500 points');
+  expect(stepPresentation({id:'sites'},t).value).toBe('10 of the 500 points are being used while the picture grows.');expect(tutorialSteps(t).find(s=>s.id==='sites').text).toContain('10 points that made your mosaic');expect(tutorialSteps(t).find(s=>s.id==='sites').detail).toContain('began as 500 points');
  });
- it('never presents an inactive sampled point as active in the combined view',()=>{
-  browserMocks();const {m,render,snapshot}=fixture({N:30});m.partition(4);render();const t=snapshot(),c=canvas();drawTrace(c.canvas,t,'sites','luminance',{sites:'combined'});
-  expect(c.colors.filter(x=>x==='#ffd100')).toHaveLength(4);expect(c.colors.filter(x=>x==='#a6adb4')).toHaveLength(26);
-  expect(c.arcs.slice(-4).map(a=>a.slice(0,2))).toEqual(Array.from(t.sites.x.slice(0,4),(x,k)=>[x*3,t.sites.y[k]*3]));
-  const original=canvas();drawTrace(original.canvas,t,'sites','luminance',{sites:'sampled'});expect(original.colors.filter(x=>x==='#ffd100')).toHaveLength(0);expect(original.colors.filter(x=>x==='#a6adb4')).toHaveLength(30);
+ it('never presents an inactive first-draw point as a Lens point',()=>{
+  browserMocks();const {m,render,snapshot}=fixture({N:30});m.partition(4);render();const t=snapshot(),c=canvas();drawTrace(c.canvas,t,'sites','luminance',{});
+  expect(c.colors).toEqual(Array(4).fill(POINT_STYLE.color));
+  expect(c.arcs.map(a=>a.slice(0,2))).toEqual(Array.from(t.sites.x.slice(0,4),(x,k)=>[x*3,t.sites.y[k]*3]));
+  const start=canvas();drawTrace(start.canvas,t,'sites','luminance',{sites:'start'});
+  expect(start.colors.filter(x=>x===POINT_STYLE.color)).toHaveLength(4);expect(start.colors.filter(x=>x!==POINT_STYLE.color)).toHaveLength(30);
  });
  it('separates mask-center counts from membership in the rendering prefix',()=>{
   const {m,render,snapshot}=fixture({N:20});m.s.seedX[0]=0;m.s.seedY[0]=0;m.partition(3);render();const p=sitePopulation(snapshot());
