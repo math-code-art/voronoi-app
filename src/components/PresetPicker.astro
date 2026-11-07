@@ -6,7 +6,7 @@ import { PRESETS } from '../lib/presets.js';
 interface Props { prefix: string }
 const { prefix } = Astro.props;
 ---
-<fieldset class="presets">
+<fieldset class="presets" data-tour="style">
   <legend class="presets__legend">Style</legend>
   <div class="presets__chips">
     {PRESETS.map((p, i) => (
