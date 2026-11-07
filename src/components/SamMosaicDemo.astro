@@ -29,7 +29,7 @@ const presets = [
         ))}
       </div>
     </div>
-    <figure class="vdemo__hero">
+    <figure class="vdemo__hero" data-tour="mosaic">
       <div class="sam__canvaswrap">
         <canvas id="sam-mos" width="512" height="512" aria-label="Segmented Voronoi mosaic — click to place the segmentation prompt"></canvas>
         <div id="sam-status" class="sam__status" hidden></div>
@@ -40,12 +40,12 @@ const presets = [
 
   <div class="vdemo__controls">
     <div class="vdemo__source">
-      <label class="vdemo__file">
+      <label class="vdemo__file" data-tour="upload">
         Upload Custom Image
         <input type="file" id="sam-file" accept="image/*" />
       </label>
-      <button type="button" class="vdemo__download" id="sam-download">Download mosaic</button>
-      <button type="button" class="vdemo__ghost" id="sam-clear">Clear selection</button>
+      <button type="button" class="vdemo__download" id="sam-download" data-tour="download">Download mosaic</button>
+      <button type="button" class="vdemo__ghost" id="sam-clear" data-tour="clear">Clear selection</button>
       <output id="sam-filename">sample 1</output>
     </div>
     <p class="vdemo__priv">
@@ -55,7 +55,7 @@ const presets = [
 
     <PresetPicker prefix="sam" />
 
-    <details class="vdemo__advanced">
+    <details class="vdemo__advanced" data-tour="advanced">
       <summary>Advanced: sampling parameters</summary>
       <div class="vdemo__sliders">
         <label class="vdemo__row">
@@ -76,8 +76,8 @@ const presets = [
       </div>
     </details>
 
-    <div class="vdemo__buttons">
-      <button type="button" id="sam-multi" aria-pressed="false">Select multiple</button>
+    <div class="vdemo__buttons" data-tour="motion">
+      <button type="button" id="sam-multi" aria-pressed="false" data-tour="multi">Select multiple</button>
       <button type="button" id="sam-grow">Grow</button>
       <button type="button" id="sam-relax">Relax &times;1</button>
       <button type="button" id="sam-breathe" aria-pressed="false">Breathe</button>

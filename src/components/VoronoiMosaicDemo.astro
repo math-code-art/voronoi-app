@@ -21,7 +21,7 @@ import PresetPicker from './PresetPicker.astro';
         <figcaption>Density field</figcaption>
       </figure>
     </div>
-    <figure class="vdemo__hero">
+    <figure class="vdemo__hero" data-tour="mosaic">
       <canvas id="vdemo-mos" width="512" height="512" aria-label="Resulting Voronoi mosaic"></canvas>
       <figcaption>Voronoi mosaic</figcaption>
     </figure>
@@ -29,19 +29,19 @@ import PresetPicker from './PresetPicker.astro';
 
   <div class="vdemo__controls">
     <div class="vdemo__source">
-      <label class="vdemo__file">
+      <label class="vdemo__file" data-tour="upload">
         Upload image
         <input type="file" id="vdemo-file" accept="image/*" />
       </label>
-      <button type="button" id="vdemo-sample">Use sample</button>
-      <button type="button" class="vdemo__download" id="vdemo-download">Download mosaic</button>
+      <button type="button" id="vdemo-sample" data-tour="upload">Use sample</button>
+      <button type="button" class="vdemo__download" id="vdemo-download" data-tour="download">Download mosaic</button>
       <output id="vdemo-filename">sample image</output>
     </div>
     <p class="vdemo__priv">Your image is processed entirely in your browser &mdash; nothing is uploaded.</p>
 
     <PresetPicker prefix="vdemo" />
 
-    <details class="vdemo__advanced">
+    <details class="vdemo__advanced" data-tour="advanced">
       <summary>Advanced: sampling parameters</summary>
       <div class="vdemo__sliders">
         <label class="vdemo__row">
@@ -62,7 +62,7 @@ import PresetPicker from './PresetPicker.astro';
       </div>
     </details>
 
-    <div class="vdemo__buttons">
+    <div class="vdemo__buttons" data-tour="motion">
       <button type="button" id="vdemo-grow">Grow</button>
       <button type="button" id="vdemo-relax">Relax &times;1</button>
       <button type="button" id="vdemo-breathe" aria-pressed="false">Breathe</button>
