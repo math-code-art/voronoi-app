@@ -22,6 +22,9 @@ export function resultView(t){
       if(xx===W-1||!mask[yy*W+xx+1])path+=`M${x1} ${y0}V${y1}`;
     }
   }
+  // The dev experiment holds the canonical baseline ROI fixed across grids.
+  if(t.analysis?.kind==='feature-resolution'&&t.analysis.roi)focus=Object.freeze({...t.analysis.roi});
+  if(t.computationResolution?.roi)focus=Object.freeze({...t.computationResolution.roi});
   const view=Object.freeze({full,focus,maskBounds:bounds,maskPixels:pixels,outline:path,hasSelection:pixels>0});cache.set(t,view);return view;
 }
 export function frameForStep(view,step){return ['original','final'].includes(step)?view.full:view.focus;}

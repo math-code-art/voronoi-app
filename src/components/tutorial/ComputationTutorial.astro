@@ -25,7 +25,7 @@ const base = import.meta.env.BASE_URL;
       <header class="step-title"><p class="section-label" id="trace-stage-label"></p><h2 id="trace-heading" tabindex="-1"></h2></header>
       <div class="process-visual">
         <figure>
-          <div id="trace-visual-frame" class="visual-frame"><canvas id="trace-canvas" role="img" aria-label="Current process visualization"></canvas><svg id="trace-selection-outline" aria-hidden="true" hidden><path class="selection-shadow" /><path class="selection-line" /></svg></div>
+          <div id="trace-visual-frame" class="visual-frame"><canvas id="trace-canvas" role="img" aria-label="Current process visualization"></canvas><svg id="trace-selection-outline" aria-hidden="true" hidden><path class="selection-shadow" /><path class="selection-line" /></svg><div id="trace-visual-status" class="visual-status" role="status" hidden><span id="trace-visual-message"></span><button type="button" id="trace-visual-retry" hidden>Retry this view</button></div></div>
           <figcaption><span id="trace-caption"></span><span id="trace-resolution"></span></figcaption>
         </figure>
         <p id="trace-point-legend" class="point-legend" hidden><span><span class="point-lens" aria-hidden="true">●</span> Your Lens points</span><span id="trace-legend-start" hidden><span class="point-start" aria-hidden="true">●</span> Where they started</span></p>
@@ -110,6 +110,9 @@ const base = import.meta.env.BASE_URL;
   installTutorial();
 </script>
 <style>
+  .visual-status { position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; gap:12px; flex-direction:column; background:var(--surface, #202020); color:var(--text, #fff); padding:20px; text-align:center; }
+  .visual-status[hidden] { display:none; }
+
   .trace-tutorial { max-width: 1180px; padding-bottom: 20px; font-size: 17px; }
   .tutorial-intro { padding: .65rem 0 1.25rem; scroll-margin-top: calc(var(--nav-h) + 12px); }
   .intro-line { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
@@ -226,7 +229,7 @@ const base = import.meta.env.BASE_URL;
   .zoom-header h2 { font-size: 22px; }
   dialog p { font-size: 16px; }
   .zoom-content { overflow: auto; max-height: 65svh; max-width: 100%; margin-top: .75rem; }
-  #trace-zoom-canvas { display: block; max-width: none; image-rendering: pixelated; }
+  #trace-zoom-canvas { display: block; max-width: none; }
   #trace-next:not(:disabled) { background: var(--text); color: var(--bg); border-color: var(--text); }
   .trace-footnote { font-size: 14px; line-height: 1.6; border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1.5rem; max-width: 65ch; }
   :global(html[data-vorolens-page='tutorial'] .footer) { margin-top: 24px; padding-top: 24px; padding-bottom: 24px; }

@@ -1,30 +1,49 @@
 import { getCurrentTrace, loadSavedTrace, subscribeTrace, readTutorialView, saveTutorialView, getRecoveryStatus, subscribeRecovery } from './session.js';
 import { tutorialSteps } from './steps.js';
-import { drawPresentation } from './presentation-canvas.js';
-import { loadDisplayPhoto } from './display-photo.js';
+import { createDisplayAssets } from './display-assets.js';
+import { nativeLensSource } from './lens-bridge.js';
+import { loadDisplaySource, releaseDisplaySource } from './display-photo.js';
 import { resultView, frameForStep, sitePopulation, resolveStepId } from './exhibition-view.js';
 import { stepPresentation } from './presentation.js';
 import { downloadRecoveryReport } from './recovery-controls.js';
 import { readMathPreference, saveMathPreference, hasMathContent } from './tutorial-preferences.js';
 import { readingAnchor } from './reading-anchor.js';
+import { tutorialProcessor } from './tutorial-processing.js';
+import { latestTask } from './latest-task.js';
+import { resource, uniqueBufferBytes } from './resources.js';
 import { diagnose } from './diagnostics.js';
-import { inspectTrace, cdfChartPoints, resolveSitesView } from './sampling-inspection.js';
+import { cdfChartPoints, resolveSitesView } from './sampling-inspection.js';
 import { stepMath, inspectionCopy } from './education.js';
 import { stageLayout } from './stage-layout.js';
-import { placementEvidence, placementCopy } from './placement-evidence.js';
-let installed = false, cleanup = () => {};
+import { placementCopy } from './placement-evidence.js';
+let installed = false, cleanup = () => {}, mountedRoot=null;
 const announcedRestorations = new WeakSet();
 export function installTutorial() {
   if (installed) return; installed = true;
   const mount = async () => {
-    cleanup();
     const root = document.getElementById('computation-tutorial');
+    if(root===mountedRoot)return;cleanup();mountedRoot=root;
     if (!root) return;
+    diagnose('tutorial-mount');
     const $ = id => root.querySelector(`#trace-${id}`);
     let trace = null, analysis = null, evidence = null, view = null, population = null, background = 'source', steps = [], index = 0, feature = 'luminance', sitesView = 'lens', colorsView = 'styled', disposed = false, layoutKey = '';
     let mathExpanded = readMathPreference();
     const anchor = readingAnchor(root);
-    const canvas = $('canvas'), scratch=document.createElement('canvas'), strip = $('steps');
+    const canvas = $('canvas'), strip = $('steps'), processor=tutorialProcessor(), displayAssets = createDisplayAssets({processor,maxBytes:innerWidth<900?8*1024*1024:16*1024*1024});
+    let updateRequest=0;const traceResource=resource('tutorial-trace'),inspectionResource=resource('tutorial-inspection'),photoResource=resource('tutorial-native-photo');
+    const queues=new Map();
+    function visualStatus(message='',retry=false){$('visual-status').hidden=!message;$('visual-message').textContent=message;$('visual-retry').hidden=!retry;$('visual-frame').setAttribute('aria-busy',String(!!message&&!retry));}
+    function queueFor(target){
+      if(queues.has(target))return queues.get(target);
+      const queue=latestTask({
+        discard:entry=>{if(!entry.cached)entry.release();},
+        generate:(v,signal)=>displayAssets.prepare(v.trace,v.step,v.feature,v.inspection,v.view,v.options,signal),
+        apply:(entry,v)=>{if(v.trace!==trace)return;const m=displayAssets.paint(target,entry);target.dataset.renderRun=v.trace.runId;target.dataset.renderFrame=v.trace.frameId;target.dataset.renderStep=v.step;target.dataset.renderFeature=v.feature;if(target!==canvas){target.style.width=`${m.size[0]/v.options.pixelRatio}px`;target.style.height=`${m.size[1]/v.options.pixelRatio}px`;}},
+        onBusy:busy=>{if(target===canvas)visualStatus(busy?'Preparing this view…':'');},
+        onError:error=>{diagnose('visualization-error',{name:error.name,step:steps[index]?.id});displayAssets.reduceMemory();if(target===canvas){visualStatus('This view could not be drawn. You can retry or continue to another step.',true);root.dataset.visualError='1';}else{$('zoom').close();visualStatus('The enlarged view could not be drawn. Try another step.',true);}}
+      });queues.set(target,queue);return queue;
+    }
+    $('visual-retry').onclick=()=>{for(const q of queues.values())q.invalidate();delete root.dataset.visualError;draw();};
     const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     const behavior = () => reduced() ? 'instant' : 'smooth';
     function showActiveStage() {
@@ -45,13 +64,14 @@ export function installTutorial() {
       for(const step of steps){measure.textContent=step.title;maximum=Math.max(maximum,measure.getBoundingClientRect().height);}
       measure.remove();root.style.setProperty('--heading-height',`${Math.ceil(maximum)}px`);
     }
-    // The sharp photo arrives after the first draw, and replaces the recorded one when it's ready.
-    let photo=null,photoFor='',photoRequest=0;
+    // Keep the recorded fallback visible while the verified native source decodes.
+    let photo=null,photoFor='',photoRequest=0,photoController=null;
+    function clearPhoto(){photoController?.abort();if(photo&&trace)releaseDisplaySource(photo,trace);photo=null;photoFor='';photoRequest++;photoResource.update(0);}
     function refreshPhoto(){
       const key=`${trace.source.id}:${trace.final.width}x${trace.final.height}`;
       if(key===photoFor)return;
-      photoFor=key;photo=null;const request=++photoRequest;
-      loadDisplayPhoto(trace).then(canvas=>{if(request===photoRequest&&canvas&&!disposed&&trace){photo=canvas;draw();}}).catch(()=>{/* The recorded photo stays up. */});
+      clearPhoto();photoFor=key;photoController=new AbortController();const request=++photoRequest,owner=trace;
+      loadDisplaySource(owner,{signal:photoController.signal}).then(image=>{if(request===photoRequest&&!disposed&&trace?.source.id===owner.source.id){photo=image;photoResource.update(image&&image!==nativeLensSource(owner)?image.naturalWidth*image.naturalHeight*4:0);draw();}else releaseDisplaySource(image,owner);}).catch(()=>{/* The recorded photo stays up. */});
     }
     function sizeStage() {
       if (!trace || disposed) return;
@@ -109,7 +129,7 @@ export function installTutorial() {
       $('value').textContent=presentation.value;$('value').hidden=!presentation.value;
       const placement=placementCopy(evidence),compare=step.id==='sites'&&!advanced&&evidence.hasOriginal&&evidence.eligiblePixels>0&&(inspectingStart||!analysis.movement.moved&&!analysis.movement.countDifferent);
       $('placement-comparison').hidden=!compare;
-      if(import.meta.env.DEV){$('placement-comparison').dataset.evidence=JSON.stringify(evidence);root.__voroLensDiagnostics={trace,analysis,evidence,view,population,downloadRecoveryReport};}
+      if(import.meta.env.DEV){$('placement-comparison').dataset.evidence=JSON.stringify(evidence);root.__voroLensDiagnostics={trace,analysis,evidence,view,population,downloadRecoveryReport,displayCache:displayAssets.stats,renderTasks:()=>[...queues.values()].map(q=>q.stats())};}
       $('placement-comparison').dataset.runId=trace.runId;
       $('placement-description').textContent=placement.comparison;
       for(const name of ['higher','lower']){
@@ -135,16 +155,19 @@ export function installTutorial() {
       root.dataset.frameShape=ratio<.4?'tall':ratio<.85?'portrait':ratio>1.8?'wide':ratio>1.15?'landscape':'square';
       root.dataset.focus=focused?'selection':'full';root.dataset.roi=[frame.x,frame.y,frame.width,frame.height].join(',');
       sizeStage();
-      drawPresentation(canvas,scratch,trace,step.id,feature,{sites:siteMode,colors:colorMode,background:back,analysis,sharp:{photo}},view);
+      renderImage(canvas, canvas.parentElement.clientWidth);
+      if($('zoom').open)renderZoom();
       canvas.setAttribute('aria-label',`${step.title}: ${trace.source.name}${focused?', closer view of selected area':''}`);
       $('selection-outline').hidden=step.id!=='original'||!view.hasSelection;
       $('point-legend').hidden=step.id!=='sites';$('legend-start').hidden=siteMode!=='start';
       const copy=inspectionCopy(trace,step.id,{analysis,view,population,feature,siteMode,colorMode,advanced,background:back});
       $('caption').textContent=copy.caption;
-      $('resolution').textContent=focused?'Closer view · same selected area':view.hasSelection&&step.id==='original'?(trace.selection.kind==='placeholder'?'The outline shows the temporary circle':'The outline shows the applied selection'):'Whole picture';
+      $('resolution').textContent=['features','probability'].includes(step.id)?`${focused?'Closer view · ':''}Recorded ${trace.source.width} × ${trace.source.height} measuring grid`:focused?'Closer view · same selected area':view.hasSelection&&step.id==='original'?(trace.selection.kind==='placeholder'?'The outline shows the temporary circle':'The outline shows the applied selection'):'Whole picture';
       $('focus-note').textContent=copy.focus;$('focus-note').hidden=!copy.focus;
       $('zoom-open').hidden=false;inspectionNote();showActiveStage();
     }
+    let drawFrame=0;
+    function requestDraw(){if(drawFrame)return;drawFrame=requestAnimationFrame(()=>{drawFrame=0;if(!disposed){draw();anchor.after();}});}
     function rememberView(){if(trace&&steps[index])saveTutorialView({runId:trace.runId,stepId:steps[index].id,feature,sitesView,colorsView,background});}
     function selectStep(next) {
       if (!steps.length) return;
@@ -153,7 +176,7 @@ export function installTutorial() {
       anchor.before();
       index = resolved;
       $('restoration-note').hidden = true;
-      draw(); rememberView(); anchor.after(); diagnose('tutorial-step',{step:steps[index].id});
+      rememberView();requestDraw();diagnose('tutorial-step',{step:steps[index].id});
     }
     function renderSteps() {
       const previous = [...strip.querySelectorAll('button')];
@@ -164,17 +187,18 @@ export function installTutorial() {
         button.type = 'button'; button.dataset.step = step.id;
         button.setAttribute('aria-label', `${i + 1}. ${step.title}`);
         const number = document.createElement('span'); number.className = 'stage-number'; number.textContent = String(i + 1); number.setAttribute('aria-hidden', 'true');
-        const label = document.createElement('span'); label.textContent = stepPresentation(step, trace).label;
+        const label = document.createElement('span'); label.textContent = stepPresentation(step, trace, feature, {population,evidence}).label;
         button.append(number, label); li.append(button);
         button.onclick = () => selectStep(i);
         return li;
       }));
       if (hadFocus) strip.querySelectorAll('button')[index]?.focus({ preventScroll: true });
     }
-    function update(value) {
+    async function update(value) {
+      const request=++updateRequest;
       if (disposed) return;
       if (!value) {
-        trace = null; steps = []; index = 0;
+        clearPhoto();trace = null; steps = []; index = 0;for(const q of queues.values())q.invalidate();displayAssets.dispose();traceResource.update(0);inspectionResource.update(0);
         strip.replaceChildren();
         $('empty').hidden = false; $('result').hidden = true;
         delete root.__voroLensDiagnostics;
@@ -183,7 +207,12 @@ export function installTutorial() {
       }
       let oldId = steps[index]?.id;
       if(!oldId){const view=readTutorialView(value.runId);if(view){oldId=resolveStepId(view.stepId);mathExpanded=readMathPreference(view.mathOpen);if(['luminance','edges'].includes(view.feature))feature=view.feature;if(resolveSitesView(view.sitesView))sitesView=resolveSitesView(view.sitesView);if(['styled','source'].includes(view.colorsView))colorsView=view.colorsView;if(['source','probability'].includes(view.background))background=view.background;}}
-      trace = value; analysis=inspectTrace(trace); evidence=placementEvidence(trace,analysis.sampling);view=resultView(trace);population=sitePopulation(trace,view);steps=tutorialSteps(trace);samplingData();
+      if(trace?.source.id!==value.source.id)clearPhoto();
+      for(const q of queues.values())q.invalidate();visualStatus('Reading this result…');
+      let prepared;
+      try{prepared=await processor.inspect(value);}catch(error){if(!disposed&&request===updateRequest)visualStatus('This result could not be read. Return to Lens to try again.',false);return;}
+      if(disposed||request!==updateRequest)return;
+      trace = value;traceResource.update(uniqueBufferBytes(trace));analysis=prepared.analysis;evidence=prepared.evidence;inspectionResource.update(uniqueBufferBytes(analysis));view=resultView(trace);population=sitePopulation(trace,view);steps=tutorialSteps(trace);samplingData();
       oldId=resolveStepId(oldId);root.dataset.activeCount=String(population.active);root.dataset.sampledCount=String(population.sampled??'unavailable');
       $('selection-outline').setAttribute('viewBox',`0 0 ${view.full.width} ${view.full.height}`);for(const path of $('selection-outline').querySelectorAll('path'))path.setAttribute('d',view.outline);
       if (!trace.sampledSites) sitesView = 'lens';
@@ -202,7 +231,7 @@ export function installTutorial() {
       root.querySelector('.trace-footnote').textContent = trace.savedOnly
         ? 'This is your saved Lens picture. Return to Lens to continue creating.'
         : 'This follows your Lens picture. Return to Lens to continue creating.';
-      refreshPhoto(); draw(); sizeStage(); recoveryUpdate(getRecoveryStatus());
+      draw(); sizeStage(); recoveryUpdate(getRecoveryStatus());
     }
     strip.onkeydown = event => {
       const buttons = [...strip.querySelectorAll('button')], current = buttons.indexOf(event.target);
@@ -218,29 +247,33 @@ export function installTutorial() {
     for (const b of root.querySelectorAll('[data-feature]')) b.onclick = () => {
       feature = b.dataset.feature;
       for (const button of root.querySelectorAll('[data-feature]')) button.setAttribute('aria-pressed', String(button === b));
-      draw(); rememberView();
+      requestDraw(); rememberView();
     };
     for (const [attribute, setMode] of [['sites', value => { sitesView = value; }], ['colors', value => { colorsView = value; }]]) {
       for (const button of root.querySelectorAll(`[data-${attribute}]`)) button.onclick = () => {
         setMode(button.dataset[attribute]);
         for (const option of root.querySelectorAll(`[data-${attribute}]`)) option.setAttribute('aria-pressed', String(option === button));
-        draw(); rememberView();
+        requestDraw(); rememberView();
       };
     }
 
-    $('seed-background').onclick=()=>{background=background==='probability'?'source':'probability';draw();rememberView();};
+    $('seed-background').onclick=()=>{background=background==='probability'?'source':'probability';requestDraw();rememberView();};
     $('math').querySelector('summary').onclick = event => {
       event.preventDefault();
       mathExpanded = !mathExpanded; saveMathPreference(mathExpanded);
-      draw(); rememberView();
+      requestDraw(); rememberView();
     };
-    $('zoom-open').onclick = () => {
-      const zoom = $('zoom-canvas'); zoom.width = canvas.width; zoom.height = canvas.height;
-      zoom.getContext('2d').putImageData(canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height), 0, 0);
-      $('zoom').showModal();
-    };
+    function renderImage(target, cssWidth) {
+      const step = steps[index].id;
+      if(!['features','probability','density','final','region','delaunay'].includes(step) && !(step==='sites'&&background==='probability'))refreshPhoto();
+      const value={trace,step,feature,inspection:{ sites:sitesView,colors:$('math').open?colorsView:'styled',background,analysis },view,options:{photo,cssWidth,pixelRatio:Math.min(2,window.devicePixelRatio||1),palette:{gold:getComputedStyle(target).getPropertyValue('--gold').trim()}}};
+      const key=JSON.stringify([trace.runId,trace.frameId,step,feature,sitesView,colorsView,background,!!photo,cssWidth,value.options.pixelRatio,value.options.palette]);
+      queueFor(target).request(key,value);
+    }
+    function renderZoom() {renderImage($('zoom-canvas'),Math.min(1200,canvas.parentElement.clientWidth*2));}
+    $('zoom-open').onclick = () => { renderZoom(); $('zoom').showModal(); };
     $('zoom-close').onclick = () => $('zoom').close();
-    $('zoom').onclose = () => $('zoom-open').focus({ preventScroll: true });
+    $('zoom').onclose = () => {queues.get($('zoom-canvas'))?.invalidate();$('zoom-canvas').width=$('zoom-canvas').height=0;$('zoom-open').focus({preventScroll:true});};
     const onScroll = () => { $('top').hidden = window.scrollY < 240; };
     $('top').onclick = () => {
       const html = document.documentElement, previous = html.style.scrollBehavior;
@@ -249,8 +282,13 @@ export function installTutorial() {
       root.querySelector('header').focus({ preventScroll: true });
       html.style.scrollBehavior = previous;
     };
-    const onResize = () => { draw(); };
-    const observer = new ResizeObserver(() => sizeStage());
+    let resizeFrame = 0;
+    const onResize = () => { cancelAnimationFrame(resizeFrame); resizeFrame=requestAnimationFrame(()=>{if(!disposed)draw();}); };
+    const observer = new ResizeObserver(onResize);
+    const themeObserver = new MutationObserver(onResize);
+    themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    const scheme = matchMedia('(prefers-color-scheme: dark)');
+    scheme.addEventListener('change',onResize);
     observer.observe(root.querySelector('.process-visual'));
     observer.observe(root.querySelector('.journey-navigation'));
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
@@ -266,13 +304,13 @@ export function installTutorial() {
     };
     const stopRecovery=subscribeRecovery(recoveryUpdate);recoveryUpdate(getRecoveryStatus());
     cleanup = () => {
-      disposed = true; unsubscribe(); stopRecovery(); observer.disconnect(); anchor.dispose();
+      if(disposed)return;disposed = true;updateRequest++;diagnose('tutorial-unmount');mountedRoot=null;clearPhoto();for(const q of queues.values())q.dispose();processor.dispose();traceResource.release();inspectionResource.release();photoResource.release(); unsubscribe(); stopRecovery(); observer.disconnect(); themeObserver.disconnect(); scheme.removeEventListener('change',onResize); cancelAnimationFrame(resizeFrame);cancelAnimationFrame(drawFrame); displayAssets.dispose(); anchor.dispose();
       $('zoom').close(); $('zoom-canvas').width = $('zoom-canvas').height = 0;
       window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize);
-      delete root.__voroLensDiagnostics;photo=null;photoFor='';photoRequest++;canvas.width = canvas.height = scratch.width = scratch.height = 0; strip.replaceChildren(); trace = null; steps = [];
+      delete root.__voroLensDiagnostics;photo=null;photoFor='';photoRequest++;canvas.width = canvas.height = 0; strip.replaceChildren(); trace = null; steps = [];
     };
     const current = getCurrentTrace();
-    if (current) update(current); else update(await loadSavedTrace());
+    if (current) update(current); else {const saved=await loadSavedTrace();if(!disposed&&!trace)void update(saved);}
   };
   document.addEventListener('astro:before-swap', () => cleanup());
   document.addEventListener('astro:page-load', mount);

@@ -43,6 +43,7 @@ export function captureComputation(mosaic, frame, ui) {
   return {
     version: 1, runId: t.lastRender.runId, frameId: `${t.lastRender.runId}:${t.renderRevision}`,
     realizationId: t.realizationId, capturedAt: Date.now(), mode: ui.mode,
+    ...(ui.computationResolution?{computationResolution:clone(ui.computationResolution)}:{}),
     source: { ...ui.source, id: sourceId, width: s.W, height: s.H, rgba: copy(s.rgba) },
     parameters: { brightnessWeight: t.densityWeights.wb, edgeWeight: t.densityWeights.we, seedCount: s.n, activeSeedCount: s.grid.next.length },
     style: { id: ui.styleId, label: ui.styleLabel, effective: clone(t.lastRender.style) },

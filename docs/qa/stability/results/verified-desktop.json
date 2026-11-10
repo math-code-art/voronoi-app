@@ -1,0 +1,159 @@
+{
+  "checks": [
+    "desktop light features/luminance real normal 440, bounded assets, experiments/diagnostic opt-in off",
+    "desktop light features/edges real normal 440, bounded assets, experiments/diagnostic opt-in off",
+    "desktop light probability/edges real normal 440, bounded assets, experiments/diagnostic opt-in off",
+    "desktop dark features/luminance real normal 440, bounded assets, experiments/diagnostic opt-in off",
+    "desktop dark features/edges real normal 440, bounded assets, experiments/diagnostic opt-in off",
+    "desktop dark probability/edges real normal 440, bounded assets, experiments/diagnostic opt-in off",
+    "production experimental route remains unavailable",
+    "desktop no uncaught errors"
+  ],
+  "views": [
+    {
+      "theme": "light",
+      "step": "features",
+      "feature": "luminance",
+      "endToPaintMs": 68,
+      "grid": [
+        440,
+        293
+      ],
+      "cache": {
+        "bytes": 5586944,
+        "maxBytes": 16777216,
+        "entries": 2,
+        "hits": 0,
+        "misses": 3,
+        "evictions": 0,
+        "generations": 3,
+        "generationMs": 1.1999999284744263,
+        "maxGenerationMs": 0.5999999046325684
+      },
+      "experiment": false,
+      "overflow": 0,
+      "diagnosticHidden": true
+    },
+    {
+      "theme": "light",
+      "step": "features",
+      "feature": "edges",
+      "endToPaintMs": 65,
+      "grid": [
+        440,
+        293
+      ],
+      "cache": {
+        "bytes": 8380416,
+        "maxBytes": 16777216,
+        "entries": 3,
+        "hits": 0,
+        "misses": 4,
+        "evictions": 0,
+        "generations": 4,
+        "generationMs": 1.3999998569488525,
+        "maxGenerationMs": 0.5999999046325684
+      },
+      "experiment": false,
+      "overflow": 0,
+      "diagnosticHidden": true
+    },
+    {
+      "theme": "light",
+      "step": "probability",
+      "feature": "edges",
+      "endToPaintMs": 30,
+      "grid": [
+        440,
+        293
+      ],
+      "cache": {
+        "bytes": 11173888,
+        "maxBytes": 16777216,
+        "entries": 4,
+        "hits": 0,
+        "misses": 5,
+        "evictions": 0,
+        "generations": 5,
+        "generationMs": 1.5999999046325684,
+        "maxGenerationMs": 0.5999999046325684
+      },
+      "experiment": false,
+      "overflow": 0,
+      "diagnosticHidden": true
+    },
+    {
+      "theme": "dark",
+      "step": "features",
+      "feature": "luminance",
+      "endToPaintMs": 10,
+      "grid": [
+        440,
+        293
+      ],
+      "cache": {
+        "bytes": 11173888,
+        "maxBytes": 16777216,
+        "entries": 4,
+        "hits": 1,
+        "misses": 5,
+        "evictions": 0,
+        "generations": 5,
+        "generationMs": 1.5999999046325684,
+        "maxGenerationMs": 0.5999999046325684
+      },
+      "experiment": false,
+      "overflow": 0,
+      "diagnosticHidden": true
+    },
+    {
+      "theme": "dark",
+      "step": "features",
+      "feature": "edges",
+      "endToPaintMs": 16,
+      "grid": [
+        440,
+        293
+      ],
+      "cache": {
+        "bytes": 11173888,
+        "maxBytes": 16777216,
+        "entries": 4,
+        "hits": 2,
+        "misses": 5,
+        "evictions": 0,
+        "generations": 5,
+        "generationMs": 1.5999999046325684,
+        "maxGenerationMs": 0.5999999046325684
+      },
+      "experiment": false,
+      "overflow": 0,
+      "diagnosticHidden": true
+    },
+    {
+      "theme": "dark",
+      "step": "probability",
+      "feature": "edges",
+      "endToPaintMs": 16,
+      "grid": [
+        440,
+        293
+      ],
+      "cache": {
+        "bytes": 11173888,
+        "maxBytes": 16777216,
+        "entries": 4,
+        "hits": 3,
+        "misses": 5,
+        "evictions": 0,
+        "generations": 5,
+        "generationMs": 1.5999999046325684,
+        "maxGenerationMs": 0.5999999046325684
+      },
+      "experiment": false,
+      "overflow": 0,
+      "diagnosticHidden": true
+    }
+  ],
+  "errors": []
+}

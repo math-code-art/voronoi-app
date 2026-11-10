@@ -1,0 +1,27 @@
+---
+import '../styles/global.css';
+import ComputationTutorial from '../components/tutorial/ComputationTutorial.astro';
+---
+<!doctype html>
+<html lang="en" data-vorolens-page="tutorial" data-feature-experiment="1" data-theme="light">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Feature resolution experiment — VoroLens</title></head>
+<body>
+  <header class="lab-header nav-wrap"><a href="/" data-astro-reload>← Normal Lens</a><strong><span class="label-long">Development experiment · separate results</span><span class="label-short">Experiment</span></strong><button id="experiment-theme" type="button">Dark theme</button></header>
+  <section class="lab container" aria-labelledby="experiment-title">
+    <h1 id="experiment-title">Feature analysis resolution</h1>
+    <p>This lab computes a fresh, complete Lens run at each resolution. Normal Lens results stay unchanged. Its saved source and binary selection are read as the controlled input. The sample count, weights and style stay fixed; points and final images can change.</p>
+    <div class="controls"><label>Analysis long side <select id="experiment-target"><option>220</option><option>440</option><option>660</option></select></label><button id="experiment-run" type="button">Run / show resolution</button><button id="experiment-compare" type="button">Generate comparison figures</button></div>
+    <p id="experiment-status" role="status">Reading the saved Lens input…</p>
+    <p>Each variant is a fresh sample using the same test random stream, with no relaxation or decorative markers. The original binary selection is reprojected categorically; its segmentation detail is not increased. Saved experimental results use a separate browser database.</p>
+    <figure class="lab-result"><canvas id="experiment-lens" aria-label="Actual experimental Lens result"></canvas><figcaption id="experiment-caption"></figcaption></figure>
+    <details><summary>Measurements and provenance</summary><pre id="experiment-metrics"></pre></details>
+    <div id="experiment-figures" hidden><h2>Controlled comparisons</h2><p>Columns share one source, ROI and display size. Light uses a fixed 0–1 scale. Edges retain the existing per-run maximum normalization. Chances use each run’s exact CDF intervals divided by that run’s maximum; colors do not represent equal absolute mass between grids.</p><div id="experiment-figure-links"></div><canvas id="experiment-combined" aria-label="Native reference and 220, 440, 660 feature comparison"></canvas></div>
+  </section>
+  <ComputationTutorial />
+  <script>import { installFeatureResolutionLab } from './lab-client.js';installFeatureResolutionLab();</script>
+</body></html>
+<style>
+ .lab-header{position:sticky;top:0;z-index:100;min-height:var(--nav-h);height:var(--nav-h);padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border-bottom:1px solid var(--border);font-size:14px;flex-wrap:nowrap}
+ .label-short{display:none}@media(max-width:600px){.label-long{display:none}.label-short{display:inline}}
+ .lab{max-width:1180px;padding-block:24px}.lab h1{font-size:28px}.lab p{margin-block:12px;max-width:90ch}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-block:16px}button,select{font:inherit;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:10px;min-height:44px}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}.lab-result{margin-block:16px}.lab-result canvas{display:block;max-width:100%;max-height:300px;width:auto;height:auto;border:1px solid var(--border)}figcaption{margin-block:8px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}#experiment-combined{display:block;width:100%;height:auto;margin-block:16px}#experiment-figure-links{display:flex;flex-wrap:wrap;gap:16px}.lab details{margin-block:12px}
+</style>

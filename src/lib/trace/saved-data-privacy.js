@@ -1,4 +1,6 @@
 import { clearSavedWork, getRecoveryStatus, subscribeRecovery } from './session.js';
+import { diagnosticsEnabled } from './diagnostics.js';
+import { downloadRecoveryReport } from './recovery-controls.js';
 let installed = false, cleanup = () => {};
 export function installSavedDataPrivacy() {
   if (installed) return;
@@ -12,6 +14,8 @@ export function installSavedDataPrivacy() {
       status.hidden = !['cleared', 'error', 'unavailable'].includes(value.kind);
       status.textContent = value.message;
     };
+    const diagnostic=document.getElementById('saved-data-diagnostics');
+    diagnostic.hidden=!diagnosticsEnabled();document.getElementById('saved-data-diagnostic-note').hidden=diagnostic.hidden;diagnostic.onclick=downloadRecoveryReport;
     const unsubscribe = subscribeRecovery(update);
     open.onclick = () => { update(getRecoveryStatus()); dialog.showModal(); };
     document.getElementById('saved-data-close').onclick = () => dialog.close();
@@ -22,7 +26,7 @@ export function installSavedDataPrivacy() {
       try { await clearSavedWork(); update(getRecoveryStatus()); }
       finally { clear.disabled = false; }
     };
-    cleanup = () => { unsubscribe(); dialog.close(); open.onclick = clear.onclick = dialog.onclose = null; };
+    cleanup = () => { unsubscribe(); dialog.close(); diagnostic.onclick = open.onclick = clear.onclick = dialog.onclose = null; };
   }
   document.addEventListener('astro:before-swap', () => cleanup());
   document.addEventListener('astro:page-load', mount);

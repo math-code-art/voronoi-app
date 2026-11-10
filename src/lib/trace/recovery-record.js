@@ -1,3 +1,5 @@
+import { validAnalysisProvenance } from './resolution-provenance.js';
+import { validNormalResolution } from './normal-resolution.js';
 import { maskIdentity } from './engine.js';
 export const CHECKPOINT_SCHEMA = 2;
 export const MAX_SNAPSHOT_BYTES = 64 * 1024 * 1024;
@@ -26,7 +28,7 @@ export function validateTrace(t) {
       if(!['sam','placeholder','none'].includes(t.selection.kind)||!Array.isArray(t.selection.prompts))return false;
       if(t.workspace?.objectMasks&&(t.workspace.objectMasks.length!==t.selection.prompts.length||!t.workspace.objectMasks.every(a=>a===null||view(a,n))))return false;
     }
-    return true;
+    return validAnalysisProvenance(t)&&validNormalResolution(t);
   } catch { return false; }
 }
 export function snapshotBytes(value) {

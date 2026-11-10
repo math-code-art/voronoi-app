@@ -101,3 +101,11 @@ describe('createLensRenderer', () => {
     expect(none.paintNow).toHaveBeenCalledTimes(1);
   });
 });
+
+it('closes bitmaps on failed presentation and cancels hidden sharp work',()=>{
+ const close=vi.fn(),terminate=vi.fn(),t=setup({present:()=>{throw Error('paint-failed');}});t.worker.terminate=terminate;
+ t.renderer.draw(true);expect(()=>t.worker.onmessage({data:{bitmap:{close}}})).toThrow('paint-failed');expect(close).toHaveBeenCalledOnce();
+ t.renderer.suspend();expect(terminate).toHaveBeenCalledOnce();expect(t.clearSharp).toHaveBeenCalled();expect(t.renderer.sharpReady()).toBe(false);
+ // A reply already queued when navigation suspended the worker must still close.
+ const staleClose=vi.fn();t.worker.onmessage({data:{bitmap:{close:staleClose}}});expect(staleClose).toHaveBeenCalledOnce();
+});

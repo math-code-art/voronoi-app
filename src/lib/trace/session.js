@@ -1,10 +1,29 @@
-import { createCheckpointStore } from './checkpoint-store.js';
-import { validateTrace, fingerprint, snapshotBytes, MAX_SNAPSHOT_BYTES } from './recovery-record.js';
+import { workerCheckpointStore } from './checkpoint-worker-client.js';
+import { prepareCheckpoint } from './checkpoint-source.js';
+import { validateTrace } from './recovery-record.js';
 import { diagnose, clearDiagnostics } from './diagnostics.js';
-const sourceHashes=new Map();
-async function sourceDigest(trace,blob){let job=sourceHashes.get(trace.source.id);if(!job){job=blob.arrayBuffer().then(buffer=>fingerprint(new Uint8Array(buffer)));sourceHashes.set(trace.source.id,job);if(sourceHashes.size>4)sourceHashes.delete(sourceHashes.keys().next().value);}return job;}
 let current=null,live=false,unavailable=false,loading=null,epoch=0,lastQueued='',forgottenFrame='';
-const listeners=new Set(),statusListeners=new Set(),store=createCheckpointStore();
+// The opt-in dev lab cannot overwrite the normal Lens checkpoint.
+const experimentDocument=import.meta.env.DEV&&globalThis.document?.documentElement?.dataset.featureExperiment==='1';
+let resolveExperimentStore;
+const tutorialViewKey=experimentDocument?'vorolens-feature-resolution-view':'vorolens-tutorial-view';
+const experimentStoreReady=experimentDocument?new Promise(resolve=>{resolveExperimentStore=resolve;}):null;
+export function registerExperimentalCheckpointStore(value){
+  if(!experimentDocument)throw Error('experiment-disabled');
+  resolveExperimentStore(value);
+}
+const listeners=new Set(),statusListeners=new Set(),store=experimentDocument
+  ?experimentalCheckpointProxy():workerCheckpointStore();
+function experimentalCheckpointProxy(){
+  let tail=Promise.resolve();
+  const get=()=>experimentStoreReady;
+  return {
+    load:async()=> (await get()).load(),
+    save(trace,prepare){const job=(async()=>{const ready=await prepare(trace);return (await get()).save(ready);})();tail=job.catch(()=>{});return job;},
+    clear:async()=>{await tail;return (await get()).clear();},
+    flush:async()=>{await tail;return (await get()).flush();},
+  };
+}
 let status={kind:'idle',message:'Checking saved local work…'};
 const emitStatus=(kind,message)=>{status={kind,message};for(const fn of statusListeners)fn(status);};
 export const getRecoveryStatus=()=>status;
@@ -14,20 +33,11 @@ export const hasLiveLens=()=>live;
 export function setLiveLens(){live=true;}
 export function subscribeTrace(listener){listeners.add(listener);return()=>listeners.delete(listener);}
 function notify(){for(const fn of listeners)fn(current);}
-async function prepare(trace){
-  const result={...trace,savedOnly:false,status:'',interruptedRequest:trace.status||trace.interruptedRequest||''};
-  const workspace=trace.workspace;
-  if(workspace?.sourceURL&&!workspace.sourceBlob){
-    try{const url=new URL(workspace.sourceURL,location.href);if(url.origin===location.origin){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3000);try{const r=await fetch(url,{signal:controller.signal});if(r.ok)result.workspace={...workspace,sourceBlob:await r.blob()};}finally{clearTimeout(timer);}}}catch{diagnose('source-blob-unavailable');}
-  }
-  if(snapshotBytes(result)>MAX_SNAPSHOT_BYTES)throw new Error('snapshot-too-large');
-  if(result.workspace?.sourceBlob)result.workspace={...result.workspace,sourceDigest:await sourceDigest(trace,result.workspace.sourceBlob)};
-  return result;
-}
+
 export function persistTrace(trace=current){
-  if(!trace||trace.frameId===forgottenFrame||trace.frameId===lastQueued||!validateTrace(trace))return store.flush();
+  if(!trace||!!trace.analysis!==!!experimentDocument||trace.frameId===forgottenFrame||trace.frameId===lastQueued||!validateTrace(trace))return store.flush();
   lastQueued=trace.frameId;emitStatus('saving','Saving this result on this device…');
-  return store.save(trace,prepare).then(wrote=>{if(wrote){if(current?.frameId===trace.frameId&&lastQueued===trace.frameId)emitStatus('saved','This result is saved locally on this device.');diagnose('checkpoint-saved',{runId:trace.runId,frameId:trace.frameId});}}).catch(error=>{
+  return store.save(trace,prepareCheckpoint).then(wrote=>{if(wrote){if(current?.frameId===trace.frameId&&lastQueued===trace.frameId)emitStatus('saved','This result is saved locally on this device.');diagnose('checkpoint-saved',{runId:trace.runId,frameId:trace.frameId});}}).catch(error=>{
     if(lastQueued===trace.frameId){lastQueued='';emitStatus('unavailable','Local saving is unavailable or full. This result stays in this open page; keep it open to retain your work.');}diagnose('checkpoint-save-failed',{reason:error?.name??'storage-error'});
   });
 }
@@ -44,6 +54,7 @@ export async function loadSavedTrace(){
   loading=(async()=>{
     try{
       const trace=await store.load();
+      if(trace&&!!trace.analysis!==!!experimentDocument)throw Error('incompatible-analysis-namespace');
       if(epoch!==start||current)return current;
       if(trace){current={...trace,savedOnly:true,recovered:true,status:''};lastQueued=trace.frameId;notify();emitStatus('restored','Your saved image and settings are ready.');diagnose('restore-complete',{runId:trace.runId});}
       else emitStatus('empty','No compatible saved result is available yet. Create a result in Lens to begin.');
@@ -53,8 +64,8 @@ export async function loadSavedTrace(){
 }
 export async function clearSavedWork(){
   ++epoch;forgottenFrame=current?.frameId??'';lastQueued='';
-  try{await store.clear();clearDiagnostics();try{sessionStorage.removeItem('vorolens-tutorial-view');localStorage.removeItem('vorolens-tutorial-view');}catch{}emitStatus('cleared','Saved local work was cleared. The current open result stays in memory until this page closes.');}
+  try{await store.clear();clearDiagnostics();try{sessionStorage.removeItem(tutorialViewKey);localStorage.removeItem(tutorialViewKey);}catch{}emitStatus('cleared','Saved local work was cleared. The current open result stays in memory until this page closes.');}
   catch(error){emitStatus('error','This browser prevented clearing local storage. Use the browser’s site-data controls to remove it.');diagnose('checkpoint-clear-failed',{reason:error.name});}
 }
-export function readTutorialView(runId){try{const raw=sessionStorage.getItem('vorolens-tutorial-view')||localStorage.getItem('vorolens-tutorial-view');const v=JSON.parse(raw);return v?.runId===runId?v:null;}catch{return null;}}
-export function saveTutorialView(view){try{sessionStorage.setItem('vorolens-tutorial-view',JSON.stringify(view));}catch{try{localStorage.setItem('vorolens-tutorial-view',JSON.stringify(view));}catch{}}}
+export function readTutorialView(runId){try{const raw=sessionStorage.getItem(tutorialViewKey)||localStorage.getItem(tutorialViewKey);const v=JSON.parse(raw);return v?.runId===runId?v:null;}catch{return null;}}
+export function saveTutorialView(view){try{sessionStorage.setItem(tutorialViewKey,JSON.stringify(view));}catch{try{localStorage.setItem(tutorialViewKey,JSON.stringify(view));}catch{}}}

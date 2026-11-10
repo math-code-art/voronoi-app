@@ -1,0 +1,78 @@
+{
+  "checks": [
+    "actual adaptive legacy baseline created",
+    "actual sam legacy baseline created",
+    "dev adaptive restored exact legacy frame",
+    "dev adaptive legacy Lens exact original dimensions/pixels, no upgrade",
+    "dev adaptive resampling existing legacy source keeps 220 grid",
+    "dev sam restored exact legacy frame",
+    "dev sam legacy Lens exact original dimensions/pixels, no upgrade",
+    "dev sam resampling existing legacy source keeps 220 grid",
+    "preview adaptive restored exact legacy frame",
+    "preview adaptive legacy Lens exact original dimensions/pixels, no upgrade",
+    "preview adaptive resampling existing legacy source keeps 220 grid",
+    "preview sam restored exact legacy frame",
+    "preview sam legacy Lens exact original dimensions/pixels, no upgrade",
+    "preview sam resampling existing legacy source keeps 220 grid",
+    "no legacy restoration browser errors"
+  ],
+  "views": [
+    {
+      "environment": "dev",
+      "mode": "adaptive",
+      "grid": [
+        220,
+        147
+      ],
+      "canvas": [
+        512,
+        342
+      ],
+      "exact": true,
+      "metadata": null
+    },
+    {
+      "environment": "dev",
+      "mode": "sam",
+      "grid": [
+        220,
+        147
+      ],
+      "canvas": [
+        512,
+        342
+      ],
+      "exact": true,
+      "metadata": null
+    },
+    {
+      "environment": "preview",
+      "mode": "adaptive",
+      "grid": [
+        220,
+        147
+      ],
+      "canvas": [
+        512,
+        342
+      ],
+      "exact": true,
+      "metadata": null
+    },
+    {
+      "environment": "preview",
+      "mode": "sam",
+      "grid": [
+        220,
+        147
+      ],
+      "canvas": [
+        512,
+        342
+      ],
+      "exact": true,
+      "metadata": null
+    }
+  ],
+  "errors": []
+}

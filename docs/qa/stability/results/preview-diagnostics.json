@@ -1,0 +1,435 @@
+{
+  "version": 2,
+  "boot": "document-849f35e8-4e8c-4e38-88e7-7fecdb6c18a4",
+  "secureContext": true,
+  "route": "/tutorial",
+  "navigation": "reload",
+  "wasDiscarded": false,
+  "viewport": [
+    391,
+    844,
+    2
+  ],
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "resources": {
+    "kinds": {
+      "checkpoint-worker": {
+        "count": 1,
+        "bytes": 0
+      },
+      "lens-native-photo": {
+        "count": 2,
+        "bytes": 19660800
+      },
+      "tutorial-trace": {
+        "count": 1,
+        "bytes": 5759413
+      },
+      "tutorial-inspection": {
+        "count": 1,
+        "bytes": 1031360
+      },
+      "tutorial-native-photo": {
+        "count": 1,
+        "bytes": 0
+      },
+      "tutorial-worker": {
+        "count": 1,
+        "bytes": 0
+      },
+      "tutorial-worker-fields": {
+        "count": 1,
+        "bytes": 2578400
+      },
+      "offscreen-canvas": {
+        "count": 1,
+        "bytes": 1810704
+      }
+    },
+    "knownBytes": 30840677,
+    "peakKnownBytes": 36251253,
+    "note": "Owned buffers/backing-store estimates, not total browser/OS memory. Model and GPU heaps are not measurable here."
+  },
+  "retainedLensBufferBytes": 7752572,
+  "domCanvasBytes": 3954640,
+  "events": [
+    {
+      "time": "2026-11-10T21:08:06.019Z",
+      "type": "tutorial-step",
+      "step": "probability"
+    },
+    {
+      "time": "2026-11-10T21:08:06.044Z",
+      "type": "image-generation-start",
+      "step": "probability",
+      "width": 812,
+      "height": 721
+    },
+    {
+      "time": "2026-11-10T21:08:06.044Z",
+      "type": "image-generation-end",
+      "step": "probability",
+      "ms": 0.10000002384185791,
+      "cacheBytes": 7025424
+    },
+    {
+      "time": "2026-11-10T21:08:06.056Z",
+      "type": "tutorial-step",
+      "step": "features"
+    },
+    {
+      "time": "2026-11-10T21:08:06.186Z",
+      "type": "tutorial-step",
+      "step": "probability"
+    },
+    {
+      "time": "2026-11-10T21:08:06.225Z",
+      "type": "tutorial-step",
+      "step": "features"
+    },
+    {
+      "time": "2026-11-10T21:08:06.339Z",
+      "type": "image-generation-start",
+      "step": "features",
+      "width": 1054,
+      "height": 936
+    },
+    {
+      "time": "2026-11-10T21:08:06.340Z",
+      "type": "image-generation-end",
+      "step": "features",
+      "ms": 0.2999999523162842,
+      "cacheBytes": 6287984
+    },
+    {
+      "time": "2026-11-10T21:08:06.453Z",
+      "type": "image-generation-start",
+      "step": "features",
+      "width": 1054,
+      "height": 936
+    },
+    {
+      "time": "2026-11-10T21:08:06.453Z",
+      "type": "image-generation-end",
+      "step": "features",
+      "ms": 0.2999999523162842,
+      "cacheBytes": 7892352
+    },
+    {
+      "time": "2026-11-10T21:08:06.468Z",
+      "type": "tutorial-step",
+      "step": "probability"
+    },
+    {
+      "time": "2026-11-10T21:08:06.496Z",
+      "type": "image-generation-start",
+      "step": "probability",
+      "width": 1054,
+      "height": 936
+    },
+    {
+      "time": "2026-11-10T21:08:06.497Z",
+      "type": "image-generation-end",
+      "step": "probability",
+      "ms": 0.2999999523162842,
+      "cacheBytes": 7892352
+    },
+    {
+      "time": "2026-11-10T21:08:06.505Z",
+      "type": "tutorial-step",
+      "step": "features"
+    },
+    {
+      "time": "2026-11-10T21:08:06.603Z",
+      "type": "image-generation-start",
+      "step": "features",
+      "width": 1054,
+      "height": 936
+    },
+    {
+      "time": "2026-11-10T21:08:06.603Z",
+      "type": "image-generation-end",
+      "step": "features",
+      "ms": 0.2999999523162842,
+      "cacheBytes": 7892352
+    },
+    {
+      "time": "2026-11-10T21:08:06.687Z",
+      "type": "tutorial-step",
+      "step": "probability"
+    },
+    {
+      "time": "2026-11-10T21:08:06.713Z",
+      "type": "image-generation-start",
+      "step": "probability",
+      "width": 1054,
+      "height": 936
+    },
+    {
+      "time": "2026-11-10T21:08:06.713Z",
+      "type": "image-generation-end",
+      "step": "probability",
+      "ms": 0.30000007152557373,
+      "cacheBytes": 7892352
+    },
+    {
+      "time": "2026-11-10T21:08:06.726Z",
+      "type": "tutorial-step",
+      "step": "features"
+    },
+    {
+      "time": "2026-11-10T21:08:06.845Z",
+      "type": "image-generation-start",
+      "step": "features",
+      "width": 1082,
+      "height": 960
+    },
+    {
+      "time": "2026-11-10T21:08:06.845Z",
+      "type": "image-generation-end",
+      "step": "features",
+      "ms": 0.19999992847442627,
+      "cacheBytes": 8101056
+    },
+    {
+      "time": "2026-11-10T21:08:06.956Z",
+      "type": "image-generation-start",
+      "step": "features",
+      "width": 1082,
+      "height": 960
+    },
+    {
+      "time": "2026-11-10T21:08:06.956Z",
+      "type": "image-generation-end",
+      "step": "features",
+      "ms": 0.30000007152557373,
+      "cacheBytes": 8309760
+    },
+    {
+      "time": "2026-11-10T21:08:06.969Z",
+      "type": "tutorial-step",
+      "step": "probability"
+    },
+    {
+      "time": "2026-11-10T21:08:06.996Z",
+      "type": "image-generation-start",
+      "step": "probability",
+      "width": 1082,
+      "height": 960
+    },
+    {
+      "time": "2026-11-10T21:08:06.996Z",
+      "type": "image-generation-end",
+      "step": "probability",
+      "ms": 0.20000004768371582,
+      "cacheBytes": 8309760
+    },
+    {
+      "time": "2026-11-10T21:08:07.006Z",
+      "type": "tutorial-step",
+      "step": "features"
+    },
+    {
+      "time": "2026-11-10T21:08:07.106Z",
+      "type": "image-generation-start",
+      "step": "features",
+      "width": 1082,
+      "height": 960
+    },
+    {
+      "time": "2026-11-10T21:08:07.106Z",
+      "type": "image-generation-end",
+      "step": "features",
+      "ms": 0.19999992847442627,
+      "cacheBytes": 8309760
+    },
+    {
+      "time": "2026-11-10T21:08:07.186Z",
+      "type": "tutorial-step",
+      "step": "probability"
+    },
+    {
+      "time": "2026-11-10T21:08:07.212Z",
+      "type": "image-generation-start",
+      "step": "probability",
+      "width": 1082,
+      "height": 960
+    },
+    {
+      "time": "2026-11-10T21:08:07.213Z",
+      "type": "image-generation-end",
+      "step": "probability",
+      "ms": 0.30000007152557373,
+      "cacheBytes": 8309760
+    },
+    {
+      "time": "2026-11-10T21:08:07.224Z",
+      "type": "visibility",
+      "state": "hidden"
+    },
+    {
+      "time": "2026-11-10T21:08:07.234Z",
+      "type": "visibility",
+      "state": "visible"
+    },
+    {
+      "time": "2026-11-10T21:08:07.273Z",
+      "type": "image-generation-start",
+      "step": "probability",
+      "width": 712,
+      "height": 632
+    },
+    {
+      "time": "2026-11-10T21:08:07.273Z",
+      "type": "image-generation-end",
+      "step": "probability",
+      "ms": 0.30000007152557373,
+      "cacheBytes": 5954816
+    },
+    {
+      "time": "2026-11-10T21:08:07.287Z",
+      "type": "pagehide",
+      "persisted": false
+    },
+    {
+      "time": "2026-11-10T21:08:07.322Z",
+      "type": "visibility",
+      "state": "visible"
+    },
+    {
+      "time": "2026-11-10T21:08:07.336Z",
+      "type": "document-start",
+      "boot": "document-849f35e8-4e8c-4e38-88e7-7fecdb6c18a4",
+      "navigation": "reload",
+      "discarded": false
+    },
+    {
+      "time": "2026-11-10T21:08:07.337Z",
+      "type": "tutorial-mount"
+    },
+    {
+      "time": "2026-11-10T21:08:07.337Z",
+      "type": "restore-start"
+    },
+    {
+      "time": "2026-11-10T21:08:07.337Z",
+      "type": "route-ready"
+    },
+    {
+      "time": "2026-11-10T21:08:07.337Z",
+      "type": "pageshow",
+      "persisted": false
+    },
+    {
+      "time": "2026-11-10T21:08:07.486Z",
+      "type": "restore-complete",
+      "runId": "run-0cf18141-9672-493b-8516-6639cc1cb20f"
+    },
+    {
+      "time": "2026-11-10T21:08:07.697Z",
+      "type": "image-generation-start",
+      "step": "probability",
+      "width": 712,
+      "height": 632
+    },
+    {
+      "time": "2026-11-10T21:08:07.698Z",
+      "type": "image-generation-end",
+      "step": "probability",
+      "ms": 0.2999999523162842,
+      "cacheBytes": 1799936
+    },
+    {
+      "time": "2026-11-10T21:08:07.785Z",
+      "type": "route-preparation"
+    },
+    {
+      "time": "2026-11-10T21:08:07.816Z",
+      "type": "route-swap"
+    },
+    {
+      "time": "2026-11-10T21:08:07.816Z",
+      "type": "tutorial-unmount"
+    },
+    {
+      "time": "2026-11-10T21:08:07.827Z",
+      "type": "route-ready"
+    },
+    {
+      "time": "2026-11-10T21:08:08.035Z",
+      "type": "route-preparation"
+    },
+    {
+      "time": "2026-11-10T21:08:08.082Z",
+      "type": "route-swap"
+    },
+    {
+      "time": "2026-11-10T21:08:08.094Z",
+      "type": "route-ready"
+    },
+    {
+      "time": "2026-11-10T21:08:08.094Z",
+      "type": "tutorial-mount"
+    },
+    {
+      "time": "2026-11-10T21:08:08.345Z",
+      "type": "image-generation-start",
+      "step": "probability",
+      "width": 712,
+      "height": 632
+    },
+    {
+      "time": "2026-11-10T21:08:08.345Z",
+      "type": "image-generation-end",
+      "step": "probability",
+      "ms": 0.09999990463256836,
+      "cacheBytes": 1799936
+    },
+    {
+      "time": "2026-11-10T21:08:08.404Z",
+      "type": "tutorial-step",
+      "step": "features"
+    },
+    {
+      "time": "2026-11-10T21:08:08.437Z",
+      "type": "image-generation-start",
+      "step": "features",
+      "width": 712,
+      "height": 632
+    },
+    {
+      "time": "2026-11-10T21:08:08.438Z",
+      "type": "image-generation-end",
+      "step": "features",
+      "ms": 0.20000004768371582,
+      "cacheBytes": 3599872
+    },
+    {
+      "time": "2026-11-10T21:08:08.502Z",
+      "type": "image-generation-start",
+      "step": "features",
+      "width": 714,
+      "height": 634
+    },
+    {
+      "time": "2026-11-10T21:08:08.503Z",
+      "type": "visualization-error",
+      "name": "InvalidStateError",
+      "step": "features"
+    },
+    {
+      "time": "2026-11-10T21:08:08.546Z",
+      "type": "image-generation-start",
+      "step": "features",
+      "width": 714,
+      "height": 634
+    },
+    {
+      "time": "2026-11-10T21:08:08.546Z",
+      "type": "image-generation-end",
+      "step": "features",
+      "ms": 0.20000004768371582,
+      "cacheBytes": 1810704
+    }
+  ]
+}

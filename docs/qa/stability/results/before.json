@@ -1,0 +1,682 @@
+{
+  "checks": [
+    "dev adaptive switch 0: no reload/remount/reset",
+    "dev adaptive switch 10: no reload/remount/reset",
+    "dev adaptive switch 20: no reload/remount/reset",
+    "dev adaptive switch 30: no reload/remount/reset",
+    "dev adaptive switch 40: no reload/remount/reset",
+    "dev adaptive switch 50: no reload/remount/reset",
+    "dev adaptive switch 60: no reload/remount/reset",
+    "dev adaptive switch 70: no reload/remount/reset",
+    "dev sam switch 0: no reload/remount/reset",
+    "dev sam switch 10: no reload/remount/reset",
+    "dev sam switch 20: no reload/remount/reset",
+    "dev sam switch 30: no reload/remount/reset",
+    "dev sam switch 40: no reload/remount/reset",
+    "dev sam switch 50: no reload/remount/reset",
+    "dev sam switch 60: no reload/remount/reset",
+    "dev sam switch 70: no reload/remount/reset",
+    "preview adaptive switch 0: no reload/remount/reset",
+    "preview adaptive switch 10: no reload/remount/reset",
+    "preview adaptive switch 20: no reload/remount/reset",
+    "preview adaptive switch 30: no reload/remount/reset",
+    "preview adaptive switch 40: no reload/remount/reset",
+    "preview adaptive switch 50: no reload/remount/reset",
+    "preview adaptive switch 60: no reload/remount/reset",
+    "preview adaptive switch 70: no reload/remount/reset",
+    "preview sam switch 0: no reload/remount/reset",
+    "preview sam switch 10: no reload/remount/reset",
+    "preview sam switch 20: no reload/remount/reset",
+    "preview sam switch 30: no reload/remount/reset",
+    "preview sam switch 40: no reload/remount/reset",
+    "preview sam switch 50: no reload/remount/reset",
+    "preview sam switch 60: no reload/remount/reset",
+    "preview sam switch 70: no reload/remount/reset"
+  ],
+  "views": [
+    {
+      "name": "dev",
+      "mode": "adaptive",
+      "i": 0,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-95d2f75d-3070-403b-b107-a527abfe40b0",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 1301072,
+        "maxBytes": 33554432,
+        "entries": 1,
+        "hits": 2,
+        "misses": 2,
+        "evictions": 0,
+        "generations": 2,
+        "generationMs": 0.20000004768371582,
+        "maxGenerationMs": 0.10000002384185791
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "adaptive",
+      "i": 10,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-95d2f75d-3070-403b-b107-a527abfe40b0",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 14311792,
+        "maxBytes": 33554432,
+        "entries": 11,
+        "hits": 7,
+        "misses": 12,
+        "evictions": 0,
+        "generations": 12,
+        "generationMs": 58.799999833106995,
+        "maxGenerationMs": 19.199999928474426
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "adaptive",
+      "i": 20,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-95d2f75d-3070-403b-b107-a527abfe40b0",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 18215008,
+        "maxBytes": 33554432,
+        "entries": 14,
+        "hits": 18,
+        "misses": 15,
+        "evictions": 0,
+        "generations": 15,
+        "generationMs": 63.59999990463257,
+        "maxGenerationMs": 19.199999928474426
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "adaptive",
+      "i": 30,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-95d2f75d-3070-403b-b107-a527abfe40b0",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 18215008,
+        "maxBytes": 33554432,
+        "entries": 14,
+        "hits": 32,
+        "misses": 15,
+        "evictions": 0,
+        "generations": 15,
+        "generationMs": 63.59999990463257,
+        "maxGenerationMs": 19.199999928474426
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "adaptive",
+      "i": 40,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-95d2f75d-3070-403b-b107-a527abfe40b0",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 18215008,
+        "maxBytes": 33554432,
+        "entries": 14,
+        "hits": 47,
+        "misses": 15,
+        "evictions": 0,
+        "generations": 15,
+        "generationMs": 63.59999990463257,
+        "maxGenerationMs": 19.199999928474426
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "adaptive",
+      "i": 50,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-95d2f75d-3070-403b-b107-a527abfe40b0",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 18215008,
+        "maxBytes": 33554432,
+        "entries": 14,
+        "hits": 61,
+        "misses": 15,
+        "evictions": 0,
+        "generations": 15,
+        "generationMs": 63.59999990463257,
+        "maxGenerationMs": 19.199999928474426
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "adaptive",
+      "i": 60,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-95d2f75d-3070-403b-b107-a527abfe40b0",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 18215008,
+        "maxBytes": 33554432,
+        "entries": 14,
+        "hits": 76,
+        "misses": 15,
+        "evictions": 0,
+        "generations": 15,
+        "generationMs": 63.59999990463257,
+        "maxGenerationMs": 19.199999928474426
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "adaptive",
+      "i": 70,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-95d2f75d-3070-403b-b107-a527abfe40b0",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 18215008,
+        "maxBytes": 33554432,
+        "entries": 14,
+        "hits": 89,
+        "misses": 15,
+        "evictions": 0,
+        "generations": 15,
+        "generationMs": 63.59999990463257,
+        "maxGenerationMs": 19.199999928474426
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "sam",
+      "i": 0,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-69bd4adc-8170-4801-ae08-b920ad0e1571",
+      "canvasBytes": 25862416,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module",
+        "sam.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 1301072,
+        "maxBytes": 33554432,
+        "entries": 1,
+        "hits": 2,
+        "misses": 2,
+        "evictions": 0,
+        "generations": 2,
+        "generationMs": 0.40000009536743164,
+        "maxGenerationMs": 0.30000007152557373
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "sam",
+      "i": 10,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-69bd4adc-8170-4801-ae08-b920ad0e1571",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module",
+        "sam.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 15281440,
+        "maxBytes": 33554432,
+        "entries": 9,
+        "hits": 10,
+        "misses": 10,
+        "evictions": 0,
+        "generations": 10,
+        "generationMs": 61.60000002384186,
+        "maxGenerationMs": 24.699999928474426
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "sam",
+      "i": 20,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-69bd4adc-8170-4801-ae08-b920ad0e1571",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module",
+        "sam.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 30562880,
+        "maxBytes": 33554432,
+        "entries": 18,
+        "hits": 17,
+        "misses": 19,
+        "evictions": 0,
+        "generations": 19,
+        "generationMs": 106.50000023841858,
+        "maxGenerationMs": 30.700000047683716
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "sam",
+      "i": 30,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-69bd4adc-8170-4801-ae08-b920ad0e1571",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module",
+        "sam.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 30562880,
+        "maxBytes": 33554432,
+        "entries": 18,
+        "hits": 32,
+        "misses": 19,
+        "evictions": 0,
+        "generations": 19,
+        "generationMs": 106.50000023841858,
+        "maxGenerationMs": 30.700000047683716
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "sam",
+      "i": 40,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-69bd4adc-8170-4801-ae08-b920ad0e1571",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module",
+        "sam.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 30562880,
+        "maxBytes": 33554432,
+        "entries": 18,
+        "hits": 48,
+        "misses": 19,
+        "evictions": 0,
+        "generations": 19,
+        "generationMs": 106.50000023841858,
+        "maxGenerationMs": 30.700000047683716
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "sam",
+      "i": 50,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-69bd4adc-8170-4801-ae08-b920ad0e1571",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module",
+        "sam.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 30562880,
+        "maxBytes": 33554432,
+        "entries": 18,
+        "hits": 64,
+        "misses": 19,
+        "evictions": 0,
+        "generations": 19,
+        "generationMs": 106.50000023841858,
+        "maxGenerationMs": 30.700000047683716
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "sam",
+      "i": 60,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-69bd4adc-8170-4801-ae08-b920ad0e1571",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module",
+        "sam.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 30562880,
+        "maxBytes": 33554432,
+        "entries": 18,
+        "hits": 79,
+        "misses": 19,
+        "evictions": 0,
+        "generations": 19,
+        "generationMs": 106.50000023841858,
+        "maxGenerationMs": 30.700000047683716
+      }
+    },
+    {
+      "name": "dev",
+      "mode": "sam",
+      "i": 70,
+      "origin": 1794343073938,
+      "sameRoot": true,
+      "run": "run-69bd4adc-8170-4801-ae08-b920ad0e1571",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker.js?worker_file&type=module",
+        "mosaic.worker.js?worker_file&type=module",
+        "sam.worker.js?worker_file&type=module"
+      ],
+      "cache": {
+        "bytes": 30562880,
+        "maxBytes": 33554432,
+        "entries": 18,
+        "hits": 94,
+        "misses": 19,
+        "evictions": 0,
+        "generations": 19,
+        "generationMs": 106.50000023841858,
+        "maxGenerationMs": 30.700000047683716
+      }
+    },
+    {
+      "name": "preview",
+      "mode": "adaptive",
+      "i": 0,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-a6d4137b-2c22-4ba1-8500-6f5f755925a1",
+      "canvasBytes": 3977264,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "adaptive",
+      "i": 10,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-a6d4137b-2c22-4ba1-8500-6f5f755925a1",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "adaptive",
+      "i": 20,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-a6d4137b-2c22-4ba1-8500-6f5f755925a1",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "adaptive",
+      "i": 30,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-a6d4137b-2c22-4ba1-8500-6f5f755925a1",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "adaptive",
+      "i": 40,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-a6d4137b-2c22-4ba1-8500-6f5f755925a1",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "adaptive",
+      "i": 50,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-a6d4137b-2c22-4ba1-8500-6f5f755925a1",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "adaptive",
+      "i": 60,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-a6d4137b-2c22-4ba1-8500-6f5f755925a1",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "adaptive",
+      "i": 70,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-a6d4137b-2c22-4ba1-8500-6f5f755925a1",
+      "canvasBytes": 15003920,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "sam",
+      "i": 0,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-77a9ed2b-f2b7-4c12-a68c-f283500de9e6",
+      "canvasBytes": 25862416,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js",
+        "sam.worker-C2l8Co5Z.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "sam",
+      "i": 10,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-77a9ed2b-f2b7-4c12-a68c-f283500de9e6",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js",
+        "sam.worker-C2l8Co5Z.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "sam",
+      "i": 20,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-77a9ed2b-f2b7-4c12-a68c-f283500de9e6",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js",
+        "sam.worker-C2l8Co5Z.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "sam",
+      "i": 30,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-77a9ed2b-f2b7-4c12-a68c-f283500de9e6",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js",
+        "sam.worker-C2l8Co5Z.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "sam",
+      "i": 40,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-77a9ed2b-f2b7-4c12-a68c-f283500de9e6",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js",
+        "sam.worker-C2l8Co5Z.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "sam",
+      "i": 50,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-77a9ed2b-f2b7-4c12-a68c-f283500de9e6",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js",
+        "sam.worker-C2l8Co5Z.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "sam",
+      "i": 60,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-77a9ed2b-f2b7-4c12-a68c-f283500de9e6",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js",
+        "sam.worker-C2l8Co5Z.js"
+      ]
+    },
+    {
+      "name": "preview",
+      "mode": "sam",
+      "i": 70,
+      "origin": 1794343094229.8,
+      "sameRoot": true,
+      "run": "run-77a9ed2b-f2b7-4c12-a68c-f283500de9e6",
+      "canvasBytes": 26372672,
+      "workers": [
+        "mosaic.worker-BhnyZiS4.js",
+        "mosaic.worker-BhnyZiS4.js",
+        "sam.worker-C2l8Co5Z.js"
+      ]
+    }
+  ],
+  "errors": [],
+  "isolation": "Only disposable browser contexts; HMR writes only to the copied baseline checkout.",
+  "generatedOutputReload": {
+    "before": 1794343073938,
+    "after": 1794343073938,
+    "events": []
+  },
+  "sourceReload": {
+    "before": 1794343073938,
+    "after": 1794343073938,
+    "events": []
+  },
+  "dev": {
+    "events": [],
+    "errors": [],
+    "failureHandling": {
+      "origin": 1794343073938,
+      "step": "features",
+      "localError": false
+    },
+    "errorsAfterFailure": [
+      "QA simulated canvas exhaustion"
+    ]
+  },
+  "preview": {
+    "events": [],
+    "errors": [],
+    "failureHandling": {
+      "origin": 1794343094229.8,
+      "step": "features",
+      "localError": false
+    },
+    "errorsAfterFailure": [
+      "QA simulated canvas exhaustion"
+    ]
+  }
+}

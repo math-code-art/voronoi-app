@@ -1,0 +1,5 @@
+// Counters hold numbers/labels only, never a resource or image reference.
+const live=new Map();let serial=0,peak=0;
+export function resource(kind,bytes=0){const id=++serial;live.set(id,{kind,bytes});const update=n=>{if(live.has(id))live.set(id,{kind,bytes:Math.max(0,n)});peak=Math.max(peak,[...live.values()].reduce((s,v)=>s+v.bytes,0));};update(bytes);return {update,release:()=>live.delete(id)};}
+export function resourceSnapshot(){const kinds={};for(const v of live.values()){const k=kinds[v.kind]??={count:0,bytes:0};k.count++;k.bytes+=v.bytes;}return {kinds,knownBytes:[...live.values()].reduce((s,v)=>s+v.bytes,0),peakKnownBytes:peak,note:'Owned buffers/backing-store estimates, not total browser/OS memory. Model and GPU heaps are not measurable here.'};}
+export function uniqueBufferBytes(value){const seen=new Set(),objects=new WeakSet();let n=0;function visit(v){if(ArrayBuffer.isView(v)){if(!seen.has(v.buffer)){seen.add(v.buffer);n+=v.buffer.byteLength;}}else if(v&&typeof v==='object'&&!objects.has(v)){objects.add(v);if(typeof Blob!=='undefined'&&v instanceof Blob)n+=v.size;else for(const item of Object.values(v))visit(item);}}visit(value);return n;}

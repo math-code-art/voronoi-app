@@ -1,0 +1,5 @@
+async launcher=>{
+ const c=await launcher.context().browser().newContext(),p=await c.newPage(),report={checks:[],views:[],errors:[],events:[]};
+ p.on('websocket',s=>s.on('framereceived',e=>{try{const d=JSON.parse(e.payload);report.events.push({type:d.type,path:d.path});}catch{}}));
+ try{await p.goto('http://localhost:4364/tutorial/');await p.waitForTimeout(1500);const before=await p.evaluate(()=>performance.timeOrigin);await c.request.post('http://127.0.0.1:4370/output');await p.waitForTimeout(1500);report.output={before,after:await p.evaluate(()=>performance.timeOrigin)};await c.request.post('http://127.0.0.1:4371/source');await p.waitForTimeout(3000);report.source={before,after:await p.evaluate(()=>performance.timeOrigin),log:await p.evaluate(()=>JSON.parse(sessionStorage.getItem('vorolens-recovery-diagnostics')||'[]'))};report.checks.push('controlled output and active-page edits recorded in copied baseline');return report;}catch(e){report.failure=e.message;return report;}finally{await c.request.post('http://127.0.0.1:4371/restore');await c.close();}
+}

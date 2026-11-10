@@ -19,12 +19,18 @@ export function restoreControls(prefix,t){
   document.getElementById(`${prefix}-showpts`).checked=!!t.overlays?.points;
   document.getElementById(`${prefix}-filename`).textContent=t.source.name;
 }
-export async function restoreSourceImage(t){
+export async function restoreSourceImage(t,{signal}={}){
   let blob=t.workspace?.sourceBlob,fullSource=!!blob;
-  if(!blob&&t.workspace?.sourceURL){try{const url=new URL(t.workspace.sourceURL,location.href);if(url.origin===location.origin){const r=await fetch(url);if(r.ok){blob=await r.blob();fullSource=true;}}}catch{}}
-  async function decode(value){const url=URL.createObjectURL(value),image=new Image();try{image.src=url;await image.decode();return image;}finally{URL.revokeObjectURL(url);}}
+  if(!blob&&t.workspace?.sourceURL){try{const url=new URL(t.workspace.sourceURL,location.href);if(url.origin===location.origin){const r=await fetch(url,{signal});if(r.ok){blob=await r.blob();fullSource=true;}}}catch{}}
+  async function decode(value){
+    signal?.throwIfAborted?.();const url=URL.createObjectURL(value),image=new Image();
+    const abort=()=>image.removeAttribute('src');signal?.addEventListener('abort',abort,{once:true});
+    try{image.src=url;await image.decode();if(signal?.aborted)throw new DOMException('Cancelled','AbortError');return image;}
+    finally{signal?.removeEventListener('abort',abort);URL.revokeObjectURL(url);}
+  }
   if(blob){try{return {image:await decode(blob),blob,fullSource};}catch{/* Keep the recorded background usable if this browser cannot reopen the original file. */}}
-  const canvas=document.createElement('canvas');paintFrame(canvas,t.original);blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(signal?.aborted)throw new DOMException('Cancelled','AbortError');
+  const canvas=document.createElement('canvas');paintFrame(canvas,t.original);blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));canvas.width=canvas.height=0;
   return {image:await decode(blob),blob,fullSource:false};
 }
 export function sourceMetadata(t){return {name:t.source.name,kind:t.source.kind,originalWidth:t.source.originalWidth,originalHeight:t.source.originalHeight};}

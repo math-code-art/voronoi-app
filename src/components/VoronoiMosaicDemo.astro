@@ -25,6 +25,9 @@ import Stage from './Stage.astro';
 
     <details slot="more" class="vdemo__advanced" data-tour="advanced">
       <summary>More controls</summary>
+      <label class="vdemo__hint" for="vdemo-detail">Measurement detail</label>
+      <select id="vdemo-detail" aria-describedby="vdemo-detail-note"><option value="440">Detailed · 440</option><option value="220">Lighter · 220</option></select>
+      <p class="vdemo__hint" id="vdemo-detail-note" role="status">Changing detail creates a new result. Lighter uses less memory. Small images keep their native detail.</p>
       <div class="vdemo__buttons">
         <button type="button" class="btn btn--secondary" id="vdemo-grow">Grow</button>
         <button type="button" class="btn btn--secondary" id="vdemo-relax">Relax &times;1</button>
@@ -80,14 +83,20 @@ import Stage from './Stage.astro';
   import { drawPoints, POINT_STYLE } from '../lib/points-overlay.js';
   import { presetById } from '../lib/presets.js';
   import { loadSavedTrace, getRecoveryStatus } from '../lib/trace/session.js';
-  import { restoreMosaic, paintFrame, restoreControls, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
+  import { restoreMosaic, paintFrame, restoreControls, restoreSourceImage, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
   import { restoreLensMode } from '../lib/trace/lens-bridge.js';
-  import { registerLensTrace } from '../lib/trace/lens-bridge.js';
+  import { resource } from '../lib/trace/resources.js';
+  import { normalResolution,defaultAnalysisTarget } from '../lib/trace/normal-resolution.js';
+  import { mapBinaryMask } from '../lib/trace/resolution-provenance.js';
+  import { resultView } from '../lib/trace/exhibition-view.js';
+  import { captureActiveComputation, registerLensTrace } from '../lib/trace/lens-bridge.js';
   import { createLensRenderer } from '../lib/lens-renderer.js';
   import { afterPortal } from '../lib/portal.js';
 
   // Fixed long-side targets; the short side scales to the image's aspect ratio.
-  const WORK_LONG = 220, MOS_LONG = 512, MIN_SHORT = 24;
+  const WORK_LONG = 440, MOS_LONG = 512;
+  let chosenTarget=defaultAnalysisTarget(),chosenReason=typeof Worker==='undefined'?'worker-unavailable':'default',computationResolution;
+  const detail=document.getElementById('vdemo-detail');detail.value=String(chosenTarget);
   let W = WORK_LONG, H = WORK_LONG;                 // working grid (density + sampling)
   let MW = MOS_LONG, MH = MOS_LONG;                 // mosaic render / download size
 
@@ -100,21 +109,24 @@ import Stage from './Stage.astro';
     src.width = W; src.height = H;
     const sctx = src.getContext('2d', { willReadFrequently: true });
 
+    const nativeResource=resource('lens-native-photo');
     const mosaic = createMosaic();
     let N = 500, showPts = false;
     let traceAdapter, inputRequest = 0, inputPending = '', originalFile = null;
     let sourceInfo = null, sourceURL = null;   // sourceURL: where the default photo lives, so the Tutorial can show it sharply
+    let currentImg=null;
     let mosImage = null;   // reused ImageData for the mosaic canvas
 
-    // Size the working grid + mosaic to the image's aspect ratio: the long side is
-    // fixed (220 working / 512 mosaic), the short side scales. No cropping, no stretch
-    // (aside from a tiny squash on extreme panoramas clamped by MIN_SHORT).
-    function setDimensions(ar) {
-      if (ar >= 1) { W = WORK_LONG; H = Math.max(MIN_SHORT, Math.round(WORK_LONG / ar)); }
-      else { H = WORK_LONG; W = Math.max(MIN_SHORT, Math.round(WORK_LONG * ar)); }
-      // Mosaic keeps the working grid's exact aspect, scaled so its long side = MOS_LONG.
-      const scale = MOS_LONG / Math.max(W, H);
-      MW = Math.round(W * scale); MH = Math.round(H * scale);
+    // New sources use the chosen native-capped measuring grid. Saved source and
+    // output dimensions are restored exactly, independently of the new default.
+    function setDimensions(ar,saved=null,keepOutput=false) {
+      if(saved){W=saved.source.width;H=saved.source.height;MW=saved.final.width;MH=saved.final.height;computationResolution=structuredClone(saved.computationResolution);}
+      else {
+        computationResolution=normalResolution(sourceInfo.originalWidth,sourceInfo.originalHeight,chosenTarget,chosenReason);
+        [W,H]=computationResolution.grid;
+        if(!keepOutput){const scale=MOS_LONG/Math.max(W,H);MW=Math.round(W*scale);MH=Math.round(H*scale);}
+      }
+      detail.value=String(saved?.computationResolution?.target??(saved?Math.max(W,H)<=220?220:440:chosenTarget));
       src.width = W; src.height = H;
       mosCanvas.width = MW; mosCanvas.height = MH;
       mosCanvas.closest('.vdemo__frame').style.setProperty('--ar', MW / MH);
@@ -156,7 +168,7 @@ import Stage from './Stage.astro';
         if (showPts) drawPoints(ctx, job.seedX, job.seedY, job.n, job.MW / W, job.MH / H, { radius: POINT_STYLE.radius * k });
         sharpCanvas.hidden = false;
       },
-      clearSharp() { sharpCanvas.hidden = true; },
+      clearSharp() { sharpCanvas.hidden = true; sharpCanvas.width = sharpCanvas.height = 0; },
     });
     function renderMosaic() { renderer.draw(false); }
 
@@ -254,7 +266,7 @@ import Stage from './Stage.astro';
     const fileName = document.getElementById('vdemo-filename');
 
     function useImage(img, info, file = null) {
-      inputPending = ''; originalFile = file; sourceInfo = info;
+      inputPending = ''; originalFile = file; sourceInfo = info;currentImg=img;nativeResource.update(img.naturalWidth*img.naturalHeight*4);
       setDimensions(img.width / img.height); drawImageFit(img); computeStats(); loadAndGrow();
       if (fileName) fileName.textContent = info.name;
     }
@@ -296,13 +308,23 @@ import Stage from './Stage.astro';
       });
     }
 
+    detail.onchange=async()=>{
+      const target=+detail.value;detail.disabled=true;motion.stop();
+      const previous=captureActiveComputation();
+      try{
+        if(!currentImg){const restored=await restoreSourceImage(previous);if(!restored.fullSource)throw Error('source-unavailable');currentImg=restored.image;nativeResource.update(currentImg.naturalWidth*currentImg.naturalHeight*4);}
+        chosenTarget=target;chosenReason='user';setDimensions(currentImg.width/currentImg.height,null,true);drawImageFit(currentImg);computeStats();fullUpdate();
+        document.getElementById('vdemo-detail-note').textContent=`New ${W} × ${H} measuring grid. Its points and picture were recalculated together.`;
+      }catch{detail.value=String(previous?.computationResolution?.target??220);document.getElementById('vdemo-detail-note').textContent='The original image could not be reopened. Upload it to create a new detailed result.';}
+      finally{detail.disabled=false;}
+    };
     // Read-only adapter: captures the actual rendered state, never calls sampling.
     traceAdapter = registerLensTrace('adaptive', {
-      mosaic, motion, canvas: mosCanvas, original: () => src, pending: () => inputPending, flush: renderer.flush,
+      mosaic, motion, canvas: mosCanvas, original: () => src, pending: () => inputPending, nativeSource: () => currentImg, flush: renderer.flush, suspend: () => renderer.suspend(), resume: () => renderer.resume(),
       workspace: () => ({ version: 1, sourceBlob: originalFile, sourceURL: originalFile ? null : sourceURL }),
       read: () => {
         const preset = presetById(document.querySelector('input[name="vdemo-preset"]:checked')?.value);
-        return { mode: 'adaptive', source: sourceInfo, styleId: preset.id, styleLabel: preset.label, requestedCount: N, overlays: { points: showPts } };
+        return { computationResolution, mode: 'adaptive', source: sourceInfo, styleId: preset.id, styleLabel: preset.label, requestedCount: N, overlays: { points: showPts } };
       },
     });
     // Restore a checkpoint before creating a new sample. Existing UI handlers and maths stay authoritative.
@@ -312,7 +334,7 @@ import Stage from './Stage.astro';
       if (saved?.mode === 'adaptive') {
         recoveryNotice(panel,'Saved local workspace restored. Presentation motion is paused; the original source and applied settings are preserved.');
         sourceInfo = sourceMetadata(saved); originalFile = saved.workspace?.sourceBlob ?? null; sourceURL = saved.workspace?.sourceURL ?? null;
-        setDimensions(saved.source.width / saved.source.height);
+        setDimensions(saved.source.width / saved.source.height,saved);
         paintFrame(src, {width:saved.source.width,height:saved.source.height,rgba:saved.source.rgba});
         restoreMosaic(mosaic, saved); N=saved.parameters.seedCount; showPts=!!saved.overlays?.points;
         restoreControls('vdemo',saved); paintFrame(mosCanvas,saved.final);

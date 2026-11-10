@@ -12,7 +12,8 @@ function spawnWorker() {
   catch { return null; }
 }
 
-export function createLensRenderer({ mosaic, size, paintNow, present, presentSharp, clearSharp, worker = spawnWorker(), sharpLong = SHARP_LONG, settleMs = SETTLE_MS }) {
+export function createLensRenderer({ mosaic, size, paintNow, present, presentSharp, clearSharp, worker = spawnWorker(), workerFactory = spawnWorker, sharpLong = SHARP_LONG, settleMs = SETTLE_MS }) {
+  let suspended = false;
   let alive = !!worker, dirty = false, nextId = 0, epoch = 0, version = 0;
   let inFlight = null, pendingLive = null, pendingSharp = null, timer = 0, sharpShown = false;
 
@@ -26,7 +27,7 @@ export function createLensRenderer({ mosaic, size, paintNow, present, presentSha
   }
 
   function pump() {
-    if (inFlight || !alive) return;
+    if (inFlight || !alive || suspended) return;
     const next = pendingLive ?? pendingSharp;
     if (!next) return;
     if (next === pendingLive) pendingLive = null; else pendingSharp = null;
@@ -36,28 +37,30 @@ export function createLensRenderer({ mosaic, size, paintNow, present, presentSha
 
   function paintSync() { epoch++; pendingLive = null; dirty = false; paintNow(); }
 
-  function fail() {
+  function fail(event) {
+    event?.preventDefault?.();
+    worker?.terminate?.();worker=null;
     alive = false; inFlight = null; pendingLive = null; pendingSharp = null;
     if (dirty) paintSync();
   }
 
   function onResult({ data }) {
-    const done = inFlight;
-    inFlight = null;
-    if (data.error || !done) { fail(); return; }
-    const current = done.kind === 'live' ? done.epoch === epoch : done.version === version;
-    if (current) {
-      if (done.kind === 'live') present(data.bitmap, done, data);
-      else { presentSharp(data.bitmap, done, data); sharpShown = true; }
-    }
-    data.bitmap.close();
-    pump();
+    try {
+      const done = inFlight; inFlight = null;
+      if (suspended) return;
+      if (data.error || !done || !data.bitmap) { fail(); return; }
+      const current = done.kind === 'live' ? done.epoch === epoch : done.version === version;
+      if (current) {
+        if (done.kind === 'live') present(data.bitmap, done, data);
+        else { presentSharp(data.bitmap, done, data); sharpShown = true; }
+      }
+    } finally { data.bitmap?.close(); pump(); }
   }
 
   if (worker) { worker.onmessage = onResult; worker.onerror = fail; }
 
   function sharpen() {
-    if (!alive || !mosaic.s.grid) return;
+    if (suspended || !alive || !mosaic.s.grid) return;
     const { MW, MH } = size(), scale = sharpLong / Math.max(MW, MH);
     if (scale <= 1) return;
     pendingSharp = job('sharp', Math.round(MW * scale), Math.round(MH * scale));
@@ -67,7 +70,18 @@ export function createLensRenderer({ mosaic, size, paintNow, present, presentSha
   function settle() { if (dirty) paintSync(); sharpen(); }
 
   return {
+    suspend() {
+      this.flush(); suspended = true; epoch++; version++; clearTimeout(timer);
+      worker?.terminate?.(); worker = null; alive = false;
+      inFlight = pendingLive = pendingSharp = null; sharpShown = false; clearSharp();
+    },
+    resume() {
+      if (!suspended) return; suspended = false; worker = workerFactory(); alive = !!worker;
+      if (worker) { worker.onmessage = onResult; worker.onerror = fail; }
+      sharpen();
+    },
     draw(moving) {
+      if (suspended) { dirty = true; return; }
       version++;
       clearTimeout(timer);
       pendingSharp = null;

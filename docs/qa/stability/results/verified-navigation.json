@@ -1,0 +1,49 @@
+{
+  "checks": [
+    "route cleanup releases Tutorial buffers, worker and asset canvases",
+    "inactive whole-image renderer resumes on mode switch and creates a genuine new 440 run",
+    "SAM editing worker resumes without resegmenting or replacing saved selected run",
+    "fourfold CPU slowdown completes critical selected-area steps",
+    "no navigation or cleanup browser errors"
+  ],
+  "views": [
+    {
+      "cleaned": {
+        "kinds": {
+          "lens-native-photo": {
+            "count": 2,
+            "bytes": 19660800
+          },
+          "checkpoint-worker": {
+            "count": 1,
+            "bytes": 0
+          }
+        },
+        "knownBytes": 19660800,
+        "peakKnownBytes": 62868720,
+        "note": "Owned buffers/backing-store estimates, not total browser/OS memory. Model and GPU heaps are not measurable here."
+      }
+    },
+    {
+      "throttle": 4,
+      "step": "features",
+      "endToPaintMs": 94
+    },
+    {
+      "throttle": 4,
+      "step": "probability",
+      "endToPaintMs": 85
+    },
+    {
+      "throttle": 4,
+      "step": "sites",
+      "endToPaintMs": 154
+    },
+    {
+      "throttle": 4,
+      "step": "features",
+      "endToPaintMs": 83
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,141 @@
+{
+  "checks": [
+    "no-workers no reload/run replacement across 55 switches",
+    "no-workers no abandoned tasks",
+    "no-workers correct explicit resolution",
+    "220 fallback provenance",
+    "no-workers checkpoint restores",
+    "no-workers errors handled locally",
+    "worker-constructor-failure no reload/run replacement across 55 switches",
+    "worker-constructor-failure no abandoned tasks",
+    "worker-constructor-failure correct explicit resolution",
+    "worker-constructor-failure checkpoint restores",
+    "worker-constructor-failure errors handled locally",
+    "worker-runtime-failure no reload/run replacement across 55 switches",
+    "worker-runtime-failure no abandoned tasks",
+    "worker-runtime-failure correct explicit resolution",
+    "worker-runtime-failure checkpoint restores",
+    "worker-runtime-failure errors handled locally",
+    "delayed-navigation no reload/run replacement across 55 switches",
+    "delayed-navigation no abandoned tasks",
+    "delayed-navigation correct explicit resolution",
+    "abandoned old run cannot overwrite newly generated image",
+    "delayed-navigation checkpoint restores",
+    "delayed-navigation errors handled locally"
+  ],
+  "views": [
+    {
+      "kind": "no-workers",
+      "origin": 1794344829498.6,
+      "run": "run-96cf5355-70be-4a75-b875-4bb337ed1532",
+      "grid": [
+        220,
+        147
+      ],
+      "reason": "worker-unavailable",
+      "cache": {
+        "bytes": 3903216,
+        "maxBytes": 8388608,
+        "entries": 3,
+        "hits": 15,
+        "misses": 4,
+        "evictions": 0,
+        "generations": 4,
+        "generationMs": 1.0999997854232788,
+        "maxGenerationMs": 0.5
+      },
+      "tasks": [
+        {
+          "active": false,
+          "pending": false,
+          "serial": 20
+        }
+      ]
+    },
+    {
+      "kind": "worker-constructor-failure",
+      "origin": 1794344831590.6,
+      "run": "run-a2976382-70c1-4cd2-88e4-2992310b3782",
+      "grid": [
+        440,
+        293
+      ],
+      "reason": "default",
+      "cache": {
+        "bytes": 5219200,
+        "maxBytes": 8388608,
+        "entries": 4,
+        "hits": 25,
+        "misses": 5,
+        "evictions": 0,
+        "generations": 5,
+        "generationMs": 1.600000262260437,
+        "maxGenerationMs": 0.8000000715255737
+      },
+      "tasks": [
+        {
+          "active": false,
+          "pending": false,
+          "serial": 31
+        }
+      ]
+    },
+    {
+      "kind": "worker-runtime-failure",
+      "origin": 1794344835390,
+      "run": "run-efe32b13-00ea-4a48-bbfd-4b6f07855386",
+      "grid": [
+        440,
+        293
+      ],
+      "reason": "default",
+      "cache": {
+        "bytes": 5219200,
+        "maxBytes": 8388608,
+        "entries": 4,
+        "hits": 17,
+        "misses": 5,
+        "evictions": 0,
+        "generations": 5,
+        "generationMs": 2.8000001907348633,
+        "maxGenerationMs": 1.3000000715255737
+      },
+      "tasks": [
+        {
+          "active": false,
+          "pending": false,
+          "serial": 23
+        }
+      ]
+    },
+    {
+      "kind": "delayed-navigation",
+      "origin": 1794344837809.9,
+      "run": "run-a5052c43-ef6a-4c98-bef4-b26b7ead1949",
+      "grid": [
+        440,
+        293
+      ],
+      "reason": "default",
+      "cache": {
+        "bytes": 3914400,
+        "maxBytes": 8388608,
+        "entries": 3,
+        "hits": 0,
+        "misses": 5,
+        "evictions": 0,
+        "generations": 4,
+        "generationMs": 1.0000001192092896,
+        "maxGenerationMs": 0.6000000238418579
+      },
+      "tasks": [
+        {
+          "active": false,
+          "pending": false,
+          "serial": 5
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

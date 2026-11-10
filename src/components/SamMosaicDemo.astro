@@ -47,6 +47,9 @@ const presets = [
 
     <details slot="more" class="vdemo__advanced" data-tour="advanced">
       <summary>More controls</summary>
+      <label class="vdemo__hint" for="sam-detail">Measurement detail</label>
+      <select id="sam-detail" aria-describedby="sam-detail-note"><option value="440">Detailed · 440</option><option value="220">Lighter · 220</option></select>
+      <p class="vdemo__hint" id="sam-detail-note" role="status">Changing detail creates a new result. Lighter uses less memory. Small images keep their native detail.</p>
       <div class="vdemo__buttons">
         <button type="button" class="btn btn--secondary" id="sam-grow">Grow</button>
         <button type="button" class="btn btn--secondary" id="sam-relax">Relax &times;1</button>
@@ -92,10 +95,16 @@ const presets = [
   import { presetById } from '../lib/presets.js';
   import { loadSavedTrace } from '../lib/trace/session.js';
   import { restoreMosaic, paintFrame, restoreControls, restoreSourceImage, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
-  import { registerLensTrace } from '../lib/trace/lens-bridge.js';
+  import { resource } from '../lib/trace/resources.js';
+  import { normalResolution,defaultAnalysisTarget } from '../lib/trace/normal-resolution.js';
+  import { mapBinaryMask } from '../lib/trace/resolution-provenance.js';
+  import { resultView } from '../lib/trace/exhibition-view.js';
+  import { captureActiveComputation, registerLensTrace } from '../lib/trace/lens-bridge.js';
   import { acceptsSamResult } from '../lib/trace/engine.js';
 
-  const WORK_LONG = 220, MOS_LONG = 512, MIN_SHORT = 24;
+  const WORK_LONG = 440, MOS_LONG = 512;
+  let chosenTarget=defaultAnalysisTarget(),chosenReason=typeof Worker==='undefined'?'worker-unavailable':'default',computationResolution;
+  const detail=document.getElementById('sam-detail');detail.value=String(chosenTarget);
   let W = WORK_LONG, H = WORK_LONG, NPX = W * H;
   let MW = MOS_LONG, MH = MOS_LONG;
 
@@ -108,7 +117,9 @@ const presets = [
     const layer = document.createElement('canvas');     // scratch for alpha compositing
     const lctx = layer.getContext('2d');
 
+    let selectionBasis=null;
     let currentImg = null, mask = null, layerImage = null;
+    const nativeResource=resource('lens-native-photo');
     const mosaic = createMosaic();
 
     // --- State ---
@@ -122,13 +133,15 @@ const presets = [
     const encCanvas = document.createElement('canvas');
     const ectx = encCanvas.getContext('2d', { willReadFrequently: true });
 
-    function setDimensions(ar) {
-      if (ar >= 1) { W = WORK_LONG; H = Math.max(MIN_SHORT, Math.round(WORK_LONG / ar)); }
-      else { H = WORK_LONG; W = Math.max(MIN_SHORT, Math.round(WORK_LONG * ar)); }
-      NPX = W * H;
-      const scale = MOS_LONG / Math.max(W, H);
-      MW = Math.round(W * scale); MH = Math.round(H * scale);
-      mask = new Uint8Array(NPX);
+    function setDimensions(ar,saved=null,keepOutput=false) {
+      if(saved){W=saved.source.width;H=saved.source.height;MW=saved.final.width;MH=saved.final.height;computationResolution=structuredClone(saved.computationResolution);}
+      else {
+        computationResolution=normalResolution(sourceInfo.originalWidth,sourceInfo.originalHeight,chosenTarget,chosenReason);
+        [W,H]=computationResolution.grid;
+        if(!keepOutput){const scale=MOS_LONG/Math.max(W,H);MW=Math.round(W*scale);MH=Math.round(H*scale);}
+      }
+      NPX=W*H;mask=new Uint8Array(NPX);
+      detail.value=String(saved?.computationResolution?.target??(saved?Math.max(W,H)<=220?220:440:chosenTarget));
       src.width = W; src.height = H;
       mosCanvas.width = MW; mosCanvas.height = MH;
       mosCanvas.closest('.vdemo__frame').style.setProperty('--ar', MW / MH);
@@ -157,6 +170,7 @@ const presets = [
       }
     }
 
+    function clearSelectionBasis(){selectionBasis=null;if(computationResolution){delete computationResolution.roi;delete computationResolution.selectionBasis;}}
     function hasObjectMask() { for (const om of objectMasks) if (om) return true; return false; }
 
     // Union of every selected object's mask.
@@ -210,7 +224,7 @@ const presets = [
         drawScene(sharpCanvas.getContext('2d'), job.MW, job.MH, bitmap, job.seedX, job.seedY, job.n);
         sharpCanvas.hidden = false;
       },
-      clearSharp() { sharpCanvas.hidden = true; },
+      clearSharp() { sharpCanvas.hidden = true; sharpCanvas.width = sharpCanvas.height = 0; },
     });
     function renderMosaic() { renderer.draw(false); }
 
@@ -246,6 +260,7 @@ const presets = [
       encCanvas.width = pw; encCanvas.height = ph;
       ectx.drawImage(currentImg, 0, 0, pw, ph);
       const id = ectx.getImageData(0, 0, pw, ph);
+      encCanvas.width=encCanvas.height=0;
       samEncoded = false; setStatus('Encoding image…');
       worker.postMessage({ type: 'encode', data: id.data.buffer, width: pw, height: ph, sourceId: mosaic.trace.sourceId }, [id.data.buffer]);
     }
@@ -279,10 +294,10 @@ const presets = [
     }
 
     function loadSource(img, name, kind = 'sample') {
-      restoredSelection = false; restoredSourceReady = true; if (kind !== 'upload') originalFile = null;
+      selectionBasis=null;restoredSelection = false; restoredSourceReady = true; if (kind !== 'upload') originalFile = null;
       inputPending = '';
       sourceInfo = { name, kind, originalWidth: img.naturalWidth, originalHeight: img.naturalHeight };
-      currentImg = img;
+      currentImg = img;nativeResource.update(img.naturalWidth*img.naturalHeight*4);
       setDimensions(img.naturalWidth / img.naturalHeight);
       drawImageFit(img);
       computeStats();
@@ -304,16 +319,12 @@ const presets = [
       img.src = url;
     }
 
-    // --- Wiring (gated so nothing runs until the SAM tab is opened) ---
-    let started = false;
-    async function start() {
-      if (started) return; started = true;
-      const panel = document.getElementById('panel-sam'); panel.inert = true;
-      const saved = await loadSavedTrace();
-      if(saved?.mode==='sam')restoredSelection=true;
-
+    function ensureModelWorker() {
+      if (worker || !useSam) return;
       // Spin up the SlimSAM worker (lazy — only once this tab is opened).
-      worker = new Worker(new URL('./workers/sam.worker.js', import.meta.url), { type: 'module' });
+      try { worker = new Worker(new URL('./workers/sam.worker.js', import.meta.url), { type: 'module' }); }
+      catch {useSam=false;setStatus('Model unavailable — using placeholder');return;}
+      worker.onerror=event=>{event.preventDefault();worker?.terminate();worker=null;samReady=samEncoded=false;useSam=false;setStatus('Model unavailable — using placeholder');if(mosaic.s.grid&&!restoredSelection)fullUpdate();};
       worker.addEventListener('message', (e) => {
         const m = e.data;
         if (m.type === 'progress') {
@@ -329,6 +340,7 @@ const presets = [
           else segmentPending();
         } else if (m.type === 'mask') {
           if (acceptsSamResult(m, mosaic.trace.sourceId, generation, prompts.length)) {
+            selectionBasis=null;if(computationResolution){delete computationResolution.roi;delete computationResolution.selectionBasis;}
             objectMasks[m.id] = decodedToWorkingMask(m.data, m.width, m.height);
             rebuildUnion();
             const pending = prompts.some((_, i) => !objectMasks[i]);
@@ -345,6 +357,25 @@ const presets = [
       });
       worker.postMessage({ type: 'load' });
       setStatus('Loading model…');
+    }
+    function suspendResources() {
+      renderer.suspend(); worker?.terminate(); worker=null; samReady=samEncoded=false;
+      encCanvas.width=encCanvas.height=0;
+      // Incomplete requests resume in Lens; applied masks and the recorded run stay exact.
+      const pending=prompts.some((_,i)=>!objectMasks[i])&&!restoredSelection;
+      if(!restoredSelection&&samMask&&hasObjectMask())restoredMaskKind='sam';
+      restoredSelection=!!samMask&&!pending;
+    }
+    function resumeResources() { renderer.resume(); if(started)ensureModelWorker(); }
+    // --- Wiring (gated so nothing runs until the SAM tab is opened) ---
+    let started = false;
+    async function start() {
+      if (started) return; started = true;
+      const panel = document.getElementById('panel-sam'); panel.inert = true;
+      const saved = await loadSavedTrace();
+      if(saved?.mode==='sam')restoredSelection=true;
+
+      ensureModelWorker();
 
       document.querySelectorAll('.photo-tile').forEach((b) => {
         b.addEventListener('click', () => {
@@ -407,7 +438,7 @@ const presets = [
       mosCanvas.addEventListener('click', (e) => {
         if (!restoredSourceReady) { setStatus('Upload the original image to request new model selections. The saved result remains available.'); return; }
         if (restoredSelection && !restoredIndividualMasks) { generation++; prompts=[]; objectMasks=[]; samMask=null; }
-        restoredSelection = false;
+        clearSelectionBasis();restoredSelection = false;
         const rect = mosCanvas.getBoundingClientRect();
         const x = Math.min(W - 1, Math.max(0, (e.clientX - rect.left) / rect.width * W));
         const y = Math.min(H - 1, Math.max(0, (e.clientY - rect.top) / rect.height * H));
@@ -423,7 +454,7 @@ const presets = [
         multiBtn.setAttribute('aria-pressed', String(multiSelect));
         if (multiSelect || prompts.length <= 1) return;
         if (restoredSelection && !restoredIndividualMasks) { setStatus('Saved union retained. Select an object again to edit individual selections.'); return; }
-        restoredSelection = false;
+        clearSelectionBasis();restoredSelection = false;
         generation++;
         prompts = prompts.slice(-1); objectMasks = objectMasks.slice(-1);
         rebuildUnion();
@@ -432,14 +463,15 @@ const presets = [
       });
 
       document.getElementById('sam-clear').addEventListener('click', () => {
-        restoredSelection = false; generation++; prompts = []; objectMasks = []; samMask = null; setStatus(''); fullUpdate();
+        clearSelectionBasis();
+        clearSelectionBasis();restoredSelection = false; generation++; prompts = []; objectMasks = []; samMask = null; setStatus(''); fullUpdate();
       });
 
       if (saved?.mode === 'sam') {
         try {
           const restored = await restoreSourceImage(saved);
-          currentImg=restored.image; restoredSourceReady=restored.fullSource; originalFile=restored.fullSource?restored.blob:null;
-          sourceInfo=sourceMetadata(saved); setDimensions(saved.source.width/saved.source.height);
+          currentImg=restored.image;nativeResource.update(currentImg.naturalWidth*currentImg.naturalHeight*4); restoredSourceReady=restored.fullSource; originalFile=restored.fullSource?restored.blob:null;
+          sourceInfo=sourceMetadata(saved); setDimensions(saved.source.width/saved.source.height,saved);
           paintFrame(src,{width:saved.source.width,height:saved.source.height,rgba:saved.source.rgba});
           restoreMosaic(mosaic,saved); mask=mosaic.s.mask;
           N=saved.parameters.seedCount; showPts=!!saved.overlays?.points;
@@ -462,13 +494,25 @@ const presets = [
 
     }
 
+    detail.onchange=()=>{
+      const previous=captureActiveComputation();if(!previous||!currentImg||!restoredSourceReady){detail.value=String(previous?.computationResolution?.target??220);document.getElementById('sam-detail-note').textContent='Upload the original image to create a new detailed result.';return;}
+      motion.stop();
+      const oldW=W,oldH=H,oldPrompts=structuredClone(prompts),roi=resultView(previous).focus,kind=previous.selection.kind;
+      selectionBasis??={width:W,height:H,mask:mask.slice(),objects:objectMasks.map(m=>m?.slice()??null)};
+      chosenTarget=+detail.value;chosenReason='user';setDimensions(currentImg.naturalWidth/currentImg.naturalHeight,null,true);drawImageFit(currentImg);
+      prompts=oldPrompts.map(p=>({...p,x:p.x/oldW*W,y:p.y/oldH*H}));
+      objectMasks=selectionBasis.objects.map(m=>m?mapBinaryMask(m,selectionBasis.width,selectionBasis.height,W,H):null);
+      samMask=mapBinaryMask(selectionBasis.mask,selectionBasis.width,selectionBasis.height,W,H);mask.set(samMask);restoredSelection=true;restoredMaskKind=kind;
+      computationResolution.roi={...roi};computationResolution.selectionBasis={grid:[selectionBasis.width,selectionBasis.height],rule:'nearest-recorded-cells'};
+      computeStats();fullUpdate();document.getElementById('sam-detail-note').textContent=`New ${W} × ${H} measuring grid. The same recorded selection is mapped to it; points and picture were recalculated together.`;
+    };
     traceAdapter = registerLensTrace('sam', {
-      mosaic, motion, canvas: mosCanvas, original: () => currentImg || src, region: () => layer, flush: renderer.flush,
+      mosaic, motion, canvas: mosCanvas, original: () => currentImg || src, region: () => layer, flush: renderer.flush, suspend: suspendResources, resume: resumeResources, nativeSource: () => currentImg,
       workspace: () => ({ version: 1, sourceBlob: originalFile, sourceURL: !originalFile && currentImg?.src && !currentImg.src.startsWith('blob:') ? currentImg.src : null, objectMasks: objectMasks.slice(), useSam }),
       pending: () => inputPending || samStatus,
       read: () => {
         const preset = presetById(document.querySelector('input[name="sam-preset"]:checked')?.value);
-        return { mode: 'sam', source: sourceInfo, styleId: preset.id, styleLabel: preset.label, requestedCount: N,
+        return { computationResolution, mode: 'sam', source: sourceInfo, styleId: preset.id, styleLabel: preset.label, requestedCount: N,
           selection: { kind: !prompts.length ? 'none' : restoredSelection ? restoredMaskKind : useSam && samMask && hasObjectMask() ? 'sam' : 'placeholder', generation,
             prompts: prompts.map(p => ({ ...p })), resolvedObjects: objectMasks.filter(Boolean).length,
             multiple: document.getElementById('sam-multi').getAttribute('aria-pressed') === 'true' },
