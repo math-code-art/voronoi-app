@@ -4,16 +4,19 @@ import { samplingDistribution, siteMovement, resolveSitesView } from './sampling
 import { chanceMaximum, chanceColor } from './chance-map.js';
 import { recordedTriangleOffsets } from './geometry-inspection.js';
 import { drawPoints } from '../points-overlay.js';
+import { DISPLAY_SCALE, isSharpStep, drawPhotoBase, drawMapLayer, drawOverlayLayer } from './sharp-view.js';
 // Faint dots for the first draw in the "Where they started" view only.
 const START_POINT = { color: 'rgba(255,255,255,0.8)' };
 function put(ctx, frame) { ctx.putImageData(new ImageData(new Uint8ClampedArray(frame.rgba), frame.width, frame.height), 0, 0); }
 export function drawTrace(canvas, t, step, feature = 'luminance', inspection = {}) {
-  if (canvas.width !== t.final.width) canvas.width = t.final.width;
-  if (canvas.height !== t.final.height) canvas.height = t.final.height;
-  const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height, sitesView = resolveSitesView(inspection.sites) ?? 'lens';
+  // inspection.sharp asks for display quality, with sharp.photo as the real photo when there is one.
+  const sharp = isSharpStep(step) ? inspection.sharp : null, scale = sharp ? DISPLAY_SCALE : 1;
+  if (canvas.width !== t.final.width * scale) canvas.width = t.final.width * scale;
+  if (canvas.height !== t.final.height * scale) canvas.height = t.final.height * scale;
+  const ctx = canvas.getContext('2d'), w = t.final.width, h = t.final.height, sitesView = resolveSitesView(inspection.sites) ?? 'lens';
   if (step === 'final') { put(ctx, t.final); return; }
   if (step === 'region') { put(ctx, t.region); return; }
-  put(ctx, t.original);
+  if (sharp) drawPhotoBase(ctx, t, sharp.photo); else put(ctx, t.original);
   if (step === 'original') return;
   // Show the actual colored triangle result beneath its genuine connections.
   if (step === 'delaunay') put(ctx, t.final);
@@ -25,7 +28,9 @@ export function drawTrace(canvas, t, step, feature = 'luminance', inspection = {
   const values = step === 'features' ? t.features[feature] : step === 'density' ? t.density : analysis ? analysis.sampling.probabilities : null;
   let maximum = 1;
   if (values && step !== 'features') maximum = chanceMaximum(values);
-  if (isMap || step === 'mask' || step === 'ownership' || step === 'colors') {
+  if (sharp && isMap) drawMapLayer(ctx, t, values, maximum, step === 'features');
+  else if (sharp && (step === 'mask' || step === 'ownership' || step === 'colors')) drawOverlayLayer(ctx, t, step, inspection.colors === 'source' ? t.colors.source : t.colors.styled);
+  else if (isMap || step === 'mask' || step === 'ownership' || step === 'colors') {
     const img = ctx.getImageData(0, 0, w, h), d = img.data, labels = t.geometry.labels;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const p = y * w + x, i = outputToWorkingIndex(x, y, t), o = p * 4;
@@ -45,6 +50,8 @@ export function drawTrace(canvas, t, step, feature = 'luminance', inspection = {
     }
     ctx.putImageData(img, 0, 0);
   }
+  // Lines and dots keep their output-size coordinates and on-screen size.
+  if (sharp) ctx.setTransform(scale, 0, 0, scale, 0, 0);
   if (step === 'delaunay') {
     const { triangles: tri, trianglePoints: pts } = t.geometry;
     ctx.strokeStyle = gold; ctx.lineWidth = 1.25;
@@ -75,4 +82,5 @@ export function drawTrace(canvas, t, step, feature = 'luminance', inspection = {
     for (let k = 0; k < n; k++) { xs[k] = pts[k * 2]; ys[k] = pts[k * 2 + 1]; }
     drawPoints(ctx, xs, ys, n);
   } else if (['sites', 'ownership', 'lloyd'].includes(step)) drawPoints(ctx, t.sites.x, t.sites.y, n, sx, sy);
+  if (sharp) ctx.setTransform(1, 0, 0, 1, 0, 0);
 }

@@ -7,6 +7,45 @@ wasn't measured.
 
 ---
 
+## November 2026: Sharper Tutorial pictures
+
+Not yet merged. To be reviewed with Chenchen before merging.
+
+### Before
+
+Every step that showed the photo used the 220 px grid the calculations run on, stretched to 512 px. The maps showed that grid as hard blocks.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Photo in Image, Points, Regions and Selection | 220 px grid, stretched | The real photo, reloaded at 1024 px on its long side |
+| Picture drawn for those steps | 512 px | 1024 px, shown at the same size |
+| Light & edges and Chances maps | Hard blocks | Smooth enlargement of the same 220 px values |
+| Default photo | Not stored with a saved result | Stored like the SAM samples, so the Tutorial can reload it |
+
+The calculations, the saved numbers and the 220 px grid are unchanged. The sharper drawing is in `sharp-view.js` and `display-photo.js`. Without a usable photo, or when the photo is no bigger than the mosaic, the step falls back to the recorded picture.
+
+### Results
+
+Measured in Chrome on the Apple M4 with the default photo, on a 2× screen.
+
+| Measure | Old | New |
+| --- | ---: | ---: |
+| Pixels drawn for step 1 | 512 × 342 | 1024 × 684 |
+| Pixels of real detail behind step 1 | 220 × 147 | 1024 × 684 |
+| Average colour change between neighbouring pixels (higher is sharper) | 2.80 | 5.51 |
+| Extra saved data per result | none | The default photo's file, 119 KB. Uploads were already stored |
+
+The old figure for neighbouring pixels comes from reducing the new picture to 220 px and enlarging it again.
+
+### Not measured
+
+- Real phones and kiosk hardware.
+- Closer views of a small selection are improved, but still soft where one working-grid pixel covers many screen pixels.
+
+---
+
 ## November 2026: Lens layout, frame and living background
 
 Branch: `UI_Update`.
