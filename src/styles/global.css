@@ -44,6 +44,9 @@
   --backdrop:    rgba(0,0,0,0.4);
   /* Neutral surfaces that belong to the artwork, so they stay the same in both themes. */
   --canvas-paper: #ffffff;
+  --mat: #f1f0ec;
+  /* What shows behind the Lens: the page colour, or in the dark theme the living background's. */
+  --lens-ground: var(--bg);
   --overlay-bg:   rgba(23,23,28,0.82);
   --overlay-text: #ffffff;
 
@@ -53,6 +56,30 @@
   --font-mono:  'IBM Plex Mono', 'Cascadia Code', monospace;
   --font-body:  'DM Sans', system-ui, sans-serif;
   --font-serif: 'DM Serif Display', Georgia, serif;
+
+  /* Type scale. Nothing a visitor has to read goes below --text-sm. */
+  --text-xs:  0.75rem;
+  --text-sm:  0.875rem;
+  --text-md:  1rem;
+  --text-lg:  1.25rem;
+  --text-xl:  1.75rem;
+  --text-2xl: 2.5rem;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Shape */
+  --radius-control: 10px;
+  --radius-tile:    12px;
+  --radius-frame:   4px;
+  --radius-pill:    999px;
 
   /* Layout */
   --radius:  6px;
@@ -95,6 +122,7 @@
     --shadow-rgb:  0,0,0;
     --swatch-ring: rgba(255,255,255,0.28);
     --backdrop:    rgba(0,0,0,0.6);
+    --lens-ground:    #0b1a29;
 
     color-scheme: dark;
   }
@@ -122,6 +150,7 @@
   --shadow-rgb:  0,0,0;
   --swatch-ring: rgba(255,255,255,0.28);
   --backdrop:    rgba(0,0,0,0.6);
+  --lens-ground:    #0b1a29;
 
   color-scheme: dark;
 }
@@ -145,6 +174,9 @@ body {
 a { color: inherit; text-decoration: none; }
 img, video { max-width: 100%; display: block; }
 ul { list-style: none; }
+
+/* The dot grid stays on the Tutorial. The Lens has the living background instead. */
+html[data-vorolens-page='lens'] body { background-image: none; background-color: var(--lens-ground); }
 
 /* ─── Type scale ─────────────────────────────────────────────── */
 h1 {
@@ -207,42 +239,33 @@ code, pre {
 
 /* ─── Buttons ────────────────────────────────────────────────── */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.6rem 1.35rem;
-  border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  transition: opacity var(--dur-fast) var(--ease-out),
-              transform var(--dur-fast) var(--ease-out),
-              box-shadow var(--dur-mid) var(--ease-out);
-  cursor: pointer;
-  border: none;
-  white-space: nowrap;
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 44px; padding: var(--space-2) var(--space-4);
+  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; line-height: 1.2;
+  border: 1px solid transparent; border-radius: var(--radius-control);
+  cursor: pointer; touch-action: manipulation;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
 }
-.btn:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-.btn-primary {
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 0 4px 14px rgba(var(--accent-rgb),0.18);
-}
-.btn-primary:hover {
-  box-shadow: 0 6px 20px rgba(var(--accent-rgb),0.28);
-}
-.btn-ghost {
-  background: transparent;
-  border: 1px solid var(--border-2);
-  color: var(--text);
-}
-.btn-ghost:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+.btn:focus-visible, .btn:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* The one main action in a view. */
+.btn--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn--primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
+
+.btn--secondary { background: var(--bg); border-color: var(--border-2); color: var(--text); }
+.btn--secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+
+.btn--quiet { background: transparent; color: var(--muted); }
+.btn--quiet:hover:not(:disabled) { color: var(--accent); }
+
+/* Gold means selected. */
+.btn[aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast) var(--ease-out); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
 }
 
 /* ─── Card ───────────────────────────────────────────────────── */

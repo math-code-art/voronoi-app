@@ -31,5 +31,5 @@ export function sourceMetadata(t){return {name:t.source.name,kind:t.source.kind,
 
 export function recoveryNotice(panel,message){
   const notice=document.createElement('p');notice.setAttribute('role','status');notice.textContent=message;
-  Object.assign(notice.style,{borderLeft:'3px solid var(--gold)',background:'var(--surface)',padding:'.6rem .85rem',fontSize:'14px',maxWidth:'548px',margin:'0 auto .75rem'});panel.prepend(notice);
+  Object.assign(notice.style,{borderLeft:'3px solid var(--gold)',background:'var(--surface)',padding:'.6rem .85rem',fontSize:'14px',maxWidth:'548px',margin:'12px auto 0'});panel.prepend(notice);
 }

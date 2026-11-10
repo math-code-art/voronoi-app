@@ -84,7 +84,8 @@ is the only thing on the page.
 | Saved-work notice | Says a past result was restored | Only for returning visitors | Continuing that result |
 | The mosaic | The main event | Grows in on arrival | Curiosity about what else it can do |
 | Upload image | Use their own picture | Below the mosaic | Stage 5 |
-| Download mosaic | Keep the result | Below the mosaic | Stage 8 |
+| Download mosaic | Keep the result | End of the tool | Stage 8 |
+| Living background | Keeps the portal's world around the tool | Behind the page, in the dark theme only | Nothing. It stays quiet |
 | Style chips and hint line | Change the look | Directly below | Stage 4 |
 | More controls | Motion buttons, Original and Density map, sliders | Closed by default, for the curious | Stage 4 |
 | Grow, Relax, Breathe, Resample, Show points | Make it move | Inside More controls | Stage 4 |

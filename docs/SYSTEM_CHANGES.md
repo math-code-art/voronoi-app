@@ -7,6 +7,75 @@ wasn't measured.
 
 ---
 
+## November 2026: Lens layout, frame and living background
+
+Branch: `UI_Update`.
+
+| Part | Old | New |
+| --- | --- | --- |
+| Lens background, dark theme | Plain page colour | Moving Voronoi tessellation at the portal's cell size and speed, in very dark blues, with one cell in five outlined in gold. The light theme stays plain |
+| Tool width | 548 px | 640 px on tablets, 760 px on desktops, 1000 px from 1600 px wide |
+| Mosaic | Set into the panel | On a neutral mat with a thin line and a soft shadow, the same in both themes |
+| Tall pictures | As tall as their width allowed | At most 62% of the screen height |
+| Download | Next to Upload | At the end of the tool |
+| Page structure of the two tabs | Written twice | Shared `LensShell`, `Stage` and `PhotoRail` components |
+
+### Results
+
+Measured in Chrome on the Apple M4.
+
+| Measure | Old | New |
+| --- | ---: | ---: |
+| Mosaic width at a 1024 × 768 window | 507 px | 686 px |
+| Height of a tall 2:3 photo at that window | about 760 px | 476 px (62%) |
+| Background's script time per frame, 1920 × 1080 at 2× pixels | none | median 0.5 ms, 95th percentile 1 ms |
+| Background frames painted while the portal is up, and on the Tutorial | none | 1, then 0 |
+
+Text on every background cell passes WCAG AA (4.5:1), checked by a unit test. A light yellow version was built and then removed at Winxon's request.
+
+### Not measured
+
+- The time the graphics chip spends drawing the background, which script timing doesn't include.
+- Frame rate with the background and Breathe running together. The test browser's pane was throttled.
+- Real phones and kiosk hardware.
+
+---
+
+## November 2026: Shared look for the Lens
+
+Branch: `UI_Update`. Covers the Lens, the tour, the top bar, the footer and the portal's button. The Tutorial's own content is unchanged until Phase 7.
+
+| Part | Old | New |
+| --- | --- | --- |
+| Buttons | Several hand-written styles | One shared style: primary, secondary, quiet |
+| Which button leads | Upload and Download equally loud | Download is the one primary button. Upload is secondary |
+| Control font | Monospace | DM Sans. Monospace is kept for numbers and symbols |
+| Current page in the top bar | Gold fill | Thin blue underline, so gold means "selected" in the tool |
+| "?" on Take the tour | Gold | Blue |
+| Spacing, type sizes, corner shapes | Set one by one | Shared values in `global.css` |
+| Dot-grid background on the Lens | Shown | Removed. Kept on the Tutorial |
+| Stylesheet for the tool | Copied in both tabs | One file, `lens-tool.css` |
+
+### Results
+
+Measured in Chrome with the Adaptive tab's More controls open, at a 1024 px wide window.
+
+| Measure | Old | New |
+| --- | ---: | ---: |
+| Shortest style chip | 34 px | 44 px |
+| Shortest motion button | about 30 px | 44 px |
+| Visible controls under 44 px tall | Most of them | 0 |
+| Smallest text a visitor has to read | 10.6 px | 14 px |
+
+All 18 text and background colour pairs checked pass WCAG AA (4.5:1) in both themes. The lowest is 4.70:1, blue text on the light panel.
+
+### Not measured
+
+- Real phones and kiosk hardware.
+- Contrast of button outlines against the page. The button labels carry the meaning.
+
+---
+
 ## November 2026: One default photo on the Adaptive tab
 
 Branch: `UI_Update`.
