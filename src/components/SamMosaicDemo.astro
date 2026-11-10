@@ -19,6 +19,14 @@ const presets = [
 ---
 <div class="vdemo">
   <div class="vdemo__stage">
+    <figure class="vdemo__hero" data-tour="mosaic">
+      <div class="sam__canvaswrap">
+        <canvas id="sam-mos" width="512" height="512" aria-label="Segmented Voronoi mosaic — click to place the segmentation prompt"></canvas>
+        <canvas id="sam-sharp" class="vdemo__sharp" aria-hidden="true" hidden></canvas>
+        <div id="sam-status" class="sam__status" hidden></div>
+      </div>
+      <figcaption>Tap an object to turn it into a mosaic</figcaption>
+    </figure>
     <div class="sam__presetcol">
       <p class="sam__presetlabel">Samples</p>
       <div class="sam__presets" role="group" aria-label="Sample images">
@@ -29,14 +37,6 @@ const presets = [
         ))}
       </div>
     </div>
-    <figure class="vdemo__hero" data-tour="mosaic">
-      <div class="sam__canvaswrap">
-        <canvas id="sam-mos" width="512" height="512" aria-label="Segmented Voronoi mosaic — click to place the segmentation prompt"></canvas>
-        <canvas id="sam-sharp" class="vdemo__sharp" aria-hidden="true" hidden></canvas>
-        <div id="sam-status" class="sam__status" hidden></div>
-      </div>
-      <figcaption>Click the image to segment</figcaption>
-    </figure>
   </div>
 
   <div class="vdemo__controls">
@@ -46,6 +46,7 @@ const presets = [
         <input type="file" id="sam-file" accept="image/*" />
       </label>
       <button type="button" class="vdemo__download" id="sam-download" data-tour="download">Download mosaic</button>
+      <button type="button" class="vdemo__ghost" id="sam-multi" aria-pressed="false" data-tour="multi">Select multiple</button>
       <button type="button" class="vdemo__ghost" id="sam-clear" data-tour="clear">Clear selection</button>
       <output id="sam-filename">sample 1</output>
     </div>
@@ -57,7 +58,18 @@ const presets = [
     <PresetPicker prefix="sam" />
 
     <details class="vdemo__advanced" data-tour="advanced">
-      <summary>Advanced: sampling parameters</summary>
+      <summary>More controls</summary>
+      <div class="vdemo__buttons">
+        <button type="button" id="sam-grow">Grow</button>
+        <button type="button" id="sam-relax">Relax &times;1</button>
+        <button type="button" id="sam-breathe" aria-pressed="false">Breathe</button>
+        <button type="button" id="sam-resample">Resample</button>
+        <label class="vdemo__chk"><input type="checkbox" id="sam-showpts" /> Show points</label>
+      </div>
+      <p class="vdemo__hint">
+        Click an object to mosaic it; clicking another switches to that one. Turn on
+        <em>Select multiple</em> to mosaic several objects at once. <em>Clear selection</em> starts over.
+      </p>
       <div class="vdemo__sliders">
         <label class="vdemo__row">
           <span>Brightness weight <code>w_b</code></span>
@@ -75,20 +87,12 @@ const presets = [
           <output id="sam-nv">500</output>
         </label>
       </div>
+        <p class="vdemo__method">
+          Demonstration of the usage of linearized-luminance + Sobel density,
+          density-weighted sampling, a grid-accelerated nearest-seed partition, and Lloyd relaxation in Mosaic art.
+        </p>
     </details>
 
-    <div class="vdemo__buttons" data-tour="motion">
-      <button type="button" id="sam-multi" aria-pressed="false" data-tour="multi">Select multiple</button>
-      <button type="button" id="sam-grow">Grow</button>
-      <button type="button" id="sam-relax">Relax &times;1</button>
-      <button type="button" id="sam-breathe" aria-pressed="false">Breathe</button>
-      <button type="button" id="sam-resample">Resample</button>
-      <label class="vdemo__chk"><input type="checkbox" id="sam-showpts" /> Show points</label>
-    </div>
-    <p class="vdemo__hint">
-      Click an object to mosaic it; clicking another switches to that one. Turn on
-      <em>Select multiple</em> to mosaic several objects at once. <em>Clear selection</em> starts over.
-    </p>
   </div>
 </div>
 
@@ -493,19 +497,13 @@ const presets = [
     display: flex; flex-direction: column; gap: 1.1rem;
     max-width: 548px;
     border: 1px solid var(--border); border-radius: var(--radius);
-    background: var(--surface); padding: 1.1rem 1.2rem; margin: 1.25rem 0 1.5rem;
+    background: var(--surface); padding: 1.1rem 1.2rem; margin: 1.25rem auto 1.5rem;
   }
-  .vdemo__stage { display: flex; gap: 1rem; align-items: flex-start; }
-  .sam__presetcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  /* The picture on the centre line, with the samples in a row beneath it. */
+  .vdemo__stage { display: flex; flex-direction: column; gap: 0.9rem; }
+  .sam__presetcol { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
   .sam__presetlabel { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 0; }
-  .vdemo__hero { flex: 2.5 1 0; min-width: 0; margin: 0; }
-  /* Hidden spacer the exact height of the "Samples" label + its gap, so the mosaic's
-     top lines up with the first preset thumbnail rather than the label. */
-  .vdemo__hero::before {
-    content: "Samples"; display: block;
-    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase;
-    color: transparent; user-select: none; margin-bottom: 0.5rem;
-  }
+  .vdemo__hero { margin: 0; }
   .vdemo figure { margin: 0; }
   .vdemo canvas { width: 100%; height: auto; display: block; border: 1px solid var(--border-2); border-radius: 4px; background: var(--canvas-paper); }
   #sam-mos { cursor: crosshair; }
@@ -522,9 +520,9 @@ const presets = [
 
   .vdemo__controls { display: flex; flex-direction: column; gap: 0.8rem; }
 
-  .vdemo__source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-  .sam__presets { display: flex; flex-direction: column; gap: 0.5rem; }
-  .sam__preset { padding: 0; border: 1px solid var(--border-2); border-radius: 5px; background: none; cursor: pointer; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; transition: border-color 0.15s; }
+  .vdemo__source { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
+  .sam__presets { display: flex; justify-content: center; gap: 0.5rem; width: 100%; }
+  .sam__preset { padding: 0; border: 1px solid var(--border-2); border-radius: 5px; background: none; cursor: pointer; flex: 0 1 7.5rem; min-width: 0; aspect-ratio: 3 / 2; overflow: hidden; transition: border-color 0.15s; }
   .sam__preset img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .sam__preset:hover { border-color: var(--accent); }
   .sam__preset.is-active { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
@@ -543,8 +541,9 @@ const presets = [
     transition: border-color 0.15s, color 0.15s;
   }
   .vdemo__ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .vdemo__ghost[aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
   #sam-filename { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
-  .vdemo__priv { font-size: 0.68rem; color: var(--muted); margin: -0.3rem 0 0; }
+  .vdemo__priv { font-size: 0.68rem; color: var(--muted); margin: -0.3rem 0 0; text-align: center; }
 
   .vdemo__sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem 1.4rem; }
   .vdemo__row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.35rem 0.6rem; font-size: 0.8rem; color: var(--text); }
@@ -554,11 +553,11 @@ const presets = [
   .vdemo__row output { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); min-width: 2.4em; text-align: right; }
 
   .vdemo__advanced { border-top: 1px dashed var(--border-2); padding-top: 0.6rem; }
-  .vdemo__advanced summary { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); cursor: pointer; width: fit-content; }
+  .vdemo__advanced summary { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); cursor: pointer; width: fit-content; margin-inline: auto; }
   .vdemo__advanced summary:hover { color: var(--accent); }
   .vdemo__advanced[open] summary { margin-bottom: 0.7rem; }
 
-  .vdemo__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .vdemo__buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
   .vdemo__buttons button {
     font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
     color: var(--text); background: var(--bg);
@@ -569,11 +568,11 @@ const presets = [
   .vdemo__chk { display: flex; align-items: center; gap: 0.35rem; font-size: 0.76rem; color: var(--muted); }
   .vdemo__chk input { accent-color: var(--accent); }
 
-  .vdemo__hint { font-size: 0.74rem; line-height: 1.6; color: var(--muted); margin: 0.1rem 0 0; }
+  .vdemo__hint { font-size: 0.74rem; line-height: 1.6; color: var(--muted); margin: 0.7rem 0; }
+  .vdemo__method { font-size: 0.7rem; line-height: 1.6; color: var(--muted); margin: 0.8rem 0 0; }
   .vdemo__hint code, .vdemo__hint em { font-family: var(--font-mono); font-size: 0.9em; font-style: normal; }
 
   @media (max-width: 560px) {
-    .vdemo__stage { flex-direction: column; }
     .vdemo__sliders { grid-template-columns: 1fr; }
   }
 </style>

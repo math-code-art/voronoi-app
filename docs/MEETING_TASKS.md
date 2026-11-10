@@ -12,7 +12,7 @@ Status key: `todo` · `in progress` · `in review` · `done` · `paused`
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tutorial | **Simplify steps 1–2.** Fewer words, more pictures, larger text for "Start with your image" and "Find light and edges". **Waiting for next week's meeting** before starting. Draft design (from the November plan): one short line per step; show Darkness and Edges side by side with a one-line label each, instead of a toggle; body text about 20 px, headings 28–32 px; longer explanations move into "Explore the math". The full draft is in git history (`docs/PLAN.md`, commit a664cc7). | Chenchen + Winxon | paused | |
 | 2 | Team | **Keep this list.** Update this file after every meeting. | Winxon | ongoing | |
-| 3 | Lens | **"Where's Voronoi?" gallery.** Honeycomb, Giraffe and Leaf photos replace the Original and Density panels. Still to do: mark each photo's real cells and add the Nature's cells style. Nature follows the math, but not perfectly, and the page says so. | Winxon | in progress | |
+| 3 | Tutorial | **"Where's Voronoi?" gallery.** Moved off the Lens. Honeycomb, Giraffe and Leaf belong in the Tutorial, each with a Voronoi map made by hand. Nature follows the math, but not perfectly, and the page says so. | Winxon | to discuss | |
 | 4 | Tutorial | **Explain the gallery in the Tutorial.** See [TUTORIAL_NATURE_NOTE.md](TUTORIAL_NATURE_NOTE.md). | Chenchen | todo | |
 
 ## Paused (agreed but not started)

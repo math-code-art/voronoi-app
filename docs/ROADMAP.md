@@ -37,7 +37,7 @@ Status as of November 2026: ✅ done · ⚠️ partly done · ⬜ not started.
 - ✅ **Tutorial connected to Lens outputs.** Explain the visitor’s current image, mode, mask, style, parameters, and intermediate geometry from the same Lens computation. Keep mathematical detail optional; do not generate an unrelated point set. Since November 2026 the points step shows the same points as the Lens's "Show points".
 
 ### Nature connections, for younger visitors (from the kickoff meeting)
-- ⚠️ **"Where's Voronoi?" gallery.** Photos from nature (honeycomb, giraffe skin and a leaf to start) replace the Lens's old sample and in-between panels. Next: tap one to overlay the Voronoi diagram that fits it. The page is honest that nature follows the math, but not perfectly.
+- 🔶 **"Where's Voronoi?" gallery, moving to the Tutorial.** Photos from nature (honeycomb, giraffe skin and a leaf to start), each with a Voronoi map made by hand to show how that picture relates to Voronoi diagrams. It's no longer on the Lens, which now opens on one default photo. The Tutorial is honest that nature follows the math, but not perfectly.
 - ⬜ **Spot-the-pattern game.** Visitors pick which of 4 photos is "Voronoi-like," then get a one-line explanation of *why* (bees, cells, and cracks all divide space between neighbours).
 
 ### ✅ Style presets (more fun than sliders)

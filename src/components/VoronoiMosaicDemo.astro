@@ -1,29 +1,12 @@
 ---
-// Adaptive-sampling Lens. Starts from a nature photo or an upload, then samples points
+// Adaptive-sampling Lens. Starts from the default photo or an upload, then samples points
 // weighted by the image's density and paints each one's nearest-point cell.
 // The pipeline itself lives in src/lib/voronoi; this file is the UI around it.
 import PresetPicker from './PresetPicker.astro';
-
-const base = import.meta.env.BASE_URL;
-const naturePhotos = [
-  { src: `${base}samples/honeycomb.jpg`, name: 'Honeycomb' },
-  { src: `${base}samples/giraffe.jpg`, name: 'Giraffe' },
-  { src: `${base}samples/leaf.jpg`, name: 'Leaf' },
-];
 ---
 
 <div class="vdemo">
   <div class="vdemo__stage">
-    <div class="vdemo__naturecol" data-tour="upload">
-      <p class="vdemo__naturelabel">Where's Voronoi?</p>
-      <div id="vdemo-samples" class="vdemo__nature" role="group" aria-label="Nature photos">
-        {naturePhotos.map((p) => (
-          <button type="button" class="vdemo__photo" data-src={p.src} data-name={p.name} aria-pressed="false" title={p.name}>
-            <img src={p.src} alt={p.name} loading="lazy" />
-          </button>
-        ))}
-      </div>
-    </div>
     <figure class="vdemo__hero" data-tour="mosaic">
       <div class="vdemo__canvaswrap">
         <canvas id="vdemo-mos" width="512" height="512" aria-label="Resulting Voronoi mosaic"></canvas>
@@ -35,7 +18,7 @@ const naturePhotos = [
 
   <div class="vdemo__controls">
     <div class="vdemo__source">
-      <label class="vdemo__file">
+      <label class="vdemo__file" data-tour="upload">
         Upload image
         <input type="file" id="vdemo-file" accept="image/*" />
       </label>
@@ -47,7 +30,30 @@ const naturePhotos = [
     <PresetPicker prefix="vdemo" />
 
     <details class="vdemo__advanced" data-tour="advanced">
-      <summary>Advanced: sampling parameters</summary>
+      <summary>More controls</summary>
+      <div class="vdemo__buttons">
+        <button type="button" id="vdemo-grow">Grow</button>
+        <button type="button" id="vdemo-relax">Relax &times;1</button>
+        <button type="button" id="vdemo-breathe" aria-pressed="false">Breathe</button>
+        <button type="button" id="vdemo-resample">Resample</button>
+        <button type="button" id="vdemo-views" aria-pressed="false" aria-controls="vdemo-viewpanel">Original and density</button>
+        <label class="vdemo__chk"><input type="checkbox" id="vdemo-showpts" /> Show points</label>
+      </div>
+      <div class="vdemo__views" id="vdemo-viewpanel" hidden>
+        <figure>
+          <canvas id="vdemo-orig" width="220" height="220" aria-label="Original image"></canvas>
+          <figcaption>Original</figcaption>
+        </figure>
+        <figure>
+          <canvas id="vdemo-dens" width="220" height="220" aria-label="Density map"></canvas>
+          <figcaption>Density map</figcaption>
+        </figure>
+      </div>
+      <p class="vdemo__hint">
+        Turn <code>w_b</code> up to chase dark regions, <code>w_e</code> up to chase edges.
+        <em>Relax</em> moves every seed to the centre of its cell; <em>Breathe</em> keeps relaxing until
+        the mosaic settles &mdash; watch it drift from photo toward honeycomb.
+      </p>
       <div class="vdemo__sliders">
         <label class="vdemo__row">
           <span>Brightness weight <code>w_b</code></span>
@@ -65,20 +71,12 @@ const naturePhotos = [
           <output id="vdemo-nv">500</output>
         </label>
       </div>
+        <p class="vdemo__method">
+          Demonstration of the usage of linearized-luminance + Sobel density,
+          density-weighted sampling, a grid-accelerated nearest-seed partition, and Lloyd relaxation in Mosaic art.
+        </p>
     </details>
 
-    <div class="vdemo__buttons" data-tour="motion">
-      <button type="button" id="vdemo-grow">Grow</button>
-      <button type="button" id="vdemo-relax">Relax &times;1</button>
-      <button type="button" id="vdemo-breathe" aria-pressed="false">Breathe</button>
-      <button type="button" id="vdemo-resample">Resample</button>
-      <label class="vdemo__chk"><input type="checkbox" id="vdemo-showpts" /> Show points</label>
-    </div>
-    <p class="vdemo__hint">
-      Turn <code>w_b</code> up to chase dark regions, <code>w_e</code> up to chase edges.
-      <em>Relax</em> moves every seed to the centre of its cell; <em>Breathe</em> keeps relaxing until
-      the mosaic settles &mdash; watch it drift from photo toward honeycomb.
-    </p>
   </div>
 </div>
 
@@ -172,9 +170,37 @@ const naturePhotos = [
       onBreatheChange: (on) => { breatheBtn.setAttribute('aria-pressed', String(on)); breatheBtn.textContent = on ? 'Pause' : 'Breathe'; },
     });
 
+    // The Original and Density map pictures in More controls. They only cost anything while open.
+    const viewPanel = document.getElementById('vdemo-viewpanel');
+    const viewOriginal = document.getElementById('vdemo-orig');
+    const viewDensity = document.getElementById('vdemo-dens');
+
+    function paintViews() {
+      if (viewPanel.hidden) return;
+      for (const canvas of [viewOriginal, viewDensity]) { canvas.width = W; canvas.height = H; }
+      viewOriginal.getContext('2d').drawImage(src, 0, 0);
+
+      const dctx = viewDensity.getContext('2d');
+      const dens = mosaic.s.dens, count = W * H, img = dctx.createImageData(W, H), d = img.data;
+      let peak = 0;
+      for (let i = 0; i < count; i++) if (dens[i] > peak) peak = dens[i];
+      // UCLA ramp: lightest blue (low) -> UCLA blue (mid) -> gold (high density).
+      for (let i = 0; i < count; i++) {
+        const v = peak ? dens[i] / peak : 0;
+        const t = v < 0.5 ? v * 2 : (v - 0.5) * 2;
+        const [r0, g0, b0, r1, g1, b1] = v < 0.5 ? [218, 235, 254, 39, 116, 174] : [39, 116, 174, 255, 209, 0];
+        d[i * 4] = r0 + (r1 - r0) * t;
+        d[i * 4 + 1] = g0 + (g1 - g0) * t;
+        d[i * 4 + 2] = b0 + (b1 - b0) * t;
+        d[i * 4 + 3] = 255;
+      }
+      dctx.putImageData(img, 0, 0);
+    }
+
     function fullUpdate(live = false) {
       motion.stop();
       mosaic.updateDensity(); mosaic.resample(N); mosaic.partition(); mosaic.assign();
+      paintViews();
       renderer.draw(live);
     }
 
@@ -197,6 +223,11 @@ const naturePhotos = [
     weEl.addEventListener('input', () => { wev.textContent = (+weEl.value).toFixed(2); setWeights(); schedule(); });
     nEl.addEventListener('input', () => { N = +nEl.value; nv.textContent = N; schedule(); });
     document.getElementById('vdemo-resample').addEventListener('click', () => { motion.stop(); mosaic.resample(N); mosaic.partition(); mosaic.assign(); renderMosaic(); });
+    document.getElementById('vdemo-views').addEventListener('click', (e) => {
+      viewPanel.hidden = !viewPanel.hidden;
+      e.currentTarget.setAttribute('aria-pressed', String(!viewPanel.hidden));
+      paintViews();
+    });
     document.getElementById('vdemo-grow').addEventListener('click', () => motion.grow());
     document.getElementById('vdemo-relax').addEventListener('click', () => motion.relaxOnce());
     breatheBtn.addEventListener('click', () => motion.toggleBreathe());
@@ -223,18 +254,9 @@ const naturePhotos = [
       document.body.appendChild(a); a.click(); a.remove();
     });
 
-    // Image source: a nature photo, or an upload from the device.
+    // Image source: the default photo, or an upload from the device.
     const fileEl = document.getElementById('vdemo-file');
     const fileName = document.getElementById('vdemo-filename');
-    const photoButtons = Array.from(document.querySelectorAll('#vdemo-samples .vdemo__photo'));
-
-    function markPhoto(name) {
-      for (const b of photoButtons) {
-        const on = b.dataset.name === name;
-        b.classList.toggle('is-active', on);
-        b.setAttribute('aria-pressed', String(on));
-      }
-    }
 
     function useImage(img, info, file = null) {
       inputPending = ''; originalFile = file; sourceInfo = info;
@@ -243,10 +265,9 @@ const naturePhotos = [
     }
 
     // Resolves once the photo is showing. If it can't load, the Lens stays usable on a blank image.
-    function loadPhoto(button) {
-      const { src: url, name } = button.dataset;
+    function loadDefaultPhoto() {
+      const url = `${import.meta.env.BASE_URL}samples/sam_sample2.jpg`, name = 'Default photo';
       const request = ++inputRequest; inputPending = 'Loading a new image…'; traceAdapter?.pending();
-      markPhoto(name);
       if (fileEl) fileEl.value = '';
       return new Promise((resolve) => {
         const img = new Image();
@@ -256,7 +277,7 @@ const naturePhotos = [
         };
         img.onerror = () => {
           if (request === inputRequest) {
-            inputPending = ''; originalFile = null; markPhoto(null);
+            inputPending = ''; originalFile = null;
             sourceInfo = { name: 'photo unavailable', kind: 'sample', originalWidth: WORK_LONG, originalHeight: WORK_LONG };
             setDimensions(1); sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, W, H); computeStats(); loadAndGrow();
             if (fileName) fileName.textContent = sourceInfo.name;
@@ -266,7 +287,6 @@ const naturePhotos = [
         img.src = url;
       });
     }
-    photoButtons.forEach((b) => b.addEventListener('click', () => loadPhoto(b)));
 
     if (fileEl) {
       fileEl.addEventListener('change', () => {
@@ -275,7 +295,7 @@ const naturePhotos = [
         const request = ++inputRequest; inputPending = 'Decoding a new image…'; traceAdapter?.pending();
         const url = URL.createObjectURL(file);
         const img = new Image();
-        img.onload = () => { if (request === inputRequest) { markPhoto(null); useImage(img, { name: file.name, kind: 'upload', originalWidth: img.naturalWidth, originalHeight: img.naturalHeight }, file); } URL.revokeObjectURL(url); };
+        img.onload = () => { if (request === inputRequest) { useImage(img, { name: file.name, kind: 'upload', originalWidth: img.naturalWidth, originalHeight: img.naturalHeight }, file); } URL.revokeObjectURL(url); };
         img.onerror = () => { URL.revokeObjectURL(url); if (request !== inputRequest) return; inputPending = ''; traceAdapter?.pending(); if (fileName) fileName.textContent = "couldn't read that file"; };
         img.src = url;
       });
@@ -300,11 +320,11 @@ const naturePhotos = [
         setDimensions(saved.source.width / saved.source.height);
         paintFrame(src, {width:saved.source.width,height:saved.source.height,rgba:saved.source.rgba});
         restoreMosaic(mosaic, saved); N=saved.parameters.seedCount; showPts=!!saved.overlays?.points;
-        restoreControls('vdemo',saved); paintFrame(mosCanvas,saved.final); markPhoto(saved.source.kind === 'sample' ? saved.source.name : null);
+        restoreControls('vdemo',saved); paintFrame(mosCanvas,saved.final);
         traceAdapter.restored(saved); renderer.sharpen();
       } else {
         if (saved?.mode === 'sam') restoreLensMode('sam');
-        setWeights(); return loadPhoto(photoButtons[0]);
+        setWeights(); return loadDefaultPhoto();
       }
     }).finally(() => { panel.inert=false; });
 
@@ -321,26 +341,12 @@ const naturePhotos = [
     border-radius: var(--radius);
     background: var(--surface);
     padding: 1.1rem 1.2rem;
-    margin: 1.25rem 0 1.5rem;
+    margin: 1.25rem auto 1.5rem;
   }
 
-  /* Visuals: small stack (Original + Density) on the left, big Mosaic on the right, 1:1:3. */
-  .vdemo__stage { display: flex; gap: 1rem; align-items: flex-start; }
-  .vdemo__naturecol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-  .vdemo__naturelabel { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 0; }
-  .vdemo__nature { display: flex; flex-direction: column; gap: 0.5rem; }
-  .vdemo__photo { padding: 0; border: 1px solid var(--border-2); border-radius: 5px; background: none; cursor: pointer; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; transition: border-color 0.15s; }
-  .vdemo__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .vdemo__photo:hover { border-color: var(--accent); }
-  .vdemo__photo.is-active { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
-  .vdemo__hero { flex: 2.5 1 0; min-width: 0; margin: 0; }
+  .vdemo__stage { display: flex; flex-direction: column; gap: 0.9rem; }
+  .vdemo__hero { margin: 0; }
   .vdemo__canvaswrap { position: relative; }
-  /* Same height as the column's label, so the mosaic lines up with the first photo. */
-  .vdemo__hero::before {
-    content: "Samples"; display: block;
-    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase;
-    color: transparent; user-select: none; margin-bottom: 0.5rem;
-  }
   .vdemo canvas.vdemo__sharp { position: absolute; top: 0; left: 0; pointer-events: none; }
   .vdemo canvas.vdemo__sharp[hidden] { display: none; }
   .vdemo figure { margin: 0; }
@@ -355,7 +361,7 @@ const naturePhotos = [
 
   .vdemo__controls { display: flex; flex-direction: column; gap: 0.8rem; }
 
-  .vdemo__source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .vdemo__source { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
   .vdemo__file, .vdemo__download {
     font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
     color: var(--on-accent); background: var(--accent);
@@ -365,7 +371,7 @@ const naturePhotos = [
   .vdemo__file:hover, .vdemo__download:hover { opacity: 0.88; }
   .vdemo__file input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   #vdemo-filename { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
-  .vdemo__priv { font-size: 0.68rem; color: var(--muted); margin: -0.3rem 0 0; }
+  .vdemo__priv { font-size: 0.68rem; color: var(--muted); margin: -0.3rem 0 0; text-align: center; }
 
   .vdemo__sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem 1.4rem; }
   .vdemo__row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.35rem 0.6rem; font-size: 0.8rem; color: var(--text); }
@@ -375,11 +381,11 @@ const naturePhotos = [
   .vdemo__row output { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); min-width: 2.4em; text-align: right; }
 
   .vdemo__advanced { border-top: 1px dashed var(--border-2); padding-top: 0.6rem; }
-  .vdemo__advanced summary { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); cursor: pointer; width: fit-content; }
+  .vdemo__advanced summary { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); cursor: pointer; width: fit-content; margin-inline: auto; }
   .vdemo__advanced summary:hover { color: var(--accent); }
   .vdemo__advanced[open] summary { margin-bottom: 0.7rem; }
 
-  .vdemo__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .vdemo__buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
   .vdemo__buttons button {
     font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
     color: var(--text); background: var(--bg);
@@ -391,15 +397,15 @@ const naturePhotos = [
   .vdemo__chk { display: flex; align-items: center; gap: 0.35rem; font-size: 0.76rem; color: var(--muted); }
   .vdemo__chk input { accent-color: var(--accent); }
 
-  .vdemo__hint { font-size: 0.74rem; line-height: 1.6; color: var(--muted); margin: 0.1rem 0 0; }
+  .vdemo__views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0.8rem; }
+  .vdemo__views[hidden] { display: none; }
+
+  .vdemo__hint { font-size: 0.74rem; line-height: 1.6; color: var(--muted); margin: 0.7rem 0; }
+  .vdemo__method { font-size: 0.7rem; line-height: 1.6; color: var(--muted); margin: 0.8rem 0 0; }
   .vdemo__hint code, .vdemo__hint em { font-family: var(--font-mono); font-size: 0.9em; font-style: normal; }
 
   /* Minimal small-screen fallback (finer responsive is a later pass). */
   @media (max-width: 560px) {
-    .vdemo__stage { flex-direction: column; }
-    .vdemo__naturecol { width: 100%; flex: none; }
-    .vdemo__nature { flex-direction: row; }
-    .vdemo__hero::before { display: none; }
     .vdemo__sliders { grid-template-columns: 1fr; }
   }
 </style>

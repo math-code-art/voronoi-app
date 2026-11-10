@@ -82,31 +82,28 @@ is the only thing on the page.
 | Adaptive / SAM tabs ⚠️ | Two ways to work | Sit above the tool | The SAM tab (stage 6) |
 | Take the tour | Replays the cards | Sits beside the tabs | The guided tour |
 | Saved-work notice | Says a past result was restored | Only for returning visitors | Continuing that result |
-| Where's Voronoi? photos | Starting points from nature | Beside the mosaic, first card of the tour | A new mosaic |
 | The mosaic | The main event | Grows in on arrival | Curiosity about what else it can do |
 | Upload image | Use their own picture | Below the mosaic | Stage 5 |
 | Download mosaic | Keep the result | Below the mosaic | Stage 8 |
 | Style chips and hint line | Change the look | Directly below | Stage 4 |
-| Advanced | Fine control of the sliders | Closed by default, for the curious | Stage 4 |
-| Grow, Relax, Breathe, Resample, Show points | Make it move | Below the styles | Stage 4 |
+| More controls | Motion buttons, Original and Density map, sliders | Closed by default, for the curious | Stage 4 |
+| Grow, Relax, Breathe, Resample, Show points | Make it move | Inside More controls | Stage 4 |
 | Footer: credits, Saved data | Project details; clear stored results | End of the page | Museum and project links |
 
 **The guided tour** starts by itself the first time they see a tab, once the mosaic has finished growing, and
 it remembers once it's been seen.
 Each card points at one thing, and any card can be dismissed:
 
-1. **Pick a photo:** tap a nature photo or upload one.
+1. **Use your own photo:** start with the default picture, or upload one.
 2. **Pick a style:** the same points, a new look.
 3. **Your mosaic:** every cell takes the colour of its point.
-4. **Bring it to life:** Grow, Relax, Breathe.
-5. **Fine-tune (optional):** the sliders.
-6. **Save it, then see how it works:** Download and the Tutorial.
+4. **More controls (optional):** motion and the sliders.
+5. **Save it, then see how it works:** Download and the Tutorial.
 
-**What leads onward:** the moving mosaic, and the photos right beside it.
+**What leads onward:** the moving mosaic, and the styles beneath it.
 
-🔶 *Planned first step of the revamp:* everything on this screen moves onto the page's centre line, and
-Grow, Relax, Breathe, Resample, Show points and the explanatory paragraph move inside the Advanced dropdown.
-The tour's "Bring it to life" and "Fine-tune" cards then become one card.
+✅ *First step of the revamp:* everything on this screen sits on the page's centre line. Grow, Relax, Breathe, Resample, Show points and the explanatory paragraph are inside the
+More controls dropdown.
 
 ## 4. Playing ✅
 
@@ -121,12 +118,11 @@ The tour's "Bring it to life" and "Fine-tune" cards then become one card.
 | Tap Breathe | Cells keep evening out, until it settles | Show points |
 | Turn on Show points | The point behind each cell appears | The Tutorial's Points step shows these same dots |
 | Tap Resample | A new set of points | Comparing |
-| Open Advanced | Sliders for darkness, edges, number of points | Experimenting |
+| Open More controls | Motion buttons, and sliders for darkness, edges, number of points | Experimenting |
 
-🔶 **Coming with Where's Voronoi?:** each nature photo will get its real cells marked. A **Nature's cells**
-style will draw Voronoi outlines over the photo so the visitor can compare them with the real walls.
-One honest line explains how close the match is: nature follows the math, but not perfectly. Resample then
-hands the choice of points to the computer, and the match disappears.
+🔶 **Where's Voronoi? is moving to the Tutorial.** Each nature photo will have a Voronoi map made by hand,
+to show how that picture relates to Voronoi diagrams. One honest line explains how close the match is:
+nature follows the math, but not perfectly.
 
 When the motion stops, a sharp 2048 px copy quietly replaces the 512 px one, ready for downloading.
 
@@ -205,7 +201,7 @@ their result is waiting behind it.
 
 ## In the museum: kiosk 🔶
 
-On a shared screen, Upload is hidden, so the nature photos are the starting points. After a period of
+On a shared screen, Upload is hidden, so the Adaptive tab offers only the default photo. 🔶 *To decide before kiosk mode: whether visitors need a choice of pictures there.* After a period of
 no touches, the Lens resets and returns to the portal, which doubles as the screen that draws the next
 visitor in.
 
@@ -220,7 +216,7 @@ something already on the page. Apart from the two marked ✅, none are decided o
 | # | Where | Problem | Suggested direction |
 | --- | --- | --- | --- |
 | 1 | Arrival | ✅ *Solved by the portal.* It used to be a static page with a lot to read and no clear first move | Done |
-| 2 | Lens top | ✅ *Solved.* The title and two paragraphs have been removed | Done |
+| 2 | Lens top | ✅ *Solved.* The two paragraphs are gone, and a large title in the theme's blue-to-gold gradient leads the page | Done |
 | 3 | Lens | Controls are all equally loud; there's no clear order. The tour only partly solves this | The UI revamp |
 | 4 | Lens → Tutorial | The route is now very quiet: only the top-bar link and the last tour card | The next-step line under the mosaic ends with "See how this was made →" |
 | 5 | Tabs | "Adaptive Sampling" and "Segment Anything (SAM)" are technical names, and nothing says why to switch | Plain names, like "Whole picture" and "One object" |

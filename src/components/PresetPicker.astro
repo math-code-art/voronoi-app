@@ -24,9 +24,9 @@ const { prefix } = Astro.props;
   .presets { border: 0; padding: 0; margin: 0; min-width: 0; }
   .presets__legend {
     font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase;
-    color: var(--muted); margin-bottom: 0.45rem; padding: 0;
+    color: var(--muted); margin: 0 auto 0.45rem; padding: 0;
   }
-  .presets__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .presets__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
   .preset {
     position: relative; display: inline-flex; align-items: center; gap: 0.45rem;
     font-family: var(--font-mono); font-size: 0.74rem; color: var(--text); cursor: pointer;
@@ -59,5 +59,5 @@ const { prefix } = Astro.props;
   }
   .preset__swatch--honeycomb { background: radial-gradient(circle at 35% 35%, #ffec96, var(--ucla-darkest-gold) 60%, #8a5a00); }
 
-  .presets__hint { font-size: 0.72rem; color: var(--muted); margin: 0.45rem 0 0; min-height: 1.2em; }
+  .presets__hint { font-size: 0.72rem; color: var(--muted); margin: 0.45rem 0 0; min-height: 1.2em; text-align: center; }
 </style>

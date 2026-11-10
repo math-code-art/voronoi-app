@@ -10,12 +10,14 @@ import Portal from '../components/Portal.astro';
   <div id="lens-workspace" transition:persist="lens-workspace">
   <section class="section lens">
     <div class="container narrow">
-      <h1 class="visually-hidden">VoroLens</h1>
+      <h1 class="lens-title grad">VoroLens</h1>
+      <div class="lens-bar">
       <div class="demo-tabs" role="tablist" aria-label="Choose a demo">
         <button type="button" class="demo-tab is-active" id="tab-adaptive" data-panel="panel-adaptive" role="tab" aria-selected="true">Adaptive Sampling</button>
         <button type="button" class="demo-tab" id="tab-sam" data-panel="panel-sam" role="tab" aria-selected="false">Segment Anything (SAM)</button>
       </div>
       <GuidedTour />
+      </div>
 
       <div id="panel-adaptive" role="tabpanel">
         <VoronoiMosaicDemo />
@@ -23,11 +25,6 @@ import Portal from '../components/Portal.astro';
       <div id="panel-sam" role="tabpanel" hidden>
         <SamMosaicDemo />
       </div>
-
-      <p class="note">
-        Demonstration of the usage of linearized-luminance + Sobel density,
-        density-weighted sampling, a grid-accelerated nearest-seed partition, and Lloyd relaxation in Mosaic art.
-      </p>
     </div>
   </section>
   </div>
@@ -59,15 +56,17 @@ import Portal from '../components/Portal.astro';
 <style>
   .narrow { max-width: 820px; }
   .section.lens { padding-top: 1.5rem; }
-  .visually-hidden {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
-    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  /* Only as wide as the word, so the gradient runs its full length across it. */
+  .lens-title {
+    width: fit-content; margin: 0 auto 0.9rem;
+    font-family: var(--font-serif); font-weight: 400;
+    font-size: clamp(4rem, 21vw, 11rem); line-height: 1.05;
   }
-  .note { font-size: 0.8rem; color: var(--muted); line-height: 1.7; margin-top: 0.5rem; }
+  .lens-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; }
 
   .demo-tabs {
     display: inline-flex; border: 1px solid var(--border-2); border-radius: 6px;
-    overflow: hidden; margin: 0.25rem 0 0.25rem;
+    overflow: hidden;
   }
   .demo-tab {
     font-family: var(--font-mono); font-size: 0.78rem; cursor: pointer;

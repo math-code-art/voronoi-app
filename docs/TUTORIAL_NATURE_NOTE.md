@@ -2,6 +2,8 @@
 
 **Owner:** Chenchen. **From:** Winxon. **Status:** not started; needs the nature points described below.
 
+> **Update, November 2026:** Winxon has taken the gallery off the Lens. The Adaptive tab now opens on one default photo. The current thinking is that the gallery belongs in the Tutorial, where a Voronoi map made by hand shows how each picture from nature relates to Voronoi diagrams. The details below were written for the earlier Lens version, and need revisiting with that in mind.
+
 ## The feature
 
 The Lens's Adaptive tab now opens on three photos from nature: **Honeycomb, Giraffe and Leaf**, under

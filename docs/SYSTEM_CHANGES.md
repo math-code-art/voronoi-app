@@ -7,6 +7,64 @@ wasn't measured.
 
 ---
 
+## November 2026: One default photo on the Adaptive tab
+
+Branch: `UI_Update`.
+
+| Part | Old | New |
+| --- | --- | --- |
+| Opening picture | Honeycomb photo | One default photo (`sam_sample2.jpg`) |
+| "Where's Voronoi?" photos | Three choices under the mosaic | Removed from the Lens. Expected to move to the Tutorial |
+| Guided tour, first card | Points at the photos | Points at Upload |
+| Original and Density map | Removed from the Lens | Back behind a button in More controls on the Adaptive tab. Painted only while showing |
+
+Controls showing on arrival went from 11 to 8. Earlier saved results made from the nature photos still restore.
+
+---
+
+## November 2026: Lens centring and fewer visible controls
+
+Branch: `UI_Update`.
+
+### Before
+
+- The tool was a 548 px block against the left of an 820 px column.
+- The photos stood in a column to the left of the mosaic.
+- Grow, Relax, Breathe, Resample, Show points and an explanation sat in the open, below the Advanced dropdown.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Tabs, tour button, tool, upload row, styles, footer | Left-aligned | On the page's centre line |
+| Photos and samples | Column beside the mosaic | Row beneath it |
+| Dropdown name | Advanced: sampling parameters | More controls |
+| Motion buttons, Show points, explanation | Always showing | Inside the dropdown, above the sliders |
+| Note about the method at the bottom of the page | Always showing | Inside the dropdown, at the end |
+| SAM's Select multiple | In the motion row | Next to Clear selection, still always showing |
+| SAM caption | Click the image to segment | Tap an object to turn it into a mosaic |
+| Guided tour, Adaptive tab | 6 cards | 5 cards. "Bring it to life" and "Fine-tune" merged |
+
+Element IDs did not change, so saved results and the Tutorial's capture still find their controls.
+
+### Results
+
+Measured in Chrome at a 1024 px wide window, from before and after screenshots of the Adaptive tab.
+
+| Measure | Old | New |
+| --- | ---: | ---: |
+| Mosaic's distance from the page's centre line | 34 px | 0 px |
+| Tool's distance from the page's centre line | 112 px | 0 px |
+| Mosaic width on screen | 350 px | 507 px |
+| Controls showing before opening anything | 16 | 11 |
+
+### Not measured
+
+- Real phones and kiosk hardware.
+- Whether visitors still find the motion controls now that they are inside the dropdown.
+
+---
+
 ## November 2026: Arriving at the Lens
 
 Branch: `feature/nature-gallery`.
@@ -21,15 +79,14 @@ Branch: `feature/nature-gallery`.
 | Part | Old | New |
 | --- | --- | --- |
 | First screen | The Lens page | The portal, once per tab that starts on the Lens |
-| Lens title and two paragraphs | Shown | Removed, with a hidden heading kept for screen readers |
+| Lens title | Page heading | Large serif word in the theme's blue-to-gold gradient, centred |
+| Two paragraphs under the title | Shown | Removed |
 | Link to the Tutorial in the paragraph | Present | Removed. The top bar and the last tour card remain |
-| Space above the Lens | 72 px | 24 px |
 | First Grow | When the photo loads | When Start is pressed, or as before if the portal isn't showing |
 | Guided tour | 0.5 s after page load | 1.8 s after the portal has gone, once the mosaic has grown; 0.5 s if there's no portal |
 
 ### Results
 
-- The tabs and tool now start directly below the top bar.
 - The finished mosaic showed 494 colours behind the portal, and 15 shortly after Start, which confirms the Grow waits for Start.
 - In Chrome on the Apple M4, frames took a median of 16.7 ms (60 frames a second) over the 6 s around pressing Start.
 
