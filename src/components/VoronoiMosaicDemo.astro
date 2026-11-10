@@ -103,7 +103,7 @@ import Stage from './Stage.astro';
     const mosaic = createMosaic();
     let N = 500, showPts = false;
     let traceAdapter, inputRequest = 0, inputPending = '', originalFile = null;
-    let sourceInfo = null;
+    let sourceInfo = null, sourceURL = null;   // sourceURL: where the default photo lives, so the Tutorial can show it sharply
     let mosImage = null;   // reused ImageData for the mosaic canvas
 
     // Size the working grid + mosaic to the image's aspect ratio: the long side is
@@ -267,12 +267,12 @@ import Stage from './Stage.astro';
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
-          if (request === inputRequest) useImage(img, { name, kind: 'sample', originalWidth: img.naturalWidth, originalHeight: img.naturalHeight });
+          if (request === inputRequest) { sourceURL = url; useImage(img, { name, kind: 'sample', originalWidth: img.naturalWidth, originalHeight: img.naturalHeight }); }
           resolve();
         };
         img.onerror = () => {
           if (request === inputRequest) {
-            inputPending = ''; originalFile = null;
+            inputPending = ''; originalFile = null; sourceURL = null;
             sourceInfo = { name: 'photo unavailable', kind: 'sample', originalWidth: WORK_LONG, originalHeight: WORK_LONG };
             setDimensions(1); sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, W, H); computeStats(); loadAndGrow();
             if (fileName) fileName.textContent = sourceInfo.name;
@@ -299,7 +299,7 @@ import Stage from './Stage.astro';
     // Read-only adapter: captures the actual rendered state, never calls sampling.
     traceAdapter = registerLensTrace('adaptive', {
       mosaic, motion, canvas: mosCanvas, original: () => src, pending: () => inputPending, flush: renderer.flush,
-      workspace: () => ({ version: 1, sourceBlob: originalFile }),
+      workspace: () => ({ version: 1, sourceBlob: originalFile, sourceURL: originalFile ? null : sourceURL }),
       read: () => {
         const preset = presetById(document.querySelector('input[name="vdemo-preset"]:checked')?.value);
         return { mode: 'adaptive', source: sourceInfo, styleId: preset.id, styleLabel: preset.label, requestedCount: N, overlays: { points: showPts } };
@@ -311,7 +311,7 @@ import Stage from './Stage.astro';
       if (!saved && getRecoveryStatus().kind === 'error') recoveryNotice(panel,'Recovery failed on page load; the page opened a new sample. Tutorial contains recovery details and local-data controls.');
       if (saved?.mode === 'adaptive') {
         recoveryNotice(panel,'Saved local workspace restored. Presentation motion is paused; the original source and applied settings are preserved.');
-        sourceInfo = sourceMetadata(saved); originalFile = saved.workspace?.sourceBlob ?? null;
+        sourceInfo = sourceMetadata(saved); originalFile = saved.workspace?.sourceBlob ?? null; sourceURL = saved.workspace?.sourceURL ?? null;
         setDimensions(saved.source.width / saved.source.height);
         paintFrame(src, {width:saved.source.width,height:saved.source.height,rgba:saved.source.rgba});
         restoreMosaic(mosaic, saved); N=saved.parameters.seedCount; showPts=!!saved.overlays?.points;

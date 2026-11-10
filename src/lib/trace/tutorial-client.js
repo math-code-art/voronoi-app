@@ -1,6 +1,7 @@
 import { getCurrentTrace, loadSavedTrace, subscribeTrace, readTutorialView, saveTutorialView, getRecoveryStatus, subscribeRecovery } from './session.js';
 import { tutorialSteps } from './steps.js';
 import { drawPresentation } from './presentation-canvas.js';
+import { loadDisplayPhoto } from './display-photo.js';
 import { resultView, frameForStep, sitePopulation, resolveStepId } from './exhibition-view.js';
 import { stepPresentation } from './presentation.js';
 import { downloadRecoveryReport } from './recovery-controls.js';
@@ -43,6 +44,14 @@ export function installTutorial() {
       heading.parentElement.append(measure);let maximum=0;
       for(const step of steps){measure.textContent=step.title;maximum=Math.max(maximum,measure.getBoundingClientRect().height);}
       measure.remove();root.style.setProperty('--heading-height',`${Math.ceil(maximum)}px`);
+    }
+    // The sharp photo arrives after the first draw, and replaces the recorded one when it's ready.
+    let photo=null,photoFor='',photoRequest=0;
+    function refreshPhoto(){
+      const key=`${trace.source.id}:${trace.final.width}x${trace.final.height}`;
+      if(key===photoFor)return;
+      photoFor=key;photo=null;const request=++photoRequest;
+      loadDisplayPhoto(trace).then(canvas=>{if(request===photoRequest&&canvas&&!disposed&&trace){photo=canvas;draw();}}).catch(()=>{/* The recorded photo stays up. */});
     }
     function sizeStage() {
       if (!trace || disposed) return;
@@ -126,7 +135,7 @@ export function installTutorial() {
       root.dataset.frameShape=ratio<.4?'tall':ratio<.85?'portrait':ratio>1.8?'wide':ratio>1.15?'landscape':'square';
       root.dataset.focus=focused?'selection':'full';root.dataset.roi=[frame.x,frame.y,frame.width,frame.height].join(',');
       sizeStage();
-      drawPresentation(canvas,scratch,trace,step.id,feature,{sites:siteMode,colors:colorMode,background:back,analysis},view);
+      drawPresentation(canvas,scratch,trace,step.id,feature,{sites:siteMode,colors:colorMode,background:back,analysis,sharp:{photo}},view);
       canvas.setAttribute('aria-label',`${step.title}: ${trace.source.name}${focused?', closer view of selected area':''}`);
       $('selection-outline').hidden=step.id!=='original'||!view.hasSelection;
       $('point-legend').hidden=step.id!=='sites';$('legend-start').hidden=siteMode!=='start';
@@ -193,7 +202,7 @@ export function installTutorial() {
       root.querySelector('.trace-footnote').textContent = trace.savedOnly
         ? 'This is your saved Lens picture. Return to Lens to continue creating.'
         : 'This follows your Lens picture. Return to Lens to continue creating.';
-      draw(); sizeStage(); recoveryUpdate(getRecoveryStatus());
+      refreshPhoto(); draw(); sizeStage(); recoveryUpdate(getRecoveryStatus());
     }
     strip.onkeydown = event => {
       const buttons = [...strip.querySelectorAll('button')], current = buttons.indexOf(event.target);
@@ -260,7 +269,7 @@ export function installTutorial() {
       disposed = true; unsubscribe(); stopRecovery(); observer.disconnect(); anchor.dispose();
       $('zoom').close(); $('zoom-canvas').width = $('zoom-canvas').height = 0;
       window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize);
-      delete root.__voroLensDiagnostics;canvas.width = canvas.height = scratch.width = scratch.height = 0; strip.replaceChildren(); trace = null; steps = [];
+      delete root.__voroLensDiagnostics;photo=null;photoFor='';photoRequest++;canvas.width = canvas.height = scratch.width = scratch.height = 0; strip.replaceChildren(); trace = null; steps = [];
     };
     const current = getCurrentTrace();
     if (current) update(current); else update(await loadSavedTrace());
