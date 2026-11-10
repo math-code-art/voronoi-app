@@ -6,8 +6,8 @@
 export const ADAPTIVE_STEPS = [
   {
     target: 'upload',
-    title: 'Upload a photo',
-    body: 'Start with your own photo, or try the sample. Photos with one clear subject and good lighting work best; very dark or very busy photos give muddier mosaics.',
+    title: 'Pick a photo',
+    body: 'Tap a photo from nature, or use Upload image below for your own. Photos with one clear subject and good lighting work best; very dark or very busy photos give muddier mosaics.',
   },
   {
     target: 'style',

@@ -7,6 +7,67 @@ wasn't measured.
 
 ---
 
+## November 2026: Arriving at the Lens
+
+Branch: `feature/nature-gallery`.
+
+### Before
+
+- Visitors landed directly on the Lens page, under a title and two paragraphs.
+- The first mosaic started growing as soon as the photo loaded, and the tour opened 0.5 s after the page did.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| First screen | The Lens page | The portal, once per tab that starts on the Lens |
+| Lens title and two paragraphs | Shown | Removed, with a hidden heading kept for screen readers |
+| Link to the Tutorial in the paragraph | Present | Removed. The top bar and the last tour card remain |
+| Space above the Lens | 72 px | 24 px |
+| First Grow | When the photo loads | When Start is pressed, or as before if the portal isn't showing |
+| Guided tour | 0.5 s after page load | 1.8 s after the portal has gone, once the mosaic has grown; 0.5 s if there's no portal |
+
+### Results
+
+- The tabs and tool now start directly below the top bar.
+- The finished mosaic showed 494 colours behind the portal, and 15 shortly after Start, which confirms the Grow waits for Start.
+- In Chrome on the Apple M4, frames took a median of 16.7 ms (60 frames a second) over the 6 s around pressing Start.
+
+### Not measured
+
+- Real phones and kiosk hardware.
+- Page load time before and after the portal.
+
+---
+
+## November 2026: Adaptive Lens left column
+
+Branch: `feature/nature-gallery`.
+
+### Before
+
+- The left column showed two working panels: **Original** and **Density field**.
+- The Lens opened on a drawn placeholder image, with a **Use sample** button to return to it.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Left column | Original and Density field panels | "Where's Voronoi?": Honeycomb, Giraffe and Leaf photos, in the same layout as the SAM tab's Samples |
+| Opening image | Drawn placeholder | Honeycomb photo |
+| Use sample button | Present | Removed. The photos do this job |
+| In-between results | On the Lens and in the Tutorial | Only in the Tutorial |
+| Guided tour, first card | Points at Upload and Use sample | Points at the photos and mentions Upload |
+
+Earlier saved results made with the drawn placeholder still restore.
+
+### Results
+
+- Controls and panels on the Adaptive tab: **3 removed** (two panels, one button), **3 added** (the photos).
+- The density heatmap is no longer painted on every slider change. The speed effect wasn't measured.
+
+---
+
 ## November 2026: Mosaic painting
 
 Branch: `feature/mosaic-worker`.

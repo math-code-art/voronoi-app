@@ -30,6 +30,7 @@
 <script>
   import { createTour } from '../../lib/tour/tour.js';
   import { TOURS } from '../../lib/tour/steps.js';
+  import { afterPortal, isPortalUp } from '../../lib/portal.js';
 
   const root = document.getElementById('tour');
   const replay = document.getElementById('tour-replay');
@@ -71,7 +72,11 @@
     document.addEventListener('astro:before-preparation', () => tour.end({ restoreFocus: false }));
 
     // Give the demos a moment to restore a saved mode and lay out before the first card.
-    const kickoff = () => setTimeout(maybeStart, 500);
+    // After the portal, wait until the mosaic has finished growing in.
+    const kickoff = () => {
+      const delay = isPortalUp() ? 1800 : 500;
+      afterPortal('gone', () => setTimeout(maybeStart, delay));
+    };
     if (document.readyState === 'complete') kickoff();
     else window.addEventListener('load', kickoff, { once: true });
   }

@@ -1,0 +1,135 @@
+---
+// The portal: the first thing a visitor sees when they arrive at the Lens.
+// The animation lives in src/lib/portal.js. The head script in Layout.astro decides whether
+// it shows, so it is hidden unless that script says otherwise (and never blocks a page without JS).
+// Artwork, like the mosaic canvas: the same in light and dark themes.
+---
+<div class="portal" id="portal">
+  <canvas class="portal__cells" id="portal-cells" aria-hidden="true"></canvas>
+  <div class="portal__veil" aria-hidden="true"></div>
+  <div class="portal__words">
+    <h1 class="portal__title">VoroLens</h1>
+    <p class="portal__line">Explore the world through a new lens with mathematical wonder.</p>
+    <button type="button" class="portal__start" id="portal-start">Start</button>
+  </div>
+</div>
+
+<script>
+  import { createPortalScene, PORTAL_ATTR, PORTAL_SEEN_KEY } from '../lib/portal.js';
+  import { prefersReducedMotion } from '../lib/motion.js';
+
+  const html = document.documentElement;
+  const portal = document.getElementById('portal');
+  const canvas = document.getElementById('portal-cells') as HTMLCanvasElement | null;
+  const startButton = document.getElementById('portal-start');
+
+  if (portal && canvas && startButton && html.getAttribute(PORTAL_ATTR) === 'open') {
+    const GROW_DELAY_MS = 250;   // lets the first cells open before the mosaic starts growing behind them
+    const FADE_MS = 200;         // the plain fade used with reduced motion (matches the CSS below)
+
+    const behind = Array.from(document.querySelectorAll<HTMLElement>('.nav-wrap, #lens-workspace, .footer'));
+    behind.forEach((el) => { el.inert = true; });
+
+    const reducedMotion = prefersReducedMotion();
+    const scene = createPortalScene(canvas, { reducedMotion });
+    scene.start();
+    startButton.focus({ preventScroll: true });
+
+    const resizes = new ResizeObserver(() => scene.resize());
+    resizes.observe(canvas);
+    const onVisibility = () => { if (document.hidden) scene.pause(); else scene.play(); };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    startButton.addEventListener('click', () => {
+      try { sessionStorage.setItem(PORTAL_SEEN_KEY, 'seen'); } catch { /* storage blocked: it may show again on reload */ }
+      document.removeEventListener('visibilitychange', onVisibility);
+      resizes.disconnect();
+      html.setAttribute(PORTAL_ATTR, 'leaving');
+      startButton.blur();
+
+      const box = startButton.getBoundingClientRect();
+      const finish = () => {
+        html.removeAttribute(PORTAL_ATTR);
+        behind.forEach((el) => { el.inert = false; });
+        canvas.width = canvas.height = 0;   // release the full-screen buffer
+        document.dispatchEvent(new Event('portal:gone'));
+      };
+
+      if (reducedMotion) {
+        document.dispatchEvent(new Event('portal:start'));
+        setTimeout(finish, FADE_MS);
+        return;
+      }
+      setTimeout(() => document.dispatchEvent(new Event('portal:start')), GROW_DELAY_MS);
+      scene.leave({ x: box.left + box.width / 2, y: box.top + box.height / 2 }, finish);
+    }, { once: true });
+  }
+</script>
+
+<style is:global>
+  .portal { display: none; }
+  html[data-portal] { overflow: hidden; }
+  html[data-portal] .portal {
+    position: fixed; inset: 0; z-index: 400;
+    display: grid; place-items: center;
+    background: #003b5c;   /* --ucla-darkest-blue: shows until the first frame is drawn */
+  }
+  /* The cells fully cover the screen, so the background can go the moment they start to open. */
+  html[data-portal='leaving'] .portal { background: transparent; }
+</style>
+
+<style>
+  .portal__cells { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Dims the cells behind the words, in both directions so it suits tall and wide screens. */
+  .portal__veil {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse min(46rem, 96vw) min(26rem, 46vh) at center,
+      rgba(0, 24, 40, 0.86) 0%, rgba(0, 24, 40, 0.8) 52%, rgba(0, 24, 40, 0.42) 76%, rgba(0, 24, 40, 0) 100%);
+    transition: opacity var(--dur-mid) var(--ease-out);
+  }
+
+  .portal__words {
+    position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 0 1.5rem; padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: opacity var(--dur-mid) var(--ease-out);
+  }
+
+  .portal__title {
+    font-family: var(--font-serif); font-weight: 400;
+    font-size: clamp(3.75rem, 15vw, 8.5rem); line-height: 1; letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .portal__line {
+    max-width: 30rem; margin-top: 1.1rem;
+    font-size: clamp(1.02rem, 2.4vw, 1.25rem); font-weight: 300; line-height: 1.5;
+    color: #e6f0f9;
+  }
+  .portal__start {
+    margin-top: 2.1rem; min-height: 3.25rem; padding: 0 3rem;
+    font-family: var(--font-mono); font-size: 1rem; font-weight: 600; letter-spacing: 0.02em;
+    color: var(--on-gold); background: var(--gold);
+    border: 0; border-radius: 999px; cursor: pointer; touch-action: manipulation;
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out);
+  }
+  .portal__start:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255, 209, 0, 0.35); }
+  .portal__start:active { transform: scale(0.97); }
+  .portal__start:focus-visible { outline: 2px solid #ffffff; outline-offset: 4px; }
+
+  :global(html[data-portal='leaving']) .portal__words,
+  :global(html[data-portal='leaving']) .portal__veil { opacity: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .portal__title { animation: portal-rise 900ms var(--ease-out) both, portal-hover 7s ease-in-out 900ms infinite; }
+    .portal__line { animation: portal-rise 900ms var(--ease-out) 120ms both; }
+    .portal__start { animation: portal-rise 900ms var(--ease-out) 240ms both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html[data-portal]) .portal { transition: opacity 200ms linear; }
+    :global(html[data-portal='leaving']) .portal { opacity: 0; }
+  }
+
+  /* `translate` for the entrance and `transform` for hovering, so neither overrides the other. */
+  @keyframes portal-rise { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes portal-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+</style>

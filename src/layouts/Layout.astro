@@ -47,6 +47,20 @@ const links = [
       document.addEventListener('astro:after-swap', function () { apply(); });
     })();
   </script>
+  <!-- Portal before first paint: only when this tab's first page is the Lens, and only until Start.
+       Later page swaps never open it, so returning from the Tutorial goes straight to the Lens. -->
+  <script is:inline>
+    (function () {
+      if (window.__vorolensPortalChecked) return;
+      window.__vorolensPortalChecked = true;
+      var KEY = 'vorolens-portal', root = document.documentElement, seen = false;
+      try {
+        seen = sessionStorage.getItem(KEY) === 'seen';
+        if (root.getAttribute('data-vorolens-page') !== 'lens') sessionStorage.setItem(KEY, 'seen');
+      } catch (e) {}
+      if (!seen && root.getAttribute('data-vorolens-page') === 'lens') root.setAttribute('data-portal', 'open');
+    })();
+  </script>
   <ViewTransitions />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content={description} />

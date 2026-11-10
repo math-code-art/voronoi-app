@@ -12,12 +12,13 @@ Status key: `todo` · `in progress` · `in review` · `done` · `paused`
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tutorial | **Simplify steps 1–2.** Fewer words, more pictures, larger text for "Start with your image" and "Find light and edges". **Waiting for next week's meeting** before starting. Draft design (from the November plan): one short line per step; show Darkness and Edges side by side with a one-line label each, instead of a toggle; body text about 20 px, headings 28–32 px; longer explanations move into "Explore the math". The full draft is in git history (`docs/PLAN.md`, commit a664cc7). | Chenchen + Winxon | paused | |
 | 2 | Team | **Keep this list.** Update this file after every meeting. | Winxon | ongoing | |
+| 3 | Lens | **"Where's Voronoi?" gallery.** Honeycomb, Giraffe and Leaf photos replace the Original and Density panels. Still to do: mark each photo's real cells and add the Nature's cells style. Nature follows the math, but not perfectly, and the page says so. | Winxon | in progress | |
+| 4 | Tutorial | **Explain the gallery in the Tutorial.** See [TUTORIAL_NATURE_NOTE.md](TUTORIAL_NATURE_NOTE.md). | Chenchen | todo | |
 
 ## Paused (agreed but not started)
 
 Pick these up in a later meeting. Do not start them without checking with the team first.
 
-- **Lens view cleanup.** Keep the in-between results (Original, Density field) out of the Lens and show them only in the Tutorial.
 - **Explain the styles.** Delaunay for Low-poly; Lloyd relaxation for Honeycomb, possibly with a short animation.
 - **Tutorial navigation polish.** Larger arrows, labels and headings; review the progress bar and back-to-top.
 - **Portrait and landscape images.** Lens layout that adapts to the photo's shape.

@@ -3,22 +3,14 @@ import Layout from '../layouts/Layout.astro';
 import VoronoiMosaicDemo from '../components/VoronoiMosaicDemo.astro';
 import SamMosaicDemo from '../components/SamMosaicDemo.astro';
 import GuidedTour from '../components/tour/GuidedTour.astro';
+import Portal from '../components/Portal.astro';
 ---
 <Layout title="VoroLens" description="Turn any image into a Voronoi mosaic — adaptive sampling and Segment Anything, right in your browser.">
+  <Portal />
   <div id="lens-workspace" transition:persist="lens-workspace">
-  <section class="section">
+  <section class="section lens">
     <div class="container narrow">
-      <p class="eyebrow">Voronoi Mosaic</p>
-      <h1>See the world in <span class="grad">cells</span></h1>
-      <p class="lede">
-        Two interfaces on one page. <strong>Adaptive Sampling</strong> turns a whole image into a
-        Voronoi mosaic; <strong>Segment Anything (SAM)</strong> mosaics only a segmented object.
-        Switch between them with the toggle below.
-      </p>
-      <p class="lede">
-        Curious how it works? <a class="inline-link" href={`${import.meta.env.BASE_URL}tutorial`}>Learn the math behind the lens &rarr;</a>
-      </p>
-
+      <h1 class="visually-hidden">VoroLens</h1>
       <div class="demo-tabs" role="tablist" aria-label="Choose a demo">
         <button type="button" class="demo-tab is-active" id="tab-adaptive" data-panel="panel-adaptive" role="tab" aria-selected="true">Adaptive Sampling</button>
         <button type="button" class="demo-tab" id="tab-sam" data-panel="panel-sam" role="tab" aria-selected="false">Segment Anything (SAM)</button>
@@ -66,12 +58,11 @@ import GuidedTour from '../components/tour/GuidedTour.astro';
 
 <style>
   .narrow { max-width: 820px; }
-  .eyebrow {
-    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--accent); margin-bottom: 0.4rem;
+  .section.lens { padding-top: 1.5rem; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
-  h1 { margin-bottom: 0.75rem; }
-  .lede { color: var(--text); line-height: 1.75; margin-bottom: 0.75rem; }
   .note { font-size: 0.8rem; color: var(--muted); line-height: 1.7; margin-top: 0.5rem; }
 
   .demo-tabs {
@@ -86,6 +77,4 @@ import GuidedTour from '../components/tour/GuidedTour.astro';
   .demo-tab + .demo-tab { border-left: 1px solid var(--border-2); }
   .demo-tab:not(.is-active):hover { color: var(--accent); }
   .demo-tab.is-active { background: var(--gold); color: var(--on-gold); font-weight: 600; }
-  .inline-link { color: var(--accent); border-bottom: 1px solid var(--accent-dim); }
-  .inline-link:hover { border-bottom-color: var(--accent); }
 </style>

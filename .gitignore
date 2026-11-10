@@ -12,7 +12,7 @@ node_modules/
 .claude
 skills-lock.json
 docs/V1_PLAN.md
-docs/WHERES_VORONOI_PLAN.md
+docs/hidden/
 
 # macOS
 .DS_Store
