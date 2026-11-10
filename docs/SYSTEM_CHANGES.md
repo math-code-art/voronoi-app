@@ -1,0 +1,98 @@
+# System changes
+
+A running record of improvements to systems that already existed: what each one did before, what
+changed, and what the change achieved. Add a new entry at the top whenever an older system is
+reworked. Measure the old and new versions with the same test on the same machine, and say what
+wasn't measured.
+
+---
+
+## November 2026: Mosaic painting
+
+Branch: `feature/mosaic-worker`.
+
+### Before
+
+- All mosaic work ran on the page's main thread, the same thread that handles taps and sliders.
+- Every frame, `renderMosaic` searched for the nearest point **separately for every output pixel**.
+- The mosaic was always 512 px on its long side, on screen and in downloads.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Nearest-point search (`voronoi/render.js`) | One search per pixel | `fillLabels` checks the corners of a pixel block. Voronoi cells are convex, so if all four corners share a point, the whole block does too. Only blocks crossing a cell border are split. |
+| Where moving frames are painted (Grow, Relax, Breathe, slider drags) | Page main thread | A background worker (`workers/mosaic.worker.js`), at 512 px. If a device falls behind, only the newest waiting frame is kept. |
+| Where a settled frame is painted | Page main thread | Still the main thread at 512 px. This is the frame the Tutorial captures. |
+| Sharpness when the image stops changing | 512 px | The worker paints one 2048 px copy for display and download. |
+| If a worker can't start | Not applicable | The page paints every frame itself, at 512 px, as it did before. |
+
+The search change gives the same result as searching every pixel. Tests check this at sizes from 64
+to 1024 px. The engine's state stays on the page, so the Tutorial still reads it directly.
+
+### Results
+
+Time to paint one frame, in milliseconds. Lower is better. Both versions ran in the same test: same
+random points, a 220 px working grid, the median of 15 runs. Machine: Apple M4, 16 GB, Node 24.
+
+**500 points (the Lens default)**
+
+| Size | Style | Old | New | Faster by |
+| --- | --- | ---: | ---: | ---: |
+| 512 px | Mosaic | 11.4 | 7.4 | 1.5× |
+| 512 px | Stained glass | 12.6 | 8.5 | 1.5× |
+| 512 px | Tiles | 13.3 | 9.2 | 1.4× |
+| 512 px | Low-poly | 15.4 | 11.4 | 1.4× |
+| 512 px | Honeycomb | 12.6 | 8.5 | 1.5× |
+| 1024 px | Mosaic | 42.7 | 17.9 | 2.4× |
+| 1024 px | Stained glass | 50.1 | 25.1 | 2.0× |
+| 1024 px | Tiles | 55.6 | 30.3 | 1.8× |
+| 1024 px | Low-poly | 56.2 | 31.3 | 1.8× |
+| 1024 px | Honeycomb | 50.2 | 25.1 | 2.0× |
+| 2048 px | Mosaic | 165.9 | 46.4 | 3.6× |
+| 2048 px | Stained glass | 218.9 | 98.1 | 2.2× |
+| 2048 px | Tiles | 264.1 | 143.4 | 1.8× |
+| 2048 px | Low-poly | 214.7 | 95.1 | 2.3× |
+| 2048 px | Honeycomb | 218.8 | 98.1 | 2.2× |
+
+**Other point counts (Mosaic style)**
+
+| Points | Size | Old | New | Faster by |
+| ---: | --- | ---: | ---: | ---: |
+| 300 | 512 px | 10.4 | 5.8 | 1.8× |
+| 300 | 1024 px | 40.0 | 14.7 | 2.7× |
+| 300 | 2048 px | 158.2 | 40.0 | 4.0× |
+| 1200 | 512 px | 12.6 | 10.7 | 1.2× |
+| 1200 | 1024 px | 45.2 | 25.8 | 1.7× |
+| 1200 | 2048 px | 170.2 | 63.2 | 2.7× |
+
+The gain is largest at high resolution with fewer points, because more blocks then sit entirely
+inside one cell. Stained glass, Tiles and Honeycomb gain less because drawing cell borders was not
+changed.
+
+**In Chrome, inside the worker** (new version, 500 points, including handing the finished image back):
+
+| Size | Mosaic | Stained glass | Tiles | Low-poly | Honeycomb |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 512 px | 7.7 | 8.8 | 9.4 | 9.9 | 8.9 |
+| 1024 px | 18.7 | 25.9 | 31.2 | 24.7 | 26.1 |
+| 2048 px | 48.3 | 100.5 | 146.6 | 68.0 | 101.2 |
+
+**Live motion in Chrome** (new version, Honeycomb's Breathe animation, 300 points, 512 px):
+
+- The worker delivered about 58 frames a second. The goal is at least 24, the projector's refresh rate.
+- The page itself held 60 frames a second, and its longest pause was 40 ms.
+
+### Other options measured or considered
+
+- **C++ run natively, same per-pixel method:** 14.8 ms at 1024 px and 57.9 ms at 2048 px, on a similar test
+  (Mosaic style, 500 points). That is about 2.8× faster than the old JavaScript. The new JavaScript
+  (17.9 and 46.4 ms) is about equal at 1024 px and faster at 2048 px, so no C++ port was made.
+- **C++ compiled to WebAssembly:** not measured, because no WebAssembly compiler was installed.
+  Browsers can only run C++ in this form.
+- **WebGL:** not measured. It's on the [Roadmap](ROADMAP.md) as the step before Live mirror.
+
+### Not measured
+
+- Museum, kiosk or phone hardware. All numbers above are from one Apple M4 laptop.
+- Live motion with the old version in Chrome, so there is no before/after frame-rate comparison.

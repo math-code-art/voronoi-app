@@ -16,7 +16,9 @@ export function registerLensTrace(mode,adapter){
   const original=document.createElement('canvas');
   const entry={...adapter,
     capture(){
-      if(!applied||!adapter.mosaic.trace.lastRender)return null;
+      if(!applied)return null;
+      adapter.flush?.(); // A worker frame may be on screen; capture needs the synchronous render.
+      if(!adapter.mosaic.trace.lastRender)return null;
       const revision=adapter.mosaic.trace.renderRevision;
       if(!cached||lastRevision!==revision){
         original.width=adapter.canvas.width;original.height=adapter.canvas.height;

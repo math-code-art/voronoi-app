@@ -32,6 +32,7 @@ const presets = [
     <figure class="vdemo__hero" data-tour="mosaic">
       <div class="sam__canvaswrap">
         <canvas id="sam-mos" width="512" height="512" aria-label="Segmented Voronoi mosaic — click to place the segmentation prompt"></canvas>
+        <canvas id="sam-sharp" class="vdemo__sharp" aria-hidden="true" hidden></canvas>
         <div id="sam-status" class="sam__status" hidden></div>
       </div>
       <figcaption>Click the image to segment</figcaption>
@@ -94,7 +95,8 @@ const presets = [
 <script>
   import { createMosaic } from '../lib/voronoi/index.js';
   import { createMotion } from '../lib/motion.js';
-  import { drawPoints } from '../lib/points-overlay.js';
+  import { drawPoints, POINT_STYLE } from '../lib/points-overlay.js';
+  import { createLensRenderer } from '../lib/lens-renderer.js';
   import { presetById } from '../lib/presets.js';
   import { loadSavedTrace } from '../lib/trace/session.js';
   import { restoreMosaic, paintFrame, restoreControls, restoreSourceImage, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
@@ -179,38 +181,59 @@ const presets = [
     }
 
     // Photo underneath, the masked mosaic composited on top, then seed dots and prompt markers.
-    function renderMosaic() {
-      mctx.clearRect(0, 0, MW, MH);
-      if (currentImg) mctx.drawImage(currentImg, 0, 0, MW, MH); else mctx.drawImage(src, 0, 0, MW, MH);
-      lctx.putImageData(mosaic.render(layerImage), 0, 0);
-      mctx.drawImage(layer, 0, 0);
+    function drawScene(ctx, w, h, mosaicLayer, xs, ys, n) {
+      const k = w / MW;
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(currentImg || src, 0, 0, w, h);
+      ctx.drawImage(mosaicLayer, 0, 0, w, h);
       // Same helper as the Tutorial points step: current points, after any motion.
-      if (showPts) drawPoints(mctx, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length, MW / W, MH / H);
+      if (showPts) drawPoints(ctx, xs, ys, n, w / W, h / H, { radius: POINT_STYLE.radius * k });
       // Prompt markers — one per selected object (visible over both photo and mosaic)
-      const mscx = MW / W, mscy = MH / H;
       for (const p of prompts) {
-        const mkx = p.x * mscx, mky = p.y * mscy;
-        mctx.lineWidth = 3.5; mctx.strokeStyle = 'rgba(0,0,0,0.5)';
-        mctx.beginPath(); mctx.arc(mkx, mky, 7, 0, Math.PI * 2); mctx.stroke();
-        mctx.lineWidth = 2; mctx.strokeStyle = '#ffffff';
-        mctx.beginPath(); mctx.arc(mkx, mky, 7, 0, Math.PI * 2); mctx.stroke();
+        const mkx = p.x * w / W, mky = p.y * h / H;
+        ctx.lineWidth = 3.5 * k; ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+        ctx.beginPath(); ctx.arc(mkx, mky, 7 * k, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 2 * k; ctx.strokeStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(mkx, mky, 7 * k, 0, Math.PI * 2); ctx.stroke();
       }
+    }
+
+    // Rendered on this thread: the exact frame the Tutorial captures.
+    function paintNow() {
+      lctx.putImageData(mosaic.render(layerImage), 0, 0);
+      drawScene(mctx, MW, MH, layer, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length);
       traceAdapter?.frame();
     }
 
+    const sharpCanvas = document.getElementById('sam-sharp');
+    const renderer = createLensRenderer({
+      mosaic, size: () => ({ MW, MH }), paintNow,
+      present(bitmap, job) {
+        drawScene(mctx, MW, MH, bitmap, job.seedX, job.seedY, job.n);
+        traceAdapter?.frame();
+      },
+      presentSharp(bitmap, job) {
+        sharpCanvas.width = job.MW; sharpCanvas.height = job.MH;
+        drawScene(sharpCanvas.getContext('2d'), job.MW, job.MH, bitmap, job.seedX, job.seedY, job.n);
+        sharpCanvas.hidden = false;
+      },
+      clearSharp() { sharpCanvas.hidden = true; },
+    });
+    function renderMosaic() { renderer.draw(false); }
+
     const breatheBtn = document.getElementById('sam-breathe');
-    const motion = createMotion(mosaic, renderMosaic, {
+    const motion = createMotion(mosaic, renderer.draw, {
       onBreatheChange: (on) => { breatheBtn.setAttribute('aria-pressed', String(on)); breatheBtn.textContent = on ? 'Pause' : 'Breathe'; },
     });
 
-    function fullUpdate() {
+    function fullUpdate(live = false) {
       motion.stop();
       applyMask(); mosaic.updateDensity(); mosaic.resample(N); mosaic.partition(); mosaic.assign();
-      renderMosaic();
+      renderer.draw(live);
     }
 
     let queued = false;
-    function schedule() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; fullUpdate(); }); }
+    function schedule() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; fullUpdate(true); }); }
 
     // --- SAM helpers ---
     function setStatus(text) {
@@ -378,7 +401,7 @@ const presets = [
       document.getElementById('sam-showpts').addEventListener('change', (e) => { showPts = e.target.checked; renderMosaic(); });
       document.getElementById('sam-download').addEventListener('click', () => {
         const a = document.createElement('a');
-        a.href = mosCanvas.toDataURL('image/png'); a.download = 'sam-voronoi-mosaic.png';
+        a.href = (renderer.sharpReady() ? sharpCanvas : mosCanvas).toDataURL('image/png'); a.download = 'sam-voronoi-mosaic.png';
         document.body.appendChild(a); a.click(); a.remove();
       });
 
@@ -435,7 +458,7 @@ const presets = [
           restoreControls('sam',saved);
           document.querySelectorAll('.sam__preset').forEach(button=>button.classList.toggle('is-active',saved.source.kind==='sample'&&button.dataset.name===saved.source.name));
           layerImage.data.set(saved.region.rgba); paintFrame(layer,saved.region); paintFrame(mosCanvas,saved.final);
-          traceAdapter.restored(saved); recoveryNotice(panel,'Saved local workspace and exact applied selection restored. Model embeddings reload only to support further editing.');
+          traceAdapter.restored(saved); renderer.sharpen(); recoveryNotice(panel,'Saved local workspace and exact applied selection restored. Model embeddings reload only to support further editing.');
           if (restored.fullSource) { if(samReady) postEncode(); }
           else setStatus('Restored result retained. Upload the original image before requesting new model selections.');
         } catch { setStatus('Saved result is available in Tutorial; the original image could not be reopened.'); }
@@ -447,7 +470,7 @@ const presets = [
     }
 
     traceAdapter = registerLensTrace('sam', {
-      mosaic, motion, canvas: mosCanvas, original: () => currentImg || src, region: () => layer,
+      mosaic, motion, canvas: mosCanvas, original: () => currentImg || src, region: () => layer, flush: renderer.flush,
       workspace: () => ({ version: 1, sourceBlob: originalFile, sourceURL: !originalFile && currentImg?.src && !currentImg.src.startsWith('blob:') ? currentImg.src : null, objectMasks: objectMasks.slice(), useSam }),
       pending: () => inputPending || samStatus,
       read: () => {
@@ -487,6 +510,8 @@ const presets = [
   .vdemo canvas { width: 100%; height: auto; display: block; border: 1px solid var(--border-2); border-radius: 4px; background: var(--canvas-paper); }
   #sam-mos { cursor: crosshair; }
   .sam__canvaswrap { position: relative; }
+  .vdemo canvas.vdemo__sharp { position: absolute; top: 0; left: 0; pointer-events: none; }
+  .vdemo canvas.vdemo__sharp[hidden] { display: none; }
   .sam__status {
     position: absolute; top: 8px; left: 8px;
     background: var(--overlay-bg); color: var(--overlay-text);
