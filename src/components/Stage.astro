@@ -1,0 +1,15 @@
+---
+// The framed picture at the top of the Lens tool. Anything passed in sits over the picture.
+interface Props { prefix: string; label: string; caption: string }
+const { prefix, label, caption } = Astro.props;
+---
+<figure class="vdemo__hero" data-tour="mosaic">
+  <div class="vdemo__frame">
+    <div class="vdemo__canvaswrap">
+      <canvas id={`${prefix}-mos`} width="512" height="512" aria-label={label}></canvas>
+      <canvas id={`${prefix}-sharp`} class="vdemo__sharp" aria-hidden="true" hidden></canvas>
+      <slot />
+    </div>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>

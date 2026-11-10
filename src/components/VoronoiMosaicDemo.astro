@@ -1,49 +1,53 @@
 ---
-// Interactive proof-of-concept for the adaptive-sampling pipeline.
-// Runs entirely in the browser, no dependencies. It builds a source image
-// (a procedural sample, or one the user uploads), computes a linearized-
-// luminance + Sobel density field, samples points weighted by that field,
-// partitions every pixel to its nearest seed (a grid-accelerated Voronoi),
-// and renders three panels: Original, Density field, and the Voronoi mosaic.
+// Adaptive-sampling Lens. Starts from the default photo or an upload, then samples points
+// weighted by the image's density and paints each one's nearest-point cell.
 // The pipeline itself lives in src/lib/voronoi; this file is the UI around it.
 import PresetPicker from './PresetPicker.astro';
+import LensShell from './LensShell.astro';
+import Stage from './Stage.astro';
 ---
 
-<div class="vdemo">
-  <div class="vdemo__stage">
-    <div class="vdemo__stack">
-      <figure>
-        <canvas id="vdemo-orig" width="220" height="220" aria-label="Original source image"></canvas>
-        <figcaption>Original</figcaption>
-      </figure>
-      <figure>
-        <canvas id="vdemo-dens" width="220" height="220" aria-label="Density field heatmap"></canvas>
-        <figcaption>Density field</figcaption>
-      </figure>
-    </div>
-    <figure class="vdemo__hero" data-tour="mosaic">
-      <canvas id="vdemo-mos" width="512" height="512" aria-label="Resulting Voronoi mosaic"></canvas>
-      <canvas id="vdemo-sharp" class="vdemo__sharp" aria-hidden="true" hidden></canvas>
-      <figcaption>Voronoi mosaic</figcaption>
-    </figure>
-  </div>
+<LensShell>
+  <Stage slot="stage" prefix="vdemo" label="Resulting Voronoi mosaic" caption="Voronoi mosaic" />
 
-  <div class="vdemo__controls">
+  <Fragment slot="source">
     <div class="vdemo__source">
-      <label class="vdemo__file" data-tour="upload">
+      <label class="btn btn--secondary vdemo__file" data-tour="upload">
         Upload image
         <input type="file" id="vdemo-file" accept="image/*" />
       </label>
-      <button type="button" id="vdemo-sample" data-tour="upload">Use sample</button>
-      <button type="button" class="vdemo__download" id="vdemo-download" data-tour="download">Download mosaic</button>
-      <output id="vdemo-filename">sample image</output>
+      <output id="vdemo-filename"></output>
     </div>
     <p class="vdemo__priv">Your image is processed entirely in your browser &mdash; nothing is uploaded.</p>
+  </Fragment>
 
-    <PresetPicker prefix="vdemo" />
+  <PresetPicker slot="styles" prefix="vdemo" />
 
-    <details class="vdemo__advanced" data-tour="advanced">
-      <summary>Advanced: sampling parameters</summary>
+    <details slot="more" class="vdemo__advanced" data-tour="advanced">
+      <summary>More controls</summary>
+      <div class="vdemo__buttons">
+        <button type="button" class="btn btn--secondary" id="vdemo-grow">Grow</button>
+        <button type="button" class="btn btn--secondary" id="vdemo-relax">Relax &times;1</button>
+        <button type="button" class="btn btn--secondary" id="vdemo-breathe" aria-pressed="false">Breathe</button>
+        <button type="button" class="btn btn--secondary" id="vdemo-resample">Resample</button>
+        <button type="button" class="btn btn--secondary" id="vdemo-views" aria-pressed="false" aria-controls="vdemo-viewpanel">Original and density</button>
+        <label class="vdemo__chk"><input type="checkbox" id="vdemo-showpts" /> Show points</label>
+      </div>
+      <div class="vdemo__views" id="vdemo-viewpanel" hidden>
+        <figure>
+          <canvas id="vdemo-orig" width="220" height="220" aria-label="Original image"></canvas>
+          <figcaption>Original</figcaption>
+        </figure>
+        <figure>
+          <canvas id="vdemo-dens" width="220" height="220" aria-label="Density map"></canvas>
+          <figcaption>Density map</figcaption>
+        </figure>
+      </div>
+      <p class="vdemo__hint">
+        Turn <code>w_b</code> up to chase dark regions, <code>w_e</code> up to chase edges.
+        <em>Relax</em> moves every seed to the centre of its cell; <em>Breathe</em> keeps relaxing until
+        the mosaic settles &mdash; watch it drift from photo toward honeycomb.
+      </p>
       <div class="vdemo__sliders">
         <label class="vdemo__row">
           <span>Brightness weight <code>w_b</code></span>
@@ -61,22 +65,14 @@ import PresetPicker from './PresetPicker.astro';
           <output id="vdemo-nv">500</output>
         </label>
       </div>
+        <p class="vdemo__method">
+          Demonstration of the usage of linearized-luminance + Sobel density,
+          density-weighted sampling, a grid-accelerated nearest-seed partition, and Lloyd relaxation in Mosaic art.
+        </p>
     </details>
 
-    <div class="vdemo__buttons" data-tour="motion">
-      <button type="button" id="vdemo-grow">Grow</button>
-      <button type="button" id="vdemo-relax">Relax &times;1</button>
-      <button type="button" id="vdemo-breathe" aria-pressed="false">Breathe</button>
-      <button type="button" id="vdemo-resample">Resample</button>
-      <label class="vdemo__chk"><input type="checkbox" id="vdemo-showpts" /> Show points</label>
-    </div>
-    <p class="vdemo__hint">
-      Turn <code>w_b</code> up to chase dark regions, <code>w_e</code> up to chase edges.
-      <em>Relax</em> moves every seed to the centre of its cell; <em>Breathe</em> keeps relaxing until
-      the mosaic settles &mdash; watch it drift from photo toward honeycomb.
-    </p>
-  </div>
-</div>
+  <button slot="finish" type="button" class="btn btn--primary" id="vdemo-download" data-tour="download">Download mosaic</button>
+</LensShell>
 
 <script>
   import { createMosaic } from '../lib/voronoi/index.js';
@@ -88,18 +84,15 @@ import PresetPicker from './PresetPicker.astro';
   import { restoreLensMode } from '../lib/trace/lens-bridge.js';
   import { registerLensTrace } from '../lib/trace/lens-bridge.js';
   import { createLensRenderer } from '../lib/lens-renderer.js';
+  import { afterPortal } from '../lib/portal.js';
 
   // Fixed long-side targets; the short side scales to the image's aspect ratio.
   const WORK_LONG = 220, MOS_LONG = 512, MIN_SHORT = 24;
-  let W = WORK_LONG, H = WORK_LONG, NPX = W * H;   // working grid (density + sampling)
+  let W = WORK_LONG, H = WORK_LONG;                 // working grid (density + sampling)
   let MW = MOS_LONG, MH = MOS_LONG;                 // mosaic render / download size
 
-  const origCanvas = document.getElementById('vdemo-orig');
-  const densCanvas = document.getElementById('vdemo-dens');
   const mosCanvas = document.getElementById('vdemo-mos');
-  if (origCanvas && densCanvas && mosCanvas) {
-    const octx = origCanvas.getContext('2d');
-    const dctx = densCanvas.getContext('2d');
+  if (mosCanvas) {
     const mctx = mosCanvas.getContext('2d');
 
     // Off-screen source canvas at working resolution.
@@ -110,7 +103,7 @@ import PresetPicker from './PresetPicker.astro';
     const mosaic = createMosaic();
     let N = 500, showPts = false;
     let traceAdapter, inputRequest = 0, inputPending = '', originalFile = null;
-    let sourceInfo = { name: 'sample image', kind: 'builtin', originalWidth: 220, originalHeight: 220 };
+    let sourceInfo = null;
     let mosImage = null;   // reused ImageData for the mosaic canvas
 
     // Size the working grid + mosaic to the image's aspect ratio: the long side is
@@ -119,62 +112,25 @@ import PresetPicker from './PresetPicker.astro';
     function setDimensions(ar) {
       if (ar >= 1) { W = WORK_LONG; H = Math.max(MIN_SHORT, Math.round(WORK_LONG / ar)); }
       else { H = WORK_LONG; W = Math.max(MIN_SHORT, Math.round(WORK_LONG * ar)); }
-      NPX = W * H;
       // Mosaic keeps the working grid's exact aspect, scaled so its long side = MOS_LONG.
       const scale = MOS_LONG / Math.max(W, H);
       MW = Math.round(W * scale); MH = Math.round(H * scale);
       src.width = W; src.height = H;
-      origCanvas.width = W; origCanvas.height = H;
-      densCanvas.width = W; densCanvas.height = H;
       mosCanvas.width = MW; mosCanvas.height = MH;
+      mosCanvas.closest('.vdemo__frame').style.setProperty('--ar', MW / MH);
       mosImage = mctx.createImageData(MW, MH);
     }
 
-    // The built-in sample: bright background, a dark "subject", a few edges.
-    function drawProcedural() {
-      const grad = sctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, '#eef1f4'); grad.addColorStop(1, '#dde2e8');
-      sctx.fillStyle = grad; sctx.fillRect(0, 0, W, H);
-      sctx.fillStyle = '#c9b79c'; sctx.fillRect(28, 128, 92, 66);
-      sctx.fillStyle = '#26262e';
-      sctx.beginPath(); sctx.ellipse(142, 92, 54, 62, 0, 0, Math.PI * 2); sctx.fill();
-      sctx.fillStyle = '#f5f3ee';
-      sctx.beginPath(); sctx.arc(128, 74, 11, 0, Math.PI * 2); sctx.fill();
-      sctx.strokeStyle = '#6b5b45'; sctx.lineWidth = 4;
-      sctx.beginPath(); sctx.moveTo(16, 44); sctx.lineTo(204, 66); sctx.stroke();
-      sctx.strokeStyle = '#3a3a44'; sctx.lineWidth = 3;
-      sctx.beginPath(); sctx.arc(142, 92, 32, 0, Math.PI * 2); sctx.stroke();
-    }
-
-    // Draw an uploaded image to fill the source canvas. setDimensions already sized
+    // Draw a photo to fill the source canvas. setDimensions already sized
     // the canvas to the image's aspect, so this scales the whole image in — no crop.
     function drawImageFit(img) {
       sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, W, H);
       sctx.drawImage(img, 0, 0, W, H);
     }
 
-    // Hand the source pixels to the engine and mirror them into the Original panel.
+    // Hand the source pixels to the engine.
     function computeStats() {
       mosaic.setSource(sctx.getImageData(0, 0, W, H).data, W, H);
-      octx.drawImage(src, 0, 0);
-    }
-
-    function renderDensity() {
-      const dens = mosaic.s.dens;
-      const img = dctx.createImageData(W, H); const d = img.data;
-      let mx = 0; for (let i = 0; i < NPX; i++) if (dens[i] > mx) mx = dens[i];
-      // UCLA ramp: lightest blue (low) -> UCLA blue (mid) -> gold (high density).
-      for (let i = 0; i < NPX; i++) {
-        const v = dens[i] / mx;
-        let r, g, b;
-        if (v < 0.5) { const t = v * 2; r = 218 + (39 - 218) * t; g = 235 + (116 - 235) * t; b = 254 + (174 - 254) * t; }
-        else { const t = (v - 0.5) * 2; r = 39 + (255 - 39) * t; g = 116 + (209 - 116) * t; b = 174 + (0 - 174) * t; }
-        d[i * 4] = Math.round(r);
-        d[i * 4 + 1] = Math.round(g);
-        d[i * 4 + 2] = Math.round(b);
-        d[i * 4 + 3] = 255;
-      }
-      dctx.putImageData(img, 0, 0);
     }
 
     // Mosaic rendered at MW x MH on this thread: the exact frame the Tutorial captures.
@@ -209,14 +165,42 @@ import PresetPicker from './PresetPicker.astro';
       onBreatheChange: (on) => { breatheBtn.setAttribute('aria-pressed', String(on)); breatheBtn.textContent = on ? 'Pause' : 'Breathe'; },
     });
 
+    // The Original and Density map pictures in More controls. They only cost anything while open.
+    const viewPanel = document.getElementById('vdemo-viewpanel');
+    const viewOriginal = document.getElementById('vdemo-orig');
+    const viewDensity = document.getElementById('vdemo-dens');
+
+    function paintViews() {
+      if (viewPanel.hidden) return;
+      for (const canvas of [viewOriginal, viewDensity]) { canvas.width = W; canvas.height = H; }
+      viewOriginal.getContext('2d').drawImage(src, 0, 0);
+
+      const dctx = viewDensity.getContext('2d');
+      const dens = mosaic.s.dens, count = W * H, img = dctx.createImageData(W, H), d = img.data;
+      let peak = 0;
+      for (let i = 0; i < count; i++) if (dens[i] > peak) peak = dens[i];
+      // UCLA ramp: lightest blue (low) -> UCLA blue (mid) -> gold (high density).
+      for (let i = 0; i < count; i++) {
+        const v = peak ? dens[i] / peak : 0;
+        const t = v < 0.5 ? v * 2 : (v - 0.5) * 2;
+        const [r0, g0, b0, r1, g1, b1] = v < 0.5 ? [218, 235, 254, 39, 116, 174] : [39, 116, 174, 255, 209, 0];
+        d[i * 4] = r0 + (r1 - r0) * t;
+        d[i * 4 + 1] = g0 + (g1 - g0) * t;
+        d[i * 4 + 2] = b0 + (b1 - b0) * t;
+        d[i * 4 + 3] = 255;
+      }
+      dctx.putImageData(img, 0, 0);
+    }
+
     function fullUpdate(live = false) {
       motion.stop();
       mosaic.updateDensity(); mosaic.resample(N); mosaic.partition(); mosaic.assign();
-      renderDensity(); renderer.draw(live);
+      paintViews();
+      renderer.draw(live);
     }
 
-    // A new image: recompute everything, then let the mosaic grow in.
-    function loadAndGrow() { fullUpdate(); motion.grow(); }
+    // A new image: recompute everything, then let the mosaic grow in (on the first image, as the portal opens).
+    function loadAndGrow() { fullUpdate(); afterPortal('start', () => motion.grow()); }
 
     // rAF throttle so dragging a slider stays smooth
     let queued = false;
@@ -234,6 +218,11 @@ import PresetPicker from './PresetPicker.astro';
     weEl.addEventListener('input', () => { wev.textContent = (+weEl.value).toFixed(2); setWeights(); schedule(); });
     nEl.addEventListener('input', () => { N = +nEl.value; nv.textContent = N; schedule(); });
     document.getElementById('vdemo-resample').addEventListener('click', () => { motion.stop(); mosaic.resample(N); mosaic.partition(); mosaic.assign(); renderMosaic(); });
+    document.getElementById('vdemo-views').addEventListener('click', (e) => {
+      viewPanel.hidden = !viewPanel.hidden;
+      e.currentTarget.setAttribute('aria-pressed', String(!viewPanel.hidden));
+      paintViews();
+    });
     document.getElementById('vdemo-grow').addEventListener('click', () => motion.grow());
     document.getElementById('vdemo-relax').addEventListener('click', () => motion.relaxOnce());
     breatheBtn.addEventListener('click', () => motion.toggleBreathe());
@@ -260,9 +249,40 @@ import PresetPicker from './PresetPicker.astro';
       document.body.appendChild(a); a.click(); a.remove();
     });
 
-    // Image source: upload from device, or return to the sample.
+    // Image source: the default photo, or an upload from the device.
     const fileEl = document.getElementById('vdemo-file');
     const fileName = document.getElementById('vdemo-filename');
+
+    function useImage(img, info, file = null) {
+      inputPending = ''; originalFile = file; sourceInfo = info;
+      setDimensions(img.width / img.height); drawImageFit(img); computeStats(); loadAndGrow();
+      if (fileName) fileName.textContent = info.name;
+    }
+
+    // Resolves once the photo is showing. If it can't load, the Lens stays usable on a blank image.
+    function loadDefaultPhoto() {
+      const url = `${import.meta.env.BASE_URL}samples/sam_sample2.jpg`, name = 'Default photo';
+      const request = ++inputRequest; inputPending = 'Loading a new image…'; traceAdapter?.pending();
+      if (fileEl) fileEl.value = '';
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          if (request === inputRequest) useImage(img, { name, kind: 'sample', originalWidth: img.naturalWidth, originalHeight: img.naturalHeight });
+          resolve();
+        };
+        img.onerror = () => {
+          if (request === inputRequest) {
+            inputPending = ''; originalFile = null;
+            sourceInfo = { name: 'photo unavailable', kind: 'sample', originalWidth: WORK_LONG, originalHeight: WORK_LONG };
+            setDimensions(1); sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, W, H); computeStats(); loadAndGrow();
+            if (fileName) fileName.textContent = sourceInfo.name;
+          }
+          resolve();
+        };
+        img.src = url;
+      });
+    }
+
     if (fileEl) {
       fileEl.addEventListener('change', () => {
         const file = fileEl.files && fileEl.files[0];
@@ -270,18 +290,11 @@ import PresetPicker from './PresetPicker.astro';
         const request = ++inputRequest; inputPending = 'Decoding a new image…'; traceAdapter?.pending();
         const url = URL.createObjectURL(file);
         const img = new Image();
-        img.onload = () => { if (request !== inputRequest) { URL.revokeObjectURL(url); return; } inputPending = ''; originalFile = file; sourceInfo = { name: file.name, kind: 'upload', originalWidth: img.naturalWidth, originalHeight: img.naturalHeight }; setDimensions(img.width / img.height); drawImageFit(img); computeStats(); loadAndGrow(); URL.revokeObjectURL(url); if (fileName) fileName.textContent = file.name; };
+        img.onload = () => { if (request === inputRequest) { useImage(img, { name: file.name, kind: 'upload', originalWidth: img.naturalWidth, originalHeight: img.naturalHeight }, file); } URL.revokeObjectURL(url); };
         img.onerror = () => { URL.revokeObjectURL(url); if (request !== inputRequest) return; inputPending = ''; traceAdapter?.pending(); if (fileName) fileName.textContent = "couldn't read that file"; };
         img.src = url;
       });
     }
-    const sampleBtn = document.getElementById('vdemo-sample');
-    if (sampleBtn) sampleBtn.addEventListener('click', () => {
-      inputRequest++; inputPending = ''; originalFile = null; sourceInfo = { name: 'sample image', kind: 'builtin', originalWidth: 220, originalHeight: 220 };
-      setDimensions(1); drawProcedural(); computeStats(); loadAndGrow();
-      if (fileEl) fileEl.value = '';
-      if (fileName) fileName.textContent = 'sample image';
-    });
 
     // Read-only adapter: captures the actual rendered state, never calls sampling.
     traceAdapter = registerLensTrace('adaptive', {
@@ -301,99 +314,14 @@ import PresetPicker from './PresetPicker.astro';
         sourceInfo = sourceMetadata(saved); originalFile = saved.workspace?.sourceBlob ?? null;
         setDimensions(saved.source.width / saved.source.height);
         paintFrame(src, {width:saved.source.width,height:saved.source.height,rgba:saved.source.rgba});
-        paintFrame(origCanvas, {width:saved.source.width,height:saved.source.height,rgba:saved.source.rgba});
         restoreMosaic(mosaic, saved); N=saved.parameters.seedCount; showPts=!!saved.overlays?.points;
-        restoreControls('vdemo',saved); renderDensity(); paintFrame(mosCanvas,saved.final);
+        restoreControls('vdemo',saved); paintFrame(mosCanvas,saved.final);
         traceAdapter.restored(saved); renderer.sharpen();
       } else {
         if (saved?.mode === 'sam') restoreLensMode('sam');
-        setWeights(); setDimensions(1); drawProcedural(); computeStats(); loadAndGrow();
+        setWeights(); return loadDefaultPhoto();
       }
     }).finally(() => { panel.inert=false; });
 
   }
 </script>
-
-<style>
-  .vdemo {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    max-width: 548px;   /* interface cap (20% smaller than 685); mosaic still renders at 512 internally, downscaled for sharpness */
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    padding: 1.1rem 1.2rem;
-    margin: 1.25rem 0 1.5rem;
-  }
-
-  /* Visuals: small stack (Original + Density) on the left, big Mosaic on the right, 1:1:3. */
-  .vdemo__stage { display: flex; gap: 1rem; align-items: flex-start; }
-  .vdemo__stack { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
-  .vdemo__hero { flex: 2.5 1 0; min-width: 0; margin: 0; position: relative; }
-  .vdemo canvas.vdemo__sharp { position: absolute; top: 0; left: 0; pointer-events: none; }
-  .vdemo canvas.vdemo__sharp[hidden] { display: none; }
-  .vdemo figure { margin: 0; }
-  .vdemo canvas {
-    width: 100%; height: auto; display: block;
-    border: 1px solid var(--border-2); border-radius: 4px; background: var(--canvas-paper);
-  }
-  .vdemo figcaption {
-    font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted);
-    text-align: center; margin-top: 0.4rem;
-  }
-
-  .vdemo__controls { display: flex; flex-direction: column; gap: 0.8rem; }
-
-  .vdemo__source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-  .vdemo__file, .vdemo__download {
-    font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
-    color: var(--on-accent); background: var(--accent);
-    border: 1px solid var(--accent); border-radius: 5px; padding: 0.42rem 0.75rem;
-    transition: opacity 0.15s;
-  }
-  .vdemo__file:hover, .vdemo__download:hover { opacity: 0.88; }
-  .vdemo__file input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-  #vdemo-sample {
-    font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
-    color: var(--text); background: var(--bg);
-    border: 1px solid var(--border-2); border-radius: 5px; padding: 0.42rem 0.75rem;
-    transition: border-color 0.15s, color 0.15s;
-  }
-  #vdemo-sample:hover { border-color: var(--accent); color: var(--accent); }
-  #vdemo-filename { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
-  .vdemo__priv { font-size: 0.68rem; color: var(--muted); margin: -0.3rem 0 0; }
-
-  .vdemo__sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem 1.4rem; }
-  .vdemo__row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.35rem 0.6rem; font-size: 0.8rem; color: var(--text); }
-  .vdemo__row span { grid-column: 1 / -1; }
-  .vdemo__row code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 0.05em 0.3em; border-radius: 3px; }
-  .vdemo__row input[type="range"] { width: 100%; accent-color: var(--accent); }
-  .vdemo__row output { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); min-width: 2.4em; text-align: right; }
-
-  .vdemo__advanced { border-top: 1px dashed var(--border-2); padding-top: 0.6rem; }
-  .vdemo__advanced summary { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); cursor: pointer; width: fit-content; }
-  .vdemo__advanced summary:hover { color: var(--accent); }
-  .vdemo__advanced[open] summary { margin-bottom: 0.7rem; }
-
-  .vdemo__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-  .vdemo__buttons button {
-    font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
-    color: var(--text); background: var(--bg);
-    border: 1px solid var(--border-2); border-radius: 5px; padding: 0.4rem 0.7rem;
-    transition: border-color 0.15s, color 0.15s;
-  }
-  .vdemo__buttons button:hover { border-color: var(--accent); color: var(--accent); }
-  .vdemo__buttons button[aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
-  .vdemo__chk { display: flex; align-items: center; gap: 0.35rem; font-size: 0.76rem; color: var(--muted); }
-  .vdemo__chk input { accent-color: var(--accent); }
-
-  .vdemo__hint { font-size: 0.74rem; line-height: 1.6; color: var(--muted); margin: 0.1rem 0 0; }
-  .vdemo__hint code, .vdemo__hint em { font-family: var(--font-mono); font-size: 0.9em; font-style: normal; }
-
-  /* Minimal small-screen fallback (finer responsive is a later pass). */
-  @media (max-width: 560px) {
-    .vdemo__stage { flex-direction: column; }
-    .vdemo__sliders { grid-template-columns: 1fr; }
-  }
-</style>

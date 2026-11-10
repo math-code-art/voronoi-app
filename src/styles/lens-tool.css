@@ -1,0 +1,96 @@
+/* The Lens's tool, shared by the Adaptive and SAM tabs. Values come from the tokens in global.css. */
+
+.vdemo {
+  display: flex; flex-direction: column; gap: var(--space-5);
+  max-width: 760px;
+  border: 1px solid var(--border); border-radius: var(--radius-tile);
+  background: var(--surface);
+  padding: var(--space-5);
+  margin: var(--space-5) auto var(--space-6);
+}
+
+/* Picture */
+.vdemo__stage { display: flex; flex-direction: column; gap: var(--space-4); }
+.vdemo__hero, .vdemo figure { margin: 0; }
+
+/* Hung like a work in a gallery. The mat is the same in both themes, so it can't colour how the mosaic reads.
+   The width keeps tall pictures within 62% of the screen height. */
+.vdemo__frame {
+  --frame-pad: var(--space-3);
+  width: min(100%, calc(62svh * var(--ar, 1.5) + 2 * var(--frame-pad)));
+  margin-inline: auto; padding: var(--frame-pad);
+  background: var(--mat);
+  border-radius: var(--radius-frame);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 10px 30px rgba(var(--shadow-rgb), 0.22);
+}
+.vdemo__canvaswrap { position: relative; aspect-ratio: var(--ar, 1.5); }
+.vdemo canvas {
+  width: 100%; height: auto; display: block;
+  border: 1px solid var(--border-2); border-radius: var(--radius-frame); background: var(--canvas-paper);
+}
+.vdemo__canvaswrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
+.vdemo canvas.vdemo__sharp { pointer-events: none; }
+.vdemo canvas.vdemo__sharp[hidden] { display: none; }
+.vdemo figcaption { font-size: var(--text-sm); color: var(--muted); text-align: center; margin-top: var(--space-2); }
+
+/* Photos to start from */
+.photo-rail { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.photo-rail__label { font-size: var(--text-xs); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.photo-rail__tiles { display: flex; justify-content: center; gap: var(--space-2); width: 100%; }
+.photo-tile {
+  flex: 0 1 7.5rem; min-width: 0; aspect-ratio: 3 / 2; overflow: hidden; padding: 0; cursor: pointer;
+  border: 1px solid var(--border-2); border-radius: var(--radius-tile); background: none;
+  transition: border-color var(--dur-fast);
+}
+.photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-tile:hover { border-color: var(--accent); }
+.photo-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.photo-tile.is-active { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+
+/* Controls */
+.vdemo__controls { display: flex; flex-direction: column; gap: var(--space-4); }
+.vdemo__source { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
+.vdemo__source output { font-size: var(--text-sm); color: var(--muted); }
+.vdemo__file input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.vdemo__priv { font-size: var(--text-sm); line-height: 1.5; color: var(--muted); margin-top: calc(var(--space-2) * -1); text-align: center; }
+
+/* Saving the result closes the tool. */
+.vdemo__finish { display: flex; justify-content: center; }
+
+/* More controls */
+.vdemo__advanced { border-top: 1px solid var(--border); padding-top: var(--space-1); }
+.vdemo__advanced summary {
+  width: fit-content; margin-inline: auto; padding-block: 10px;
+  font-size: var(--text-sm); color: var(--muted); cursor: pointer;
+}
+.vdemo__advanced summary:hover { color: var(--accent); }
+.vdemo__advanced summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-control); }
+.vdemo__advanced[open] summary { margin-bottom: var(--space-2); }
+
+.vdemo__buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
+.vdemo__chk { display: inline-flex; align-items: center; min-height: 44px; gap: var(--space-2); font-size: var(--text-sm); color: var(--muted); cursor: pointer; }
+.vdemo__chk input { accent-color: var(--accent); }
+
+.vdemo__views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
+.vdemo__views[hidden] { display: none; }
+
+.vdemo__hint { font-size: var(--text-sm); line-height: 1.6; color: var(--muted); margin: var(--space-3) 0 var(--space-4); }
+.vdemo__hint code { font-family: var(--font-mono); }
+.vdemo__hint em { font-style: normal; font-weight: 600; color: var(--text); }
+.vdemo__method { font-size: var(--text-sm); line-height: 1.6; color: var(--muted); margin-top: var(--space-4); }
+
+.vdemo__sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); }
+.vdemo__row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--text-sm); color: var(--text); }
+.vdemo__row span { grid-column: 1 / -1; }
+.vdemo__row code { font-family: var(--font-mono); font-size: 1em; background: var(--surface-2); padding: 0.05em 0.3em; border-radius: 3px; }
+.vdemo__row input[type="range"] { width: 100%; accent-color: var(--accent); }
+.vdemo__row output { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--accent); min-width: 2.4em; text-align: right; }
+
+@media (max-width: 1023px) { .vdemo { max-width: 640px; } }
+@media (min-width: 1600px) { .vdemo { max-width: 1000px; } }
+
+@media (max-width: 560px) {
+  .vdemo { padding: var(--space-4); }
+  .vdemo__frame { --frame-pad: var(--space-2); }
+  .vdemo__sliders { grid-template-columns: 1fr; }
+}

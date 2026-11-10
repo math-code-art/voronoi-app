@@ -47,6 +47,20 @@ const links = [
       document.addEventListener('astro:after-swap', function () { apply(); });
     })();
   </script>
+  <!-- Portal before first paint: only when this tab's first page is the Lens, and only until Start.
+       Later page swaps never open it, so returning from the Tutorial goes straight to the Lens. -->
+  <script is:inline>
+    (function () {
+      if (window.__vorolensPortalChecked) return;
+      window.__vorolensPortalChecked = true;
+      var KEY = 'vorolens-portal', root = document.documentElement, seen = false;
+      try {
+        seen = sessionStorage.getItem(KEY) === 'seen';
+        if (root.getAttribute('data-vorolens-page') !== 'lens') sessionStorage.setItem(KEY, 'seen');
+      } catch (e) {}
+      if (!seen && root.getAttribute('data-vorolens-page') === 'lens') root.setAttribute('data-portal', 'open');
+    })();
+  </script>
   <ViewTransitions />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content={description} />
@@ -105,7 +119,7 @@ const links = [
 
 .nav-logo {
   display: flex; align-items: center; gap: 0.55rem;
-  font-family: var(--font-mono); font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em;
+  font-size: var(--text-md); font-weight: 600;
 }
 /* A three-cell Voronoi glyph in blue + gold. */
 .nav-logo-mark {
@@ -118,16 +132,18 @@ const links = [
 
 .nav-links { display: flex; align-items: center; gap: 0.25rem; }
 .nav-links a {
-  font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);
-  padding: 0.3rem 0.65rem; border-radius: 4px; border: 1px solid transparent;
-  transition: color var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: var(--text-sm); color: var(--muted);
+  padding: 0 var(--space-3); border-radius: var(--radius-control);
+  transition: color var(--dur-fast), box-shadow var(--dur-fast);
 }
-.nav-links a:hover { color: var(--accent); border-color: var(--border-2); background: var(--surface); }
-.nav-links a[aria-current='page'] { color: var(--on-gold); background: var(--gold); }
+.nav-links a:hover { color: var(--accent); }
+.nav-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.nav-links a[aria-current='page'] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
 
 .theme-toggle {
   display: grid; place-items: center; flex: none;
-  width: 40px; height: 40px; padding: 0; border-radius: 50%; cursor: pointer;
+  width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
   border: 1px solid var(--border-2); background: var(--surface); color: var(--text);
   touch-action: manipulation;
   transition: color var(--dur-fast), border-color var(--dur-fast);
@@ -142,10 +158,10 @@ const links = [
 :global(html[data-theme-choice='dark']) .theme-icon--dark { display: block; }
 
 .footer { border-top: 1px solid var(--border); padding: 2.5rem 0; margin-top: 5rem; }
-.footer-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.25rem 2rem; flex-wrap: wrap; }
-.footer-brand { display: flex; flex-direction: column; gap: 0.3rem; }
-.footer-name { font-family: var(--font-mono); font-weight: 600; font-size: 0.9rem; }
-.footer-sub, .footer-org { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.03em; }
+.footer-inner { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
+.footer-brand { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+.footer-name { font-weight: 600; font-size: var(--text-md); }
+.footer-sub, .footer-org { font-size: var(--text-sm); color: var(--muted); }
 .footer-org:hover { color: var(--accent); }
 </style>
 

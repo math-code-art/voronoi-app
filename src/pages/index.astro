@@ -3,27 +3,23 @@ import Layout from '../layouts/Layout.astro';
 import VoronoiMosaicDemo from '../components/VoronoiMosaicDemo.astro';
 import SamMosaicDemo from '../components/SamMosaicDemo.astro';
 import GuidedTour from '../components/tour/GuidedTour.astro';
+import Portal from '../components/Portal.astro';
+import LensBackdrop from '../components/LensBackdrop.astro';
 ---
 <Layout title="VoroLens" description="Turn any image into a Voronoi mosaic — adaptive sampling and Segment Anything, right in your browser.">
+  <Portal />
   <div id="lens-workspace" transition:persist="lens-workspace">
-  <section class="section">
+  <LensBackdrop />
+  <section class="section lens">
     <div class="container narrow">
-      <p class="eyebrow">Voronoi Mosaic</p>
-      <h1>See the world in <span class="grad">cells</span></h1>
-      <p class="lede">
-        Two interfaces on one page. <strong>Adaptive Sampling</strong> turns a whole image into a
-        Voronoi mosaic; <strong>Segment Anything (SAM)</strong> mosaics only a segmented object.
-        Switch between them with the toggle below.
-      </p>
-      <p class="lede">
-        Curious how it works? <a class="inline-link" href={`${import.meta.env.BASE_URL}tutorial`}>Learn the math behind the lens &rarr;</a>
-      </p>
-
+      <h1 class="lens-title grad">VoroLens</h1>
+      <div class="lens-bar">
       <div class="demo-tabs" role="tablist" aria-label="Choose a demo">
         <button type="button" class="demo-tab is-active" id="tab-adaptive" data-panel="panel-adaptive" role="tab" aria-selected="true">Adaptive Sampling</button>
         <button type="button" class="demo-tab" id="tab-sam" data-panel="panel-sam" role="tab" aria-selected="false">Segment Anything (SAM)</button>
       </div>
       <GuidedTour />
+      </div>
 
       <div id="panel-adaptive" role="tabpanel">
         <VoronoiMosaicDemo />
@@ -31,11 +27,6 @@ import GuidedTour from '../components/tour/GuidedTour.astro';
       <div id="panel-sam" role="tabpanel" hidden>
         <SamMosaicDemo />
       </div>
-
-      <p class="note">
-        Demonstration of the usage of linearized-luminance + Sobel density,
-        density-weighted sampling, a grid-accelerated nearest-seed partition, and Lloyd relaxation in Mosaic art.
-      </p>
     </div>
   </section>
   </div>
@@ -66,26 +57,28 @@ import GuidedTour from '../components/tour/GuidedTour.astro';
 
 <style>
   .narrow { max-width: 820px; }
-  .eyebrow {
-    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--accent); margin-bottom: 0.4rem;
+  @media (min-width: 1600px) { .narrow { max-width: 1060px; } }
+  @media (max-width: 560px) { .narrow { padding-inline: var(--space-4); } }
+  .section.lens { padding-top: 1.5rem; }
+  /* Only as wide as the word, so the gradient runs its full length across it. */
+  .lens-title {
+    width: fit-content; margin: 0 auto 0.9rem;
+    font-family: var(--font-serif); font-weight: 400;
+    font-size: clamp(4rem, 21vw, 11rem); line-height: 1.05;
   }
-  h1 { margin-bottom: 0.75rem; }
-  .lede { color: var(--text); line-height: 1.75; margin-bottom: 0.75rem; }
-  .note { font-size: 0.8rem; color: var(--muted); line-height: 1.7; margin-top: 0.5rem; }
+  .lens-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2); }
 
   .demo-tabs {
-    display: inline-flex; border: 1px solid var(--border-2); border-radius: 6px;
-    overflow: hidden; margin: 0.25rem 0 0.25rem;
+    display: inline-flex; border: 1px solid var(--border-2); border-radius: var(--radius-control);
+    overflow: hidden;
   }
   .demo-tab {
-    font-family: var(--font-mono); font-size: 0.78rem; cursor: pointer;
-    padding: 0.5rem 1rem; background: var(--bg); color: var(--muted);
-    border: 0; transition: background 0.15s, color 0.15s;
+    font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.2; cursor: pointer;
+    min-height: 44px; padding: var(--space-2) var(--space-4); background: var(--bg); color: var(--muted);
+    border: 0; touch-action: manipulation; transition: background var(--dur-fast), color var(--dur-fast);
   }
   .demo-tab + .demo-tab { border-left: 1px solid var(--border-2); }
   .demo-tab:not(.is-active):hover { color: var(--accent); }
+  .demo-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .demo-tab.is-active { background: var(--gold); color: var(--on-gold); font-weight: 600; }
-  .inline-link { color: var(--accent); border-bottom: 1px solid var(--accent-dim); }
-  .inline-link:hover { border-bottom-color: var(--accent); }
 </style>

@@ -1,0 +1,15 @@
+---
+// A row of photos to start from. The owning tab listens for clicks on .photo-tile.
+interface Props { label: string; photos: { src: string; name: string }[] }
+const { label, photos } = Astro.props;
+---
+<div class="photo-rail">
+  <p class="photo-rail__label">{label}</p>
+  <div class="photo-rail__tiles" role="group" aria-label={label}>
+    {photos.map((p) => (
+      <button type="button" class="photo-tile" data-src={p.src} data-name={p.name} title={p.name}>
+        <img src={p.src} alt={p.name} loading="lazy" />
+      </button>
+    ))}
+  </div>
+</div>

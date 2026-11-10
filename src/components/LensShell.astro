@@ -1,0 +1,17 @@
+---
+// The Lens tool's layout, shared by both tabs, so layout changes happen once.
+// The look is in src/styles/lens-tool.css.
+import '../styles/lens-tool.css';
+---
+<div class="vdemo">
+  <div class="vdemo__stage">
+    <slot name="stage" />
+    <slot name="photos" />
+  </div>
+  <div class="vdemo__controls">
+    <slot name="source" />
+    <slot name="styles" />
+    <slot name="more" />
+    <div class="vdemo__finish"><slot name="finish" /></div>
+  </div>
+</div>

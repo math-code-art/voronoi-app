@@ -37,7 +37,7 @@ Status as of November 2026: ✅ done · ⚠️ partly done · ⬜ not started.
 - ✅ **Tutorial connected to Lens outputs.** Explain the visitor’s current image, mode, mask, style, parameters, and intermediate geometry from the same Lens computation. Keep mathematical detail optional; do not generate an unrelated point set. Since November 2026 the points step shows the same points as the Lens's "Show points".
 
 ### Nature connections, for younger visitors (from the kickoff meeting)
-- ⬜ **"Where's Voronoi?" gallery.** Photos of a honeycomb, dragonfly wing, giraffe skin, leaf veins, cracked mud, and plant cells. Tap one to overlay the Voronoi diagram that fits it.
+- 🔶 **"Where's Voronoi?" gallery, moving to the Tutorial.** Photos from nature (honeycomb, giraffe skin and a leaf to start), each with a Voronoi map made by hand to show how that picture relates to Voronoi diagrams. It's no longer on the Lens, which now opens on one default photo. The Tutorial is honest that nature follows the math, but not perfectly.
 - ⬜ **Spot-the-pattern game.** Visitors pick which of 4 photos is "Voronoi-like," then get a one-line explanation of *why* (bees, cells, and cracks all divide space between neighbours).
 
 ### ✅ Style presets (more fun than sliders)
@@ -53,6 +53,9 @@ Plain-language presets that sit above the raw sliders, which move to an "Advance
 - ⚠️ **Accessibility pass** (contrast, keyboard, reduced motion), plus testing on the actual kiosk hardware. So far: the light/dark themes pass WCAG AA contrast, the guided tour works with the keyboard, and motion respects reduced-motion settings. No full pass or hardware test yet.
 - ✅ **Guided tour** (added November 2026): dismissible cards that walk first-time visitors through the Lens, including photo tips.
 - ✅ **Light/dark toggle** (added November 2026): System → Light → Dark in the top bar.
+
+### Arrival
+- ⚠️ **Portal screen.** The first thing a visitor sees when they open the address: a mesmerizing, animated Voronoi tessellation filling the screen, with only a hovering title (VoroLens), a one-sentence summary and one Start button. Start leads into the Lens. See [User_Experience.md](User_Experience.md) for where it fits in the visitor's path.
 
 ---
 
@@ -78,6 +81,6 @@ Goal: an installation, not just a page. Pick 1–2 of these for August 2027 depe
 | Nov – Dec 2026 | Simplify Tutorial steps 1–2 (after the team meeting); kiosk mode; start collecting nature photos (with usage rights) and copy |
 | Jan 2027 | Compute in a worker and a sharper mosaic (1024 px or more); camera snapshot |
 | Feb – Mar 2027 | Nature gallery + spot-the-pattern game; paused layout items (phone/tablet/desktop) |
-| Mar – Apr 2027 | Accessibility pass. **v1 freeze (April).** Test on museum hardware, choose v2 stretch item(s) |
+| Mar – Apr 2027 | Portal screen. Accessibility pass. **v1 freeze (April).** Test on museum hardware, choose v2 stretch item(s) |
 | May – Jul 2027 | v2 stretch build, content proofreading, museum review |
 | Aug 2027 | Exhibition |

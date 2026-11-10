@@ -64,8 +64,8 @@ describe('step filtering', () => {
     expect(visibleSteps(ADAPTIVE_STEPS, () => [])).toEqual([]);
   });
 
-  it('has six Adaptive cards and the SAM cards from the plan, each with copy', () => {
-    expect(ADAPTIVE_STEPS.map((s) => s.target)).toEqual(['upload', 'style', 'mosaic', 'motion', 'advanced', 'download']);
+  it('has five Adaptive cards and the SAM cards from the plan, each with copy', () => {
+    expect(ADAPTIVE_STEPS.map((s) => s.target)).toEqual(['upload', 'style', 'mosaic', 'advanced', 'download']);
     expect(SAM_STEPS.map((s) => s.target)).toEqual(['upload', 'mosaic', 'multi', 'clear', 'download']);
     for (const step of [...TOURS.adaptive, ...TOURS.sam]) {
       expect(step.title.length).toBeGreaterThan(0);

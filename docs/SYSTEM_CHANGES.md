@@ -7,6 +7,193 @@ wasn't measured.
 
 ---
 
+## November 2026: Lens layout, frame and living background
+
+Branch: `UI_Update`.
+
+| Part | Old | New |
+| --- | --- | --- |
+| Lens background, dark theme | Plain page colour | Moving Voronoi tessellation at the portal's cell size and speed, in very dark blues, with one cell in five outlined in gold. The light theme stays plain |
+| Tool width | 548 px | 640 px on tablets, 760 px on desktops, 1000 px from 1600 px wide |
+| Mosaic | Set into the panel | On a neutral mat with a thin line and a soft shadow, the same in both themes |
+| Tall pictures | As tall as their width allowed | At most 62% of the screen height |
+| Download | Next to Upload | At the end of the tool |
+| Page structure of the two tabs | Written twice | Shared `LensShell`, `Stage` and `PhotoRail` components |
+
+### Results
+
+Measured in Chrome on the Apple M4.
+
+| Measure | Old | New |
+| --- | ---: | ---: |
+| Mosaic width at a 1024 × 768 window | 507 px | 686 px |
+| Height of a tall 2:3 photo at that window | about 760 px | 476 px (62%) |
+| Background's script time per frame, 1920 × 1080 at 2× pixels | none | median 0.5 ms, 95th percentile 1 ms |
+| Background frames painted while the portal is up, and on the Tutorial | none | 1, then 0 |
+
+Text on every background cell passes WCAG AA (4.5:1), checked by a unit test. A light yellow version was built and then removed at Winxon's request.
+
+### Not measured
+
+- The time the graphics chip spends drawing the background, which script timing doesn't include.
+- Frame rate with the background and Breathe running together. The test browser's pane was throttled.
+- Real phones and kiosk hardware.
+
+---
+
+## November 2026: Shared look for the Lens
+
+Branch: `UI_Update`. Covers the Lens, the tour, the top bar, the footer and the portal's button. The Tutorial's own content is unchanged until Phase 7.
+
+| Part | Old | New |
+| --- | --- | --- |
+| Buttons | Several hand-written styles | One shared style: primary, secondary, quiet |
+| Which button leads | Upload and Download equally loud | Download is the one primary button. Upload is secondary |
+| Control font | Monospace | DM Sans. Monospace is kept for numbers and symbols |
+| Current page in the top bar | Gold fill | Thin blue underline, so gold means "selected" in the tool |
+| "?" on Take the tour | Gold | Blue |
+| Spacing, type sizes, corner shapes | Set one by one | Shared values in `global.css` |
+| Dot-grid background on the Lens | Shown | Removed. Kept on the Tutorial |
+| Stylesheet for the tool | Copied in both tabs | One file, `lens-tool.css` |
+
+### Results
+
+Measured in Chrome with the Adaptive tab's More controls open, at a 1024 px wide window.
+
+| Measure | Old | New |
+| --- | ---: | ---: |
+| Shortest style chip | 34 px | 44 px |
+| Shortest motion button | about 30 px | 44 px |
+| Visible controls under 44 px tall | Most of them | 0 |
+| Smallest text a visitor has to read | 10.6 px | 14 px |
+
+All 18 text and background colour pairs checked pass WCAG AA (4.5:1) in both themes. The lowest is 4.70:1, blue text on the light panel.
+
+### Not measured
+
+- Real phones and kiosk hardware.
+- Contrast of button outlines against the page. The button labels carry the meaning.
+
+---
+
+## November 2026: One default photo on the Adaptive tab
+
+Branch: `UI_Update`.
+
+| Part | Old | New |
+| --- | --- | --- |
+| Opening picture | Honeycomb photo | One default photo (`sam_sample2.jpg`) |
+| "Where's Voronoi?" photos | Three choices under the mosaic | Removed from the Lens. Expected to move to the Tutorial |
+| Guided tour, first card | Points at the photos | Points at Upload |
+| Original and Density map | Removed from the Lens | Back behind a button in More controls on the Adaptive tab. Painted only while showing |
+
+Controls showing on arrival went from 11 to 8. Earlier saved results made from the nature photos still restore.
+
+---
+
+## November 2026: Lens centring and fewer visible controls
+
+Branch: `UI_Update`.
+
+### Before
+
+- The tool was a 548 px block against the left of an 820 px column.
+- The photos stood in a column to the left of the mosaic.
+- Grow, Relax, Breathe, Resample, Show points and an explanation sat in the open, below the Advanced dropdown.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Tabs, tour button, tool, upload row, styles, footer | Left-aligned | On the page's centre line |
+| Photos and samples | Column beside the mosaic | Row beneath it |
+| Dropdown name | Advanced: sampling parameters | More controls |
+| Motion buttons, Show points, explanation | Always showing | Inside the dropdown, above the sliders |
+| Note about the method at the bottom of the page | Always showing | Inside the dropdown, at the end |
+| SAM's Select multiple | In the motion row | Next to Clear selection, still always showing |
+| SAM caption | Click the image to segment | Tap an object to turn it into a mosaic |
+| Guided tour, Adaptive tab | 6 cards | 5 cards. "Bring it to life" and "Fine-tune" merged |
+
+Element IDs did not change, so saved results and the Tutorial's capture still find their controls.
+
+### Results
+
+Measured in Chrome at a 1024 px wide window, from before and after screenshots of the Adaptive tab.
+
+| Measure | Old | New |
+| --- | ---: | ---: |
+| Mosaic's distance from the page's centre line | 34 px | 0 px |
+| Tool's distance from the page's centre line | 112 px | 0 px |
+| Mosaic width on screen | 350 px | 507 px |
+| Controls showing before opening anything | 16 | 11 |
+
+### Not measured
+
+- Real phones and kiosk hardware.
+- Whether visitors still find the motion controls now that they are inside the dropdown.
+
+---
+
+## November 2026: Arriving at the Lens
+
+Branch: `feature/nature-gallery`.
+
+### Before
+
+- Visitors landed directly on the Lens page, under a title and two paragraphs.
+- The first mosaic started growing as soon as the photo loaded, and the tour opened 0.5 s after the page did.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| First screen | The Lens page | The portal, once per tab that starts on the Lens |
+| Lens title | Page heading | Large serif word in the theme's blue-to-gold gradient, centred |
+| Two paragraphs under the title | Shown | Removed |
+| Link to the Tutorial in the paragraph | Present | Removed. The top bar and the last tour card remain |
+| First Grow | When the photo loads | When Start is pressed, or as before if the portal isn't showing |
+| Guided tour | 0.5 s after page load | 1.8 s after the portal has gone, once the mosaic has grown; 0.5 s if there's no portal |
+
+### Results
+
+- The finished mosaic showed 494 colours behind the portal, and 15 shortly after Start, which confirms the Grow waits for Start.
+- In Chrome on the Apple M4, frames took a median of 16.7 ms (60 frames a second) over the 6 s around pressing Start.
+
+### Not measured
+
+- Real phones and kiosk hardware.
+- Page load time before and after the portal.
+
+---
+
+## November 2026: Adaptive Lens left column
+
+Branch: `feature/nature-gallery`.
+
+### Before
+
+- The left column showed two working panels: **Original** and **Density field**.
+- The Lens opened on a drawn placeholder image, with a **Use sample** button to return to it.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Left column | Original and Density field panels | "Where's Voronoi?": Honeycomb, Giraffe and Leaf photos, in the same layout as the SAM tab's Samples |
+| Opening image | Drawn placeholder | Honeycomb photo |
+| Use sample button | Present | Removed. The photos do this job |
+| In-between results | On the Lens and in the Tutorial | Only in the Tutorial |
+| Guided tour, first card | Points at Upload and Use sample | Points at the photos and mentions Upload |
+
+Earlier saved results made with the drawn placeholder still restore.
+
+### Results
+
+- Controls and panels on the Adaptive tab: **3 removed** (two panels, one button), **3 added** (the photos).
+- The density heatmap is no longer painted on every slider change. The speed effect wasn't measured.
+
+---
+
 ## November 2026: Mosaic painting
 
 Branch: `feature/mosaic-worker`.

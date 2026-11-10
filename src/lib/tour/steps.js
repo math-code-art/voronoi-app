@@ -6,8 +6,8 @@
 export const ADAPTIVE_STEPS = [
   {
     target: 'upload',
-    title: 'Upload a photo',
-    body: 'Start with your own photo, or try the sample. Photos with one clear subject and good lighting work best; very dark or very busy photos give muddier mosaics.',
+    title: 'Use your own photo',
+    body: 'Start with this picture, or upload your own. Photos with one clear subject and good lighting work best; very dark or very busy photos give muddier mosaics.',
   },
   {
     target: 'style',
@@ -20,14 +20,9 @@ export const ADAPTIVE_STEPS = [
     body: 'Every cell takes the colour of its point. Detailed areas get more, smaller cells.',
   },
   {
-    target: 'motion',
-    title: 'Bring it to life',
-    body: 'Grow builds it point by point. Relax evens the cells out. Breathe keeps relaxing.',
-  },
-  {
     target: 'advanced',
-    title: 'Fine-tune (optional)',
-    body: 'Change how much darkness and edges matter, and how many points to use.',
+    title: 'More controls (optional)',
+    body: 'Open this to grow, relax or breathe the mosaic, or to change how many points it uses and what they follow.',
   },
   {
     target: 'download',
