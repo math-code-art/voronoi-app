@@ -23,6 +23,7 @@ import PresetPicker from './PresetPicker.astro';
     </div>
     <figure class="vdemo__hero" data-tour="mosaic">
       <canvas id="vdemo-mos" width="512" height="512" aria-label="Resulting Voronoi mosaic"></canvas>
+      <canvas id="vdemo-sharp" class="vdemo__sharp" aria-hidden="true" hidden></canvas>
       <figcaption>Voronoi mosaic</figcaption>
     </figure>
   </div>
@@ -80,12 +81,13 @@ import PresetPicker from './PresetPicker.astro';
 <script>
   import { createMosaic } from '../lib/voronoi/index.js';
   import { createMotion } from '../lib/motion.js';
-  import { drawPoints } from '../lib/points-overlay.js';
+  import { drawPoints, POINT_STYLE } from '../lib/points-overlay.js';
   import { presetById } from '../lib/presets.js';
   import { loadSavedTrace, getRecoveryStatus } from '../lib/trace/session.js';
   import { restoreMosaic, paintFrame, restoreControls, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
   import { restoreLensMode } from '../lib/trace/lens-bridge.js';
   import { registerLensTrace } from '../lib/trace/lens-bridge.js';
+  import { createLensRenderer } from '../lib/lens-renderer.js';
 
   // Fixed long-side targets; the short side scales to the image's aspect ratio.
   const WORK_LONG = 220, MOS_LONG = 512, MIN_SHORT = 24;
@@ -175,23 +177,42 @@ import PresetPicker from './PresetPicker.astro';
       dctx.putImageData(img, 0, 0);
     }
 
-    // Mosaic rendered at MW x MH: for each output pixel, colour by nearest seed.
-    function renderMosaic() {
+    // Mosaic rendered at MW x MH on this thread: the exact frame the Tutorial captures.
+    function paintNow() {
       mctx.putImageData(mosaic.render(mosImage), 0, 0);
       // Same helper as the Tutorial points step: current points, after any motion.
       if (showPts) drawPoints(mctx, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length, MW / W, MH / H);
       traceAdapter?.frame();
     }
 
+    const sharpCanvas = document.getElementById('vdemo-sharp');
+    const renderer = createLensRenderer({
+      mosaic, size: () => ({ MW, MH }), paintNow,
+      present(bitmap, job) {
+        mctx.drawImage(bitmap, 0, 0);
+        if (showPts) drawPoints(mctx, job.seedX, job.seedY, job.n, MW / W, MH / H);
+        traceAdapter?.frame();
+      },
+      presentSharp(bitmap, job) {
+        sharpCanvas.width = job.MW; sharpCanvas.height = job.MH;
+        const ctx = sharpCanvas.getContext('2d'), k = job.MW / MW;
+        ctx.drawImage(bitmap, 0, 0);
+        if (showPts) drawPoints(ctx, job.seedX, job.seedY, job.n, job.MW / W, job.MH / H, { radius: POINT_STYLE.radius * k });
+        sharpCanvas.hidden = false;
+      },
+      clearSharp() { sharpCanvas.hidden = true; },
+    });
+    function renderMosaic() { renderer.draw(false); }
+
     const breatheBtn = document.getElementById('vdemo-breathe');
-    const motion = createMotion(mosaic, renderMosaic, {
+    const motion = createMotion(mosaic, renderer.draw, {
       onBreatheChange: (on) => { breatheBtn.setAttribute('aria-pressed', String(on)); breatheBtn.textContent = on ? 'Pause' : 'Breathe'; },
     });
 
-    function fullUpdate() {
+    function fullUpdate(live = false) {
       motion.stop();
       mosaic.updateDensity(); mosaic.resample(N); mosaic.partition(); mosaic.assign();
-      renderDensity(); renderMosaic();
+      renderDensity(); renderer.draw(live);
     }
 
     // A new image: recompute everything, then let the mosaic grow in.
@@ -199,7 +220,7 @@ import PresetPicker from './PresetPicker.astro';
 
     // rAF throttle so dragging a slider stays smooth
     let queued = false;
-    function schedule() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; fullUpdate(); }); }
+    function schedule() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; fullUpdate(true); }); }
 
     const wbEl = document.getElementById('vdemo-wb');
     const weEl = document.getElementById('vdemo-we');
@@ -231,10 +252,10 @@ import PresetPicker from './PresetPicker.astro';
     });
     document.getElementById('vdemo-showpts').addEventListener('change', (e) => { showPts = e.target.checked; renderMosaic(); });
 
-    // Download the mosaic as a PNG (long side 512, keeps the photo's aspect).
+    // Download the mosaic as a PNG: the sharp version once it's ready. Keeps the photo's aspect.
     document.getElementById('vdemo-download').addEventListener('click', () => {
       const a = document.createElement('a');
-      a.href = mosCanvas.toDataURL('image/png');
+      a.href = (renderer.sharpReady() ? sharpCanvas : mosCanvas).toDataURL('image/png');
       a.download = 'voronoi-mosaic.png';
       document.body.appendChild(a); a.click(); a.remove();
     });
@@ -264,7 +285,7 @@ import PresetPicker from './PresetPicker.astro';
 
     // Read-only adapter: captures the actual rendered state, never calls sampling.
     traceAdapter = registerLensTrace('adaptive', {
-      mosaic, motion, canvas: mosCanvas, original: () => src, pending: () => inputPending,
+      mosaic, motion, canvas: mosCanvas, original: () => src, pending: () => inputPending, flush: renderer.flush,
       workspace: () => ({ version: 1, sourceBlob: originalFile }),
       read: () => {
         const preset = presetById(document.querySelector('input[name="vdemo-preset"]:checked')?.value);
@@ -283,7 +304,7 @@ import PresetPicker from './PresetPicker.astro';
         paintFrame(origCanvas, {width:saved.source.width,height:saved.source.height,rgba:saved.source.rgba});
         restoreMosaic(mosaic, saved); N=saved.parameters.seedCount; showPts=!!saved.overlays?.points;
         restoreControls('vdemo',saved); renderDensity(); paintFrame(mosCanvas,saved.final);
-        traceAdapter.restored(saved);
+        traceAdapter.restored(saved); renderer.sharpen();
       } else {
         if (saved?.mode === 'sam') restoreLensMode('sam');
         setWeights(); setDimensions(1); drawProcedural(); computeStats(); loadAndGrow();
@@ -309,7 +330,9 @@ import PresetPicker from './PresetPicker.astro';
   /* Visuals: small stack (Original + Density) on the left, big Mosaic on the right, 1:1:3. */
   .vdemo__stage { display: flex; gap: 1rem; align-items: flex-start; }
   .vdemo__stack { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
-  .vdemo__hero { flex: 2.5 1 0; min-width: 0; margin: 0; }
+  .vdemo__hero { flex: 2.5 1 0; min-width: 0; margin: 0; position: relative; }
+  .vdemo canvas.vdemo__sharp { position: absolute; top: 0; left: 0; pointer-events: none; }
+  .vdemo canvas.vdemo__sharp[hidden] { display: none; }
   .vdemo figure { margin: 0; }
   .vdemo canvas {
     width: 100%; height: auto; display: block;

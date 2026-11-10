@@ -29,7 +29,7 @@ Status as of November 2026: ✅ done · ⚠️ partly done · ⬜ not started.
 
 ### Engine
 - ✅ **One shared engine** (`src/lib/voronoi/`): density, sampling, nearest-seed, Lloyd. Both Lens tabs import it; Tutorial now consumes the same computation’s process data; see [the trace milestone](TUTORIAL_TRACE.md).
-- ⬜ **Move compute into a worker** so sliders never stutter, and raise the mosaic to 1024 px or more. (Today the Adaptive and SAM mosaics are computed on the page's main thread at 512 px; only the SAM model runs in a worker.)
+- ✅ **Paint the mosaic in a worker** so sliders and motion never stutter. Moving frames (Grow, Relax, Breathe, slider drags) are painted in a worker at 512 px, with a goal of **at least 24 fps at 512 px**, the projector's refresh rate. Once the image stops changing, the worker paints one sharp 2048 px copy for display and download. The Tutorial still captures the 512 px frame. Re-check speed on the museum's hardware.
 
 ### Make the math visible (Winxon + Chenchen)
 - ✅ **Animated relaxation.** Seeds glide toward their centroids instead of jumping, so visitors *see* the cells settle. Add a play/pause "breathe" toggle.
@@ -60,6 +60,7 @@ Plain-language presets that sit above the raw sliders, which move to an "Advance
 
 Goal: an installation, not just a page. Pick 1–2 of these for August 2027 depending on what the museum's space allows. The rest come after.
 
+- **WebGL engine (do this first; Live mirror depends on it).** Draw the mosaic on the graphics card instead of the CPU if performance is necessary for Live Mirror, reusing the worker's message setup. **Performance goal: at least 24 fps at 512 px**, which matches the projector's refresh rate, measured on the museum's actual hardware.
 - **Live mirror.** The webcam becomes a real-time Voronoi mosaic at 30 fps, computed on the GPU with the jump-flood algorithm. Movement pulls seeds toward you, so visitors wave and the cells follow. This is the strongest "wow" for a gallery wall.
 - **Shared wall.** A projected mosaic where each visitor scans a QR code and drops a seed from their phone. The wall slowly becomes a portrait of everyone who visited.
 - **Different distances.** Toggle Euclidean, taxicab, or Chebyshev distance, or weighted/power diagrams, and watch the cells turn into diamonds and squares. A playful way into "what does *distance* mean?"

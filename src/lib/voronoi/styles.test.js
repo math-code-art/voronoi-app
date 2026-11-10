@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { buildGrid, renderMosaic, styleColors } from './index.js';
+import { buildGrid, nearestSeed, fillLabels, renderMosaic, styleColors } from './index.js';
+import { renderJob } from './render-job.js';
 import { PRESETS } from '../presets.js';
 
 const image = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
@@ -70,6 +71,37 @@ describe('renderMosaic styles', () => {
     for (const p of PRESETS) {
       const out = renderMosaic(grid(), colors, W, H, image(W, H), null, p.style);
       for (let i = 3; i < out.data.length; i += 4) expect(out.data[i]).toBe(255);
+    }
+  });
+});
+
+describe('fillLabels and renderJob', () => {
+  let seed = 7;
+  const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const cloud = (n, w, h) => ({ x: Float32Array.from({ length: n }, () => rnd() * w), y: Float32Array.from({ length: n }, () => rnd() * h) });
+
+  it('labels every pixel exactly as a per-pixel nearest-seed search would', () => {
+    for (const [n, w, h, MW, MH] of [[1, 220, 220, 64, 64], [2, 40, 20, 80, 40], [50, 220, 147, 512, 342], [500, 220, 220, 512, 512], [1200, 220, 24, 1024, 112]]) {
+      const { x, y } = cloud(n, w, h), g = buildGrid(x, y, n, w, h), labels = new Int32Array(MW * MH);
+      fillLabels(g, w, h, MW, MH, labels);
+      for (let Y = 0; Y < MH; Y++) for (let X = 0; X < MW; X++) {
+        const wx = (X + 0.5) * w / MW, wy = (Y + 0.5) * h / MH, k = labels[Y * MW + X];
+        const dk = (x[k] - wx) ** 2 + (y[k] - wy) ** 2, best = nearestSeed(g, wx, wy);
+        expect(dk).toBeCloseTo((x[best] - wx) ** 2 + (y[best] - wy) ** 2, 8);
+      }
+    }
+  });
+
+  // A transparent pixel's RGB is never seen, and the worker reuses its buffer between frames.
+  const visible = (d) => Array.from(d, (v, i) => (d[i - (i % 4) + 3] === 0 ? 0 : v));
+
+  it('a worker job paints the same pixels as the page, for every preset and with a mask', () => {
+    const n = 60, { x, y } = cloud(n, W, H), cols = Uint8Array.from({ length: n * 3 }, () => rnd() * 255);
+    const mask = new Uint8Array(W * H).map((_, i) => (i % W < 25 ? 1 : 0));
+    for (const m of [null, mask]) for (const p of PRESETS) {
+      const page = renderMosaic(buildGrid(x, y, n, W, H), cols, W, H, image(160, 80), m, p.style);
+      const job = renderJob({ W, H, MW: 160, MH: 80, n, seedX: x, seedY: y, colors: cols, mask: m, style: p.style });
+      expect(visible(job.data)).toEqual(visible(page.data));
     }
   });
 });
