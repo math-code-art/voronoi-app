@@ -1,4 +1,5 @@
 import { getCurrentTrace, loadSavedTrace, subscribeTrace, readTutorialView, saveTutorialView, getRecoveryStatus, subscribeRecovery } from './session.js';
+import { updateTutorialProgress } from './tutorial-progress.js';
 import { tutorialSteps } from './steps.js';
 import { createDisplayAssets } from './display-assets.js';
 import { nativeLensSource } from './lens-bridge.js';
@@ -141,7 +142,7 @@ export function installTutorial() {
       $('placement-blue').textContent=placement.blue;$('placement-blue').hidden=step.id!=='sites'||advanced;
       $('math-intro').textContent=inspectingImageColors?`This comparison shows the image colors read at the current point locations.${analysis.visibleChangedColors?' The style transformations below explain how the other view is obtained.':''}`:math.what;
       paragraphs($('detail'),math.how);paragraphs($('equations'),math.equations);paragraphs($('math-why'),math.why);
-      $('progress').textContent=`Step ${index+1} of ${steps.length}`;$('bar').max=steps.length;$('bar').value=index+1;
+      updateTutorialProgress($('bar'), $('progress'), index, steps.length);
       $('previous').disabled=index===0;$('next').disabled=index===steps.length-1;
       $('feature-controls').hidden=step.id!=='features'||analysis.features.length<2;
       $('site-controls').hidden=step.id!=='sites'||analysis.sites.length<2;

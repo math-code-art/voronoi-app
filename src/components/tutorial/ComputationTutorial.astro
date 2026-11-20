@@ -2,101 +2,107 @@
 const base = import.meta.env.BASE_URL;
 ---
 <div id="computation-tutorial" class="container trace-tutorial">
-  <header id="tutorial-top" tabindex="-1" class="tutorial-intro">
-    <div class="intro-line"><p class="section-label">Math + Code + Art</p><a class="return-link" href={base}>← Return to Lens</a></div>
-    <h1>Your image, <span class="grad">step by step.</span></h1>
-    <p>Explore the image clues, shapes and colors behind your Lens picture.</p>
-  </header>
-  <p id="trace-empty" role="status">No result is available for the selected Lens mode yet. Open Lens and make a mosaic to explore its actual process here.</p>
-  <p id="trace-local-warning" class="trace-status" role="status" hidden></p>
-  <section id="trace-result" hidden aria-label="Current computation">
-    <div class="trace-context"><p id="trace-meta"></p><p id="trace-source"></p></div>
-    <p id="trace-restoration-note" class="restoration-note" role="status" hidden></p>
-    <p id="trace-status" class="trace-status" role="status" hidden></p>
-    <div class="journey-navigation">
-      <nav aria-label="Explore computation stages"><ol id="trace-steps" class="stage-strip"></ol></nav>
-      <div class="progress-line">
-        <span id="trace-progress" aria-live="polite" aria-atomic="true"></span>
-        <progress id="trace-bar" aria-label="Tutorial progress" value="1" max="1"></progress>
-        <button type="button" id="trace-top" aria-label="Back to top" hidden><span aria-hidden="true">↑</span> <span class="top-long">Back to top</span><span class="top-short">Top</span></button>
-      </div>
-    </div>
-    <article id="trace-stage" class="process-stage" aria-labelledby="trace-heading">
-      <header class="step-title"><p class="section-label" id="trace-stage-label"></p><h2 id="trace-heading" tabindex="-1"></h2></header>
-      <div class="process-visual">
-        <figure>
-          <div id="trace-visual-frame" class="visual-frame"><canvas id="trace-canvas" role="img" aria-label="Current process visualization"></canvas><svg id="trace-selection-outline" aria-hidden="true" hidden><path class="selection-shadow" /><path class="selection-line" /></svg><div id="trace-visual-status" class="visual-status" role="status" hidden><span id="trace-visual-message"></span><button type="button" id="trace-visual-retry" hidden>Retry this view</button></div></div>
-          <figcaption><span id="trace-caption"></span><span id="trace-resolution"></span></figcaption>
-        </figure>
-        <p id="trace-point-legend" class="point-legend" hidden><span><span class="point-lens" aria-hidden="true">●</span> Your Lens points</span><span id="trace-legend-start" hidden><span class="point-start" aria-hidden="true">●</span> Where they started</span></p>
-        <p id="trace-focus-note" class="focus-note" hidden></p>
-      </div>
-      <section class="explanation-panel" aria-labelledby="trace-heading">
-        <div id="trace-reading" class="step-reading">
-          <p id="trace-explanation"></p>
-          <button type="button" id="trace-seed-background" aria-pressed="false" hidden>Show points on chances</button>
-            <div id="trace-site-controls" class="inspection-options" hidden role="group" aria-label="Which points">
-              <button type="button" data-sites="lens" aria-pressed="true">Your Lens points</button><button type="button" data-sites="start" aria-pressed="false">Where they started</button>
-            </div>
-            <div id="trace-feature-controls" class="inspection-options" hidden role="group" aria-label="Image feature">
-              <button type="button" data-feature="luminance" aria-pressed="true">Light</button><button type="button" data-feature="edges" aria-pressed="false">Edges</button>
-            </div>
-          <aside class="math-insight" aria-label="Key mathematical insight"><p class="insight-label">The idea</p><p id="trace-insight"></p><p id="trace-value"></p></aside>
-          <p id="trace-placement-blue" class="placement-blue" hidden></p>
-          <p id="trace-placement-exception" class="inspection-note" role="status" hidden></p>
+  <div class="tutorial-board">
+    <header id="tutorial-top" tabindex="-1" class="tutorial-intro">
+      <div class="intro-line"><p class="section-label">Math + Code + Art</p><a class="return-link" href={base}>← Return to Lens</a></div>
+      <h1>Your image, <span class="grad">step by step.</span></h1>
+      <p>Explore the image clues, shapes and colors behind your Lens picture.</p>
+    </header>
+    <p id="trace-empty" role="status">No result is available for the selected Lens mode yet. Open Lens and make a mosaic to explore its actual process here.</p>
+    <p id="trace-local-warning" class="trace-status" role="status" hidden></p>
+    <section id="trace-result" hidden aria-label="Current computation">
+      <div class="trace-context"><p id="trace-meta"></p><p id="trace-source"></p></div>
+      <p id="trace-restoration-note" class="restoration-note" role="status" hidden></p>
+      <p id="trace-status" class="trace-status" role="status" hidden></p>
+      <div class="journey-navigation">
+        <nav aria-label="Explore computation stages"><ol id="trace-steps" class="stage-strip"></ol></nav>
+        <div class="progress-line">
+          <span id="trace-progress" aria-live="polite" aria-atomic="true"></span>
+          <div id="trace-bar" role="progressbar" aria-label="Tutorial progress" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1"><span id="trace-bar-fill" aria-hidden="true"></span></div>
+          <button type="button" id="trace-top" aria-label="Back to top" hidden><span aria-hidden="true">↑</span> <span class="top-long">Back to top</span><span class="top-short">Top</span></button>
         </div>
-      </section>
-    </article>
-    <section id="trace-placement-comparison" class="placement-comparison" aria-labelledby="trace-placement-heading" hidden>
-      <h3 id="trace-placement-heading">For the same amount of space</h3>
-      <p id="trace-placement-description"></p>
-      <table class="placement-table">
-        <caption>Points across two equally sized groups of locations</caption>
-        <thead><tr><th scope="col">Locations</th><th scope="col">Guide</th><th scope="col">Placed</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Higher chances</th><td id="trace-higher-expected"></td><td id="trace-higher-observed"></td></tr>
-          <tr><th scope="row">Lower chances</th><td id="trace-lower-expected"></td><td id="trace-lower-observed"></td></tr>
-        </tbody>
-      </table>
-      <p id="trace-placement-outcome"></p>
-    </section>
-    <details id="trace-math" class="advanced-math"><summary>Explore the math <span aria-hidden="true">+</span></summary>
-      <div class="advanced-content">
-        <section class="math-section"><h3>What happens?</h3><p id="trace-math-intro"></p></section>
-        <section class="math-section"><h3>How does the math work?</h3><div id="trace-detail"></div><div id="trace-equations" class="math-equations"></div></section>
-        <section class="math-section"><h3>Why does this matter for my image?</h3><div id="trace-math-why"></div></section>
-          <div id="trace-inspect" class="inspection-area" hidden>
-            <p class="insight-label">Compare this calculation</p>
-            <div id="trace-color-controls" class="inspection-options" hidden role="group" aria-label="Cell colors">
-              <button type="button" data-colors="styled" aria-pressed="true">Style colors</button><button type="button" data-colors="source" aria-pressed="false">Image colors</button>
-            </div>
-          </div>
-          <p id="trace-inspection-note" class="inspection-note" hidden></p>
-          <figure id="trace-cdf-figure" class="cdf-figure" hidden>
-            <figcaption>How the chances add up</figcaption>
-            <svg id="trace-cdf" viewBox="0 0 360 190" role="img" aria-labelledby="trace-cdf-title trace-cdf-description">
-              <title id="trace-cdf-title">Cumulative chances across the image</title><desc id="trace-cdf-description"></desc>
-              <path class="chart-guide" d="M60 20V150H344 M60 85H344" />
-              <path class="uniform-reference" d="M60 150L344 20" />
-              <path id="trace-cdf-path" class="cdf-curve" d="" />
-              <g class="chart-label"><text x="53" y="154" text-anchor="end">0%</text><text x="53" y="89" text-anchor="end">50%</text><text x="53" y="24" text-anchor="end">100%</text><text x="60" y="170">0</text><text id="trace-cdf-end" x="344" y="170" text-anchor="end"></text><text x="193" y="187" text-anchor="middle">Pixels counted across the image</text><text x="12" y="85" text-anchor="middle" transform="rotate(-90 12 85)">Total chance</text></g>
-            </svg>
-            <p class="chart-legend"><span>━ Your cumulative chances</span><span>┄ Equal-chance reference</span></p>
-            <p id="trace-cdf-note"></p>
-          </figure>
-          <section id="trace-sampling" class="sampling-summary" aria-label="Recorded sample distribution" hidden>
-            <p class="insight-label">Chances compared with initial choices</p><p id="trace-sampling-summary"></p>
-            <details id="trace-bin-details"><summary>Compare 16 equal-area parts <span aria-hidden="true">+</span></summary>
-              <p>Each part covers 1/16 of the whole picture. The average count adds up its location chances, including placement within each pixel. Placed counts come from the initial points. A single placement can differ from the average.</p>
-              <table class="bin-table"><caption>Parts numbered left to right, then top to bottom</caption><thead><tr><th scope="col">Part</th><th scope="col">Average</th><th scope="col">Placed</th></tr></thead><tbody id="trace-bins"></tbody></table>
-            </details>
-          </section>
-        <button type="button" id="trace-zoom-open" hidden>Open this view ↗</button>
       </div>
-    </details>
-    <nav class="step-navigation" aria-label="Previous and next stages"><button type="button" id="trace-previous"><span aria-hidden="true">←</span> Previous</button><button type="button" id="trace-next">Next <span aria-hidden="true">→</span></button></nav>
-    <p class="trace-footnote">This picture follows your Lens result. Return to Lens to continue creating.</p>
-  </section>
+      <article id="trace-stage" class="process-stage" aria-labelledby="trace-heading">
+        <div class="visual-zone">
+          <div class="process-visual">
+            <figure>
+              <div id="trace-visual-frame" class="visual-frame"><canvas id="trace-canvas" role="img" aria-label="Current process visualization"></canvas><svg id="trace-selection-outline" aria-hidden="true" hidden><path class="selection-shadow" /><path class="selection-line" /></svg><div id="trace-visual-status" class="visual-status" role="status" hidden><span id="trace-visual-message"></span><button type="button" id="trace-visual-retry" hidden>Retry this view</button></div></div>
+              <figcaption><span id="trace-caption"></span><span id="trace-resolution"></span></figcaption>
+            </figure>
+            <p id="trace-point-legend" class="point-legend" hidden><span><span class="point-lens" aria-hidden="true">●</span> Your Lens points</span><span id="trace-legend-start" hidden><span class="point-start" aria-hidden="true">●</span> Where they started</span></p>
+            <p id="trace-focus-note" class="focus-note" hidden></p>
+          </div>
+        </div>
+        <div class="step-content">
+          <header class="step-title"><p class="section-label" id="trace-stage-label"></p><h2 id="trace-heading" tabindex="-1"></h2></header>
+          <section class="explanation-panel" aria-labelledby="trace-heading">
+            <div id="trace-reading" class="step-reading">
+              <p id="trace-explanation"></p>
+              <button type="button" id="trace-seed-background" aria-pressed="false" hidden>Show points on chances</button>
+                <div id="trace-site-controls" class="inspection-options" hidden role="group" aria-label="Which points">
+                  <button type="button" data-sites="lens" aria-pressed="true">Your Lens points</button><button type="button" data-sites="start" aria-pressed="false">Where they started</button>
+                </div>
+                <div id="trace-feature-controls" class="inspection-options" hidden role="group" aria-label="Image feature">
+                  <button type="button" data-feature="luminance" aria-pressed="true">Light</button><button type="button" data-feature="edges" aria-pressed="false">Edges</button>
+                </div>
+              <aside class="math-insight" aria-label="Key mathematical insight"><p class="insight-label">The idea</p><p id="trace-insight"></p><p id="trace-value"></p></aside>
+              <p id="trace-placement-blue" class="placement-blue" hidden></p>
+              <p id="trace-placement-exception" class="inspection-note" role="status" hidden></p>
+            </div>
+          </section>
+        </div>
+      </article>
+      <section id="trace-placement-comparison" class="placement-comparison" aria-labelledby="trace-placement-heading" hidden>
+        <h3 id="trace-placement-heading">For the same amount of space</h3>
+        <p id="trace-placement-description"></p>
+        <table class="placement-table">
+          <caption>Points across two equally sized groups of locations</caption>
+          <thead><tr><th scope="col">Locations</th><th scope="col">Guide</th><th scope="col">Placed</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Higher chances</th><td id="trace-higher-expected"></td><td id="trace-higher-observed"></td></tr>
+            <tr><th scope="row">Lower chances</th><td id="trace-lower-expected"></td><td id="trace-lower-observed"></td></tr>
+          </tbody>
+        </table>
+        <p id="trace-placement-outcome"></p>
+      </section>
+      <details id="trace-math" class="advanced-math"><summary>Explore the math <span aria-hidden="true">+</span></summary>
+        <div class="advanced-content">
+          <section class="math-section"><h3>What happens?</h3><p id="trace-math-intro"></p></section>
+          <section class="math-section"><h3>How does the math work?</h3><div id="trace-detail"></div><div id="trace-equations" class="math-equations"></div></section>
+          <section class="math-section"><h3>Why does this matter for my image?</h3><div id="trace-math-why"></div></section>
+            <div id="trace-inspect" class="inspection-area" hidden>
+              <p class="insight-label">Compare this calculation</p>
+              <div id="trace-color-controls" class="inspection-options" hidden role="group" aria-label="Cell colors">
+                <button type="button" data-colors="styled" aria-pressed="true">Style colors</button><button type="button" data-colors="source" aria-pressed="false">Image colors</button>
+              </div>
+            </div>
+            <p id="trace-inspection-note" class="inspection-note" hidden></p>
+            <figure id="trace-cdf-figure" class="cdf-figure" hidden>
+              <figcaption>How the chances add up</figcaption>
+              <svg id="trace-cdf" viewBox="0 0 360 190" role="img" aria-labelledby="trace-cdf-title trace-cdf-description">
+                <title id="trace-cdf-title">Cumulative chances across the image</title><desc id="trace-cdf-description"></desc>
+                <path class="chart-guide" d="M60 20V150H344 M60 85H344" />
+                <path class="uniform-reference" d="M60 150L344 20" />
+                <path id="trace-cdf-path" class="cdf-curve" d="" />
+                <g class="chart-label"><text x="53" y="154" text-anchor="end">0%</text><text x="53" y="89" text-anchor="end">50%</text><text x="53" y="24" text-anchor="end">100%</text><text x="60" y="170">0</text><text id="trace-cdf-end" x="344" y="170" text-anchor="end"></text><text x="193" y="187" text-anchor="middle">Pixels counted across the image</text><text x="12" y="85" text-anchor="middle" transform="rotate(-90 12 85)">Total chance</text></g>
+              </svg>
+              <p class="chart-legend"><span>━ Your cumulative chances</span><span>┄ Equal-chance reference</span></p>
+              <p id="trace-cdf-note"></p>
+            </figure>
+            <section id="trace-sampling" class="sampling-summary" aria-label="Recorded sample distribution" hidden>
+              <p class="insight-label">Chances compared with initial choices</p><p id="trace-sampling-summary"></p>
+              <details id="trace-bin-details"><summary>Compare 16 equal-area parts <span aria-hidden="true">+</span></summary>
+                <p>Each part covers 1/16 of the whole picture. The average count adds up its location chances, including placement within each pixel. Placed counts come from the initial points. A single placement can differ from the average.</p>
+                <table class="bin-table"><caption>Parts numbered left to right, then top to bottom</caption><thead><tr><th scope="col">Part</th><th scope="col">Average</th><th scope="col">Placed</th></tr></thead><tbody id="trace-bins"></tbody></table>
+              </details>
+            </section>
+          <button type="button" id="trace-zoom-open" hidden>Open this view ↗</button>
+        </div>
+      </details>
+      <p class="trace-footnote">This picture follows your Lens result. Return to Lens to continue creating.</p>
+      <nav class="step-navigation" aria-label="Previous and next stages"><button type="button" id="trace-previous"><span aria-hidden="true">←</span> Previous</button><button type="button" id="trace-next">Next <span aria-hidden="true">→</span></button></nav>
+    </section>
+  </div>
 
   <dialog id="trace-zoom" aria-labelledby="trace-zoom-heading">
     <div class="zoom-header"><h2 id="trace-zoom-heading">A separate image view</h2><button type="button" id="trace-zoom-close">Close</button></div>
@@ -113,20 +119,29 @@ const base = import.meta.env.BASE_URL;
   .visual-status { position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; gap:12px; flex-direction:column; background:var(--surface, #202020); color:var(--text, #fff); padding:20px; text-align:center; }
   .visual-status[hidden] { display:none; }
 
-  .trace-tutorial { max-width: 1180px; padding-bottom: 20px; font-size: 17px; }
-  .tutorial-intro { padding: .65rem 0 1.25rem; scroll-margin-top: calc(var(--nav-h) + 12px); }
+  .trace-tutorial {
+    --board-padding: 28px;
+    --board-surface: color-mix(in srgb, var(--bg) 98%, var(--accent) 2%);
+    --board-tint: var(--surface);
+    max-width: 1240px; margin-block: 24px; font-size: 17px; overflow-anchor: none;
+  }
+  .tutorial-board {
+    background: var(--board-surface); border: 1px solid var(--border);
+    border-radius: var(--radius-tile); min-width: 0;
+  }
+  .tutorial-intro { background: var(--board-tint); border-radius: var(--radius-tile) var(--radius-tile) 0 0; padding: 20px var(--board-padding); scroll-margin-top: calc(var(--nav-h) + 12px); }
   .intro-line { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
   .section-label { font-size: 13px; letter-spacing: .08em; margin: 0; }
-  .tutorial-intro h1 { font-size: clamp(28px, 3.3vw, 38px); letter-spacing: -.045em; line-height: 1.2; }
+  .tutorial-intro h1 { font-size: clamp(28px, 3.3vw, 38px); letter-spacing: -.03em; line-height: 1.2; }
   .tutorial-intro h1 span { display: inline-block; }
   .tutorial-intro > p { font-size: 16px; margin-top: .4rem; }
   .return-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-strong); font-size: 14px; white-space: nowrap; }
-  #trace-empty { background: var(--surface); padding: 1.2rem; border-left: 3px solid var(--gold); }
-  .trace-context { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; padding: .65rem 0; border-block: 1px solid var(--border); }
+  #trace-empty { margin: 0; padding: var(--board-padding); border-top: 1px solid var(--border); }
+  .trace-context { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; padding: 12px var(--board-padding); background: var(--board-tint); border-block: 1px solid var(--border); }
   #trace-meta { font-size: 14px; font-weight: 600; color: var(--text); }
   #trace-source { font-size: 14px; overflow-wrap: anywhere; min-width: 0; }
-  .trace-status { margin-top: .65rem; padding: .6rem .85rem; background: var(--surface-2); border-left: 3px solid var(--accent); font-size: 16px; }
-  .journey-navigation { position: sticky; top: var(--nav-h); z-index: 20; padding-top: .85rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .trace-status { margin: 0; padding: 12px var(--board-padding); background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 16px; }
+  .journey-navigation { position: sticky; top: var(--nav-h); z-index: 20; padding: 12px var(--board-padding) 0; background: var(--board-tint); border-bottom: 1px solid var(--border); }
   .stage-strip { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0 0 .25rem; }
   .stage-strip :global(li) { flex: 0 0 auto; }
   .stage-strip :global(button) { touch-action: manipulation; display: flex; align-items: center; gap: .45rem; padding: .35rem .65rem .35rem .4rem; min-height: 44px; border: 1px solid transparent; background: transparent; border-radius: var(--radius); font: 500 14px var(--font-body); color: var(--muted); white-space: nowrap; cursor: pointer; }
@@ -139,12 +154,20 @@ const base = import.meta.env.BASE_URL;
   a:focus-visible, button:focus-visible, summary:focus-visible, .stage-strip :global(button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
   .progress-line { display: flex; align-items: center; gap: 1rem; min-height: 44px; font: 13px var(--font-mono); }
   #trace-progress { min-width: 13ch; white-space: nowrap; color: var(--muted); }
-  progress { flex: 1; min-width: 20px; height: 4px; accent-color: var(--accent); }
+  #trace-bar { flex: 1; min-width: 20px; height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--progress-track); }
+  #trace-bar-fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--accent); transform: scaleX(var(--step-progress, 1)); transform-origin: left center; }
+  #trace-bar[data-ready] #trace-bar-fill { transition: transform 240ms var(--ease-out); }
+  @media (prefers-reduced-motion: reduce) {
+    #trace-bar[data-ready] #trace-bar-fill { transition: none; }
+  }
   #trace-top { border: 0; background: transparent; color: var(--accent-strong); padding: .4rem .2rem; font: 14px var(--font-body); white-space: nowrap; }
   .top-short { display: none; }
-  .process-stage { display: grid; grid-template-areas: 'visual title' 'visual story'; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); column-gap: clamp(28px, 4vw, 56px); padding-top: 1.5rem; align-items: start; overflow-anchor: none; }
-  .process-visual { grid-area: visual; min-width: 0; }
-  figure { margin: 0; display: grid; justify-items: center; gap: 10px; }
+  .process-stage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); align-items: start; overflow-anchor: none; }
+  .visual-zone { align-self: stretch; min-width: 0; padding: var(--board-padding); background: var(--board-tint); border-right: 1px solid var(--border); }
+  .process-visual { min-width: 0; }
+  .step-content { min-width: 0; padding: var(--board-padding); }
+  .step-reading { max-width: 65ch; }
+  figure { margin: 0; display: grid; justify-items: center; gap: 12px; }
   .visual-frame { position: relative; box-sizing: content-box; width: var(--display-width, 300px); height: var(--display-height, 300px); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background-color: var(--surface); background-image: conic-gradient(var(--border) 25%, transparent 0 50%, var(--border) 0 75%, transparent 0); background-size: 16px 16px; }
   #trace-selection-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #trace-selection-outline path { fill: none; vector-effect: non-scaling-stroke; }
@@ -155,25 +178,24 @@ const base = import.meta.env.BASE_URL;
   .point-lens { color: rgba(20,20,25,0.75); -webkit-text-stroke: 1px var(--canvas-paper); }
   .point-start { color: var(--canvas-paper); -webkit-text-stroke: 1px var(--ucla-darkest-blue); }
   .focus-note { max-width: 65ch; margin: .7rem auto 0; font-size: 14px; line-height: 1.55; text-align: center; color: var(--muted); }
-  .restoration-note { margin-block: .6rem; font-size: .85rem; color: var(--muted); }
-  .trace-tutorial { overflow-anchor: none; }
-  .advanced-math { margin-top: 1.2rem; border-top: 1px solid var(--border); }
-  .advanced-math > summary { padding-block: .9rem; font-weight: 500; }
-  .advanced-content { padding: 0 0 1rem; }
-  .advanced-content > p { max-width: 85ch; }
+  .restoration-note { margin: 0; padding: 12px var(--board-padding); background: var(--board-tint); border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+  .advanced-math { margin: 0; border-top: 1px solid var(--border); border-bottom: 0; }
+  .advanced-math > summary { padding: 16px var(--board-padding); font-weight: 500; }
+  .advanced-content { padding: 0 var(--board-padding) 24px; }
+  .advanced-content > p { max-width: 75ch; }
   #trace-math-intro { font-size: 17px; color: var(--text); }
   #trace-detail { line-height: 1.7; }
-  .math-section { margin-block: .8rem 1rem; max-width: 85ch; }
+  .math-section { margin-block: .8rem 1rem; max-width: 75ch; }
   .math-section h3 { font-size: 18px; font-weight: 500; }
   .math-section :global(p) { font-size: 16px; line-height: 1.65; padding-block: .25rem; margin-block: .35rem; overflow-wrap: anywhere; }
   .math-equations :global(p) { font-family: var(--font-mono); font-size: 14px; padding: .7rem; margin-block: .6rem; background: var(--surface-2); border-left: 2px solid var(--accent); overflow-wrap: anywhere; white-space: normal; }
   #trace-cdf-figure { max-width: 800px; margin-inline: auto; }
   .advanced-content .sampling-summary { max-width: 800px; margin-inline: auto; }
   #trace-canvas { display: block; width: 100%; height: 100%; }
-  figcaption { display: grid; grid-template-rows: 21px 21px; height: 42px; width: 100%; font-size: 14px; line-height: 21px; color: var(--muted); text-align: center; }
+  figcaption { display: grid; gap: 2px; width: 100%; font-size: 14px; line-height: 21px; color: var(--muted); text-align: center; }
   #trace-resolution { font-size: 13px; }
-  .explanation-panel { grid-area: story; min-width: 0; }
-  .step-title { grid-area: title; padding-bottom: .85rem; }
+  .explanation-panel { min-width: 0; }
+  .step-title { padding-bottom: 16px; }
   .step-title .section-label { margin-bottom: .45rem; color: var(--accent-strong); }
   h2 { font-size: clamp(22px, 2.3vw, 28px); line-height: 1.25; letter-spacing: -.03em; }
   #trace-heading { min-height: var(--heading-height, 0px); }
@@ -201,12 +223,14 @@ const base = import.meta.env.BASE_URL;
   .bin-table caption { text-align: left; font-size: 12px; color: var(--muted); padding-bottom: .5rem; }
   .bin-table th, .bin-table td { text-align: right; padding: .25rem .45rem; border-bottom: 1px solid var(--border); }
   .bin-table th:first-child, .bin-table td:first-child { text-align: left; }
-  .math-insight { margin-top: 1rem; padding-left: 1rem; border-left: 3px solid var(--gold); }
+  .math-insight { margin-top: 20px; padding-left: 16px; border-left: 2px solid var(--gold); }
   .insight-label { font: 13px var(--font-mono); color: var(--muted); margin-bottom: .35rem; }
   #trace-insight { font-size: 17px; color: var(--text); line-height: 1.5; overflow-wrap: anywhere; }
   #trace-value { font-size: 14px; line-height: 1.6; margin-top: .45rem; }
   .placement-blue { margin-top: 1rem; font-size: 16px; line-height: 1.65; }
-  .placement-comparison { max-width: 680px; margin: 1.2rem auto 0; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .placement-comparison { margin: 0; padding: 24px var(--board-padding); border-top: 1px solid var(--border); }
+  .placement-comparison > * { max-width: 75ch; }
+  .placement-comparison table { max-width: 680px; }
   .placement-comparison h3 { font-size: 19px; font-weight: 500; }
   .placement-comparison p { font-size: 15px; line-height: 1.65; margin-block: .5rem; }
   .placement-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -220,7 +244,13 @@ const base = import.meta.env.BASE_URL;
   details[open] summary span { transform: rotate(45deg); }
   details p { font-size: 16px; padding-block: .4rem 1rem; overflow-wrap: anywhere; }
   button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-  .step-navigation { position: fixed; z-index: 80; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: min(calc(100% - 48px), 1132px); display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 68px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); box-shadow: 0 -3px 16px rgba(var(--shadow-rgb),.04); }
+  .step-navigation {
+    position: sticky; z-index: 80; bottom: 0; display: flex;
+    justify-content: space-between; align-items: center; gap: 16px;
+    min-height: 76px; padding: 16px var(--board-padding) calc(16px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-tile) var(--radius-tile);
+    background: var(--board-tint);
+  }
   .step-navigation button { height: 44px; width: 120px; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: .8rem; }
   #trace-zoom-open { margin-top: .8rem; font-size: 14px; color: var(--accent-strong); }
   dialog { margin: auto; max-width: min(92vw, 900px); max-height: 90svh; padding: 1rem; border: 1px solid var(--border-2); border-radius: var(--radius); color: var(--text); background: var(--bg); }
@@ -231,38 +261,39 @@ const base = import.meta.env.BASE_URL;
   .zoom-content { overflow: auto; max-height: 65svh; max-width: 100%; margin-top: .75rem; }
   #trace-zoom-canvas { display: block; max-width: none; }
   #trace-next:not(:disabled) { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .trace-footnote { font-size: 14px; line-height: 1.6; border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1.5rem; max-width: 65ch; }
+  .trace-footnote { font-size: 14px; line-height: 1.6; border-top: 1px solid var(--border); padding: 16px var(--board-padding); margin: 0; }
   :global(html[data-vorolens-page='tutorial'] .footer) { margin-top: 24px; padding-top: 24px; padding-bottom: 24px; }
-  :global(html[data-vorolens-page='tutorial']:has(#trace-result:not([hidden])) .footer) { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  :global(html[data-vorolens-page='tutorial']) { scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
   [hidden] { display: none; }
   @media (min-width: 900px) {
-    .trace-tutorial[data-frame-shape='portrait'] .process-stage { grid-template-columns: minmax(220px, 1fr) minmax(0, 1.2fr); }
-    .trace-tutorial[data-frame-shape='tall'] .process-stage { grid-template-columns: minmax(180px, .7fr) minmax(0, 1.3fr); }
+    .trace-tutorial[data-frame-shape='portrait'] .process-stage { grid-template-columns: minmax(260px, .85fr) minmax(0, 1.15fr); }
+    .trace-tutorial[data-frame-shape='tall'] .process-stage { grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr); }
   }
   @media (max-width: 899px) {
     .stage-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; overscroll-behavior-inline: contain; scroll-padding-inline: .2rem; padding: .2rem .15rem .45rem; }
     .stage-strip :global(button) { border-color: var(--border); }
-    .process-stage { grid-template-areas: 'title' 'visual' 'story'; grid-template-rows: auto auto auto; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: 1.2rem; }
-    .step-navigation { left: 0; right: 0; bottom: 0; transform: none; width: 100%; height: calc(68px + env(safe-area-inset-bottom, 0px)); padding: 12px 1rem calc(12px + env(safe-area-inset-bottom, 0px)); border-inline: 0; border-radius: 0; }
-    .step-title { padding-bottom: 0; }
+    .process-stage { grid-template-columns: minmax(0, 1fr); }
+    .visual-zone { border-right: 0; border-bottom: 1px solid var(--border); }
+    .step-navigation { min-height: 68px; padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .step-title { padding-bottom: 16px; }
     .step-title .section-label { display: none; }
     .math-insight { margin-top: .9rem; }
 
   }
   @media (max-width: 620px) {
-    .trace-tutorial { padding-inline: 1rem; }
-    .tutorial-intro { padding: .35rem 0 .8rem; }
+    .trace-tutorial { --board-padding: 16px; padding-inline: 8px; margin-block: 12px; }
+    .tutorial-intro { padding-block: 12px 16px; }
     .tutorial-intro h1 { font-size: clamp(23px, 6.1vw, 29px); }
     .tutorial-intro > p { font-size: 16px; margin-top: .3rem; }
     .intro-line .section-label { font-size: 11px; letter-spacing: .035em; }
     .return-link { font-size: 14px; }
-    .trace-context { display: block; padding-block: .5rem; }
+    .trace-context { display: block; padding-block: 12px; }
     #trace-source { font-size: 14px; line-height: 1.5; }
-    .journey-navigation { padding-top: .55rem; }
+    .journey-navigation { padding-top: 8px; }
     .progress-line { gap: .65rem; font-size: 13px; }
     .top-long { display: none; } .top-short { display: inline; }
     #trace-top { min-width: 50px; }
     h2 { font-size: 24px; }
-    .trace-footnote { margin-top: 1.15rem; }
+
   }
 </style>

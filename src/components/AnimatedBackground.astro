@@ -1,0 +1,17 @@
+---
+// One scene survives Astro navigation independently of the saved Lens workspace.
+---
+<canvas id="lens-backdrop" class="animated-background" transition:persist="animated-background" aria-hidden="true"></canvas>
+
+<script>
+  import { installBackdrop } from '../lib/backdrop-controller.js';
+  installBackdrop();
+</script>
+
+<style>
+  /* lvh avoids reallocating when a mobile browser's address bar retracts. */
+  .animated-background {
+    position: fixed; inset: 0 auto auto 0; width: 100%; height: 100vh; height: 100lvh;
+    z-index: -1; display: block; pointer-events: none;
+  }
+</style>

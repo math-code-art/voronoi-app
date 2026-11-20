@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { ViewTransitions } from 'astro:transitions';
+import AnimatedBackground from '../components/AnimatedBackground.astro';
 import SavedResultsPrivacy from '../components/SavedResultsPrivacy.astro';
 
 interface Props {
@@ -70,6 +71,7 @@ const links = [
   <title>{title === 'VoroLens' ? 'VoroLens' : `${title} — VoroLens`}</title>
 </head>
 <body>
+  <AnimatedBackground />
   <header class="nav-wrap">
     <nav class="container nav-inner">
       <a href={base} class="nav-logo">

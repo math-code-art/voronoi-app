@@ -4,12 +4,10 @@ import VoronoiMosaicDemo from '../components/VoronoiMosaicDemo.astro';
 import SamMosaicDemo from '../components/SamMosaicDemo.astro';
 import GuidedTour from '../components/tour/GuidedTour.astro';
 import Portal from '../components/Portal.astro';
-import LensBackdrop from '../components/LensBackdrop.astro';
 ---
 <Layout title="VoroLens" description="Turn any image into a Voronoi mosaic — adaptive sampling and Segment Anything, right in your browser.">
   <Portal />
   <div id="lens-workspace" transition:persist="lens-workspace">
-  <LensBackdrop />
   <section class="section lens">
     <div class="container narrow">
       <h1 class="lens-title grad">VoroLens</h1>

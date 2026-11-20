@@ -8,6 +8,7 @@
   --surface-2:  #eaf1f9;
   --border:     #dde6f0;
   --border-2:   #c5d3e3;
+  --progress-track: #c5d9e7;
 
   /* UCLA brand palette (official values from brand.ucla.edu — confirm against the
      hex codes shared in Slack and adjust here; everything else reads these tokens). */
@@ -45,8 +46,8 @@
   /* Neutral surfaces that belong to the artwork, so they stay the same in both themes. */
   --canvas-paper: #ffffff;
   --mat: #f1f0ec;
-  /* What shows behind the Lens: the page colour, or in the dark theme the living background's. */
-  --lens-ground: var(--bg);
+  /* Fallback behind the shared canvas, including before its first paint. */
+  --lens-ground: #f4f9fc;
   --overlay-bg:   rgba(23,23,28,0.82);
   --overlay-text: #ffffff;
 
@@ -105,6 +106,7 @@
     --surface-2:  #17324a;
     --border:     #22405b;
     --border-2:   #2f5373;
+    --progress-track: #28485f;
 
     --accent:        var(--ucla-lighter-blue);
     --accent-strong: var(--ucla-lightest-blue);
@@ -133,6 +135,7 @@
   --surface-2:  #17324a;
   --border:     #22405b;
   --border-2:   #2f5373;
+  --progress-track: #28485f;
 
   --accent:        var(--ucla-lighter-blue);
   --accent-strong: var(--ucla-lightest-blue);
@@ -159,24 +162,17 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
-  background: var(--bg);
+  background: var(--lens-ground);
+  isolation: isolate;
   color: var(--text);
   font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
-
-  /* Subtle dot-grid background — references graph paper / coordinate planes */
-  background-image: radial-gradient(circle, var(--faint) 1px, transparent 1px);
-  background-size: 28px 28px;
-  background-attachment: fixed;
 }
 a { color: inherit; text-decoration: none; }
 img, video { max-width: 100%; display: block; }
 ul { list-style: none; }
-
-/* The dot grid stays on the Tutorial. The Lens has the living background instead. */
-html[data-vorolens-page='lens'] body { background-image: none; background-color: var(--lens-ground); }
 
 /* ─── Type scale ─────────────────────────────────────────────── */
 h1 {

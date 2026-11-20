@@ -1,12 +1,14 @@
-// The living background behind the Lens, in the dark theme only: the portal's tessellation at the
-// portal's size and speed, in near-black blues with some gold outlines.
-// The screen itself is src/components/LensBackdrop.astro.
+// Shared Lens/Tutorial tessellation. The original dark palette, geometry and speed
+// stay together here. Light mode uses the same cells with quiet blue/cyan fills.
 
 import { Delaunay } from 'd3-delaunay';
 import { cellCount, createPoints, placePoint } from './portal.js';
 
 // Canvas needs numbers, so the edge colour repeats --ucla-gold in global.css.
 export const BACKDROP = { low: [6, 16, 26], high: [15, 36, 54], edge: [255, 209, 0] };
+export const LIGHT_BACKDROP = {
+  low: [250, 252, 254], high: [229, 242, 246], edge: [188, 214, 228], warmEdge: [224, 211, 168],
+};
 
 export const OUTLINED_SHARE = 0.2;
 const GOLDEN = 0.618033988749895;
@@ -27,16 +29,17 @@ const css = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{ reducedMotion?: boolean }} options
+ * @param {{ reducedMotion?: boolean, dark?: boolean }} options
  */
-export function createBackdrop(canvas, { reducedMotion = false } = {}) {
+export function createBackdrop(canvas, { reducedMotion = false, dark = true } = {}) {
   const ctx = canvas.getContext('2d', { alpha: false });
   let W = 0, H = 0, dpr = 1, spacing = 1, points = null, coords = null, delaunay = null, voronoi = null, outlined = null;
+  let palette = dark ? BACKDROP : LIGHT_BACKDROP, disposed = false;
   let raf = 0, last = 0, lastPaint = 0, clock = Math.random() * 400, wanted = false;
 
   function build() {
     const cssW = canvas.clientWidth, cssH = canvas.clientHeight;
-    if (!cssW || !cssH) return;   // hidden in the light theme: nothing to size yet
+    if (!cssW || !cssH || disposed || !ctx) return;
     dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
     const nextW = Math.round(cssW * dpr), nextH = Math.round(cssH * dpr);
     if (nextW === W && nextH === H) return;
@@ -57,21 +60,29 @@ export function createBackdrop(canvas, { reducedMotion = false } = {}) {
   }
 
   function paint() {
-    if (!points) return;
-    ctx.fillStyle = css(backdropColor(0.5));   // hides the hairlines where filled cells meet
+    if (!points || !ctx || disposed) return;
+    ctx.fillStyle = css(backdropColor(0.5, palette));   // hides the hairlines where filled cells meet
     ctx.fillRect(0, 0, W, H);
     for (let i = 0; i < points.n; i++) {
       ctx.beginPath();
       voronoi.renderCell(i, ctx);
-      ctx.fillStyle = css(backdropColor(points.shade[i]));
+      ctx.fillStyle = css(backdropColor(points.shade[i], palette));
       ctx.fill();
     }
     ctx.beginPath();
-    for (const i of outlined) voronoi.renderCell(i, ctx);
-    ctx.strokeStyle = css(BACKDROP.edge);
+    for (const i of outlined) {
+      if (!palette.warmEdge || i % 7 !== 0) voronoi.renderCell(i, ctx);
+    }
+    ctx.strokeStyle = css(palette.edge);
     ctx.lineWidth = dpr;
     ctx.lineJoin = 'round';
     ctx.stroke();
+    if (palette.warmEdge) {
+      ctx.beginPath();
+      for (const i of outlined) if (i % 7 === 0) voronoi.renderCell(i, ctx);
+      ctx.strokeStyle = css(palette.warmEdge);
+      ctx.stroke();
+    }
   }
 
   function frame(now) {
@@ -91,7 +102,7 @@ export function createBackdrop(canvas, { reducedMotion = false } = {}) {
   }
 
   function run() {
-    if (raf || !wanted || reducedMotion) return;
+    if (raf || !wanted || reducedMotion || disposed || !points) return;
     last = lastPaint = performance.now() - FRAME_MS;
     raf = requestAnimationFrame(frame);
   }
@@ -101,6 +112,22 @@ export function createBackdrop(canvas, { reducedMotion = false } = {}) {
     start() { build(); paint(); },
     /** @param {boolean} on  whether the background should currently be moving */
     setRunning(on) { wanted = on; if (on) run(); else halt(); },
-    resize() { build(); paint(); },
+    resize() { build(); paint(); run(); },
+    setDark(on) {
+      const next = on ? BACKDROP : LIGHT_BACKDROP;
+      if (next === palette) return;
+      palette = next;
+      paint();
+    },
+    setReducedMotion(on) {
+      reducedMotion = on;
+      if (on) halt(); else run();
+    },
+    dispose() {
+      disposed = true;
+      halt();
+      points = coords = delaunay = voronoi = outlined = null;
+      canvas.width = canvas.height = 0;
+    },
   };
 }
