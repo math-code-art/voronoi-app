@@ -2,13 +2,13 @@
 // their centroids) and Breathe (relax repeatedly until the mosaic settles).
 // `draw(moving)` is the caller's render; `moving` is true on in-between frames so the
 // caller can render cheaply, and false on the final frame.
+import { reducedMotion } from './motion-preference.js';
 import { meanShift } from './voronoi/index.js';
 
 const GROW_MS = 2500, RELAX_MS = 450, GROW_START = 6;
 const SETTLED_PX = 0.05, MAX_BREATHS = 60;
 
-export const prefersReducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const prefersReducedMotion = () => reducedMotion();
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
 export function createMotion(mosaic, draw, { onBreatheChange } = {}) {

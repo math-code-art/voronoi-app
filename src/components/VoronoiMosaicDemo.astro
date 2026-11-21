@@ -38,12 +38,12 @@ import Stage from './Stage.astro';
       </div>
       <div class="vdemo__views" id="vdemo-viewpanel" hidden>
         <figure>
-          <canvas id="vdemo-orig" width="220" height="220" aria-label="Original image"></canvas>
+          <canvas id="vdemo-orig" role="img" width="220" height="220" aria-label="Original image"></canvas>
           <figcaption>Original</figcaption>
         </figure>
         <figure>
-          <canvas id="vdemo-dens" width="220" height="220" aria-label="Density map"></canvas>
-          <figcaption>Density map</figcaption>
+          <canvas id="vdemo-dens" role="img" aria-describedby="vdemo-density-description" width="220" height="220" aria-label="Density map"></canvas>
+          <figcaption id="vdemo-density-description">Density map · higher weights run from pale blue through blue to gold. Weights combine darkness and edges using the current controls; this is a weight map, before the recorded chance intervals used in Tutorial.</figcaption>
         </figure>
       </div>
       <p class="vdemo__hint">
@@ -51,21 +51,22 @@ import Stage from './Stage.astro';
         <em>Relax</em> moves every seed to the centre of its cell; <em>Breathe</em> keeps relaxing until
         the mosaic settles &mdash; watch it drift from photo toward honeycomb.
       </p>
+      <p id="vdemo-parameter-help" class="vdemo__hint">Weights range from 0 to 1 and guide initial point placement; the point count ranges from 100 to 1200. Arrow keys adjust the focused slider. Changing a value updates the mosaic.</p>
       <div class="vdemo__sliders">
         <label class="vdemo__row">
-          <span>Brightness weight <code>w_b</code></span>
-          <input type="range" id="vdemo-wb" min="0" max="1" step="0.05" value="0.6" />
-          <output id="vdemo-wbv">0.60</output>
+          <span id="vdemo-wb-label">Brightness weight <code>w_b</code></span>
+          <input type="range" id="vdemo-wb" aria-labelledby="vdemo-wb-label" aria-describedby="vdemo-parameter-help" min="0" max="1" step="0.05" value="0.6" />
+          <output for="vdemo-wb" id="vdemo-wbv">0.60</output>
         </label>
         <label class="vdemo__row">
-          <span>Edge weight <code>w_e</code></span>
-          <input type="range" id="vdemo-we" min="0" max="1" step="0.05" value="0.4" />
-          <output id="vdemo-wev">0.40</output>
+          <span id="vdemo-we-label">Edge weight <code>w_e</code></span>
+          <input type="range" id="vdemo-we" aria-labelledby="vdemo-we-label" aria-describedby="vdemo-parameter-help" min="0" max="1" step="0.05" value="0.4" />
+          <output for="vdemo-we" id="vdemo-wev">0.40</output>
         </label>
         <label class="vdemo__row">
-          <span>Points <code>N</code></span>
-          <input type="range" id="vdemo-n" min="100" max="1200" step="50" value="500" />
-          <output id="vdemo-nv">500</output>
+          <span id="vdemo-n-label">Points <code>N</code></span>
+          <input type="range" id="vdemo-n" aria-labelledby="vdemo-n-label" aria-describedby="vdemo-parameter-help" min="100" max="1200" step="50" value="500" />
+          <output for="vdemo-n" id="vdemo-nv">500</output>
         </label>
       </div>
         <p class="vdemo__method">
@@ -145,11 +146,17 @@ import Stage from './Stage.astro';
       mosaic.setSource(sctx.getImageData(0, 0, W, H).data, W, H);
     }
 
+    function describePicture(count) {
+      const description = `Mosaic from ${sourceInfo?.name || 'the current image'}, using ${count} current points. Regions follow nearest-point ownership; the selected style supplies colors and may add borders or triangle fills.${showPts ? ' Point dots are visible.' : ''} Tutorial describes this same result in detail.`;
+      if (mosCanvas.getAttribute('aria-label') !== description) mosCanvas.setAttribute('aria-label', description);
+    }
+
     // Mosaic rendered at MW x MH on this thread: the exact frame the Tutorial captures.
     function paintNow() {
       mctx.putImageData(mosaic.render(mosImage), 0, 0);
       // Same helper as the Tutorial points step: current points, after any motion.
       if (showPts) drawPoints(mctx, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length, MW / W, MH / H);
+      describePicture(mosaic.s.grid.next.length);
       traceAdapter?.frame();
     }
 
@@ -159,6 +166,7 @@ import Stage from './Stage.astro';
       present(bitmap, job) {
         mctx.drawImage(bitmap, 0, 0);
         if (showPts) drawPoints(mctx, job.seedX, job.seedY, job.n, MW / W, MH / H);
+        describePicture(job.n);
         traceAdapter?.frame();
       },
       presentSharp(bitmap, job) {

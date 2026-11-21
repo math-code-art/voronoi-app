@@ -1,3 +1,7 @@
+import { recordedReveal } from './recorded-reveal.js';
+import { readAloud } from './read-aloud.js';
+import { equationSpeech } from './math-speech.js';
+import { reducedMotion } from '../motion-preference.js';
 import { getCurrentTrace, loadSavedTrace, subscribeTrace, readTutorialView, saveTutorialView, getRecoveryStatus, subscribeRecovery } from './session.js';
 import { updateTutorialProgress } from './tutorial-progress.js';
 import { tutorialSteps } from './steps.js';
@@ -30,6 +34,8 @@ export function installTutorial() {
     let trace = null, analysis = null, evidence = null, view = null, population = null, background = 'source', steps = [], index = 0, feature = 'luminance', sitesView = 'lens', colorsView = 'styled', disposed = false, layoutKey = '';
     let mathExpanded = readMathPreference();
     const anchor = readingAnchor(root);
+    const speech = readAloud(root);
+    const reveal = recordedReveal(root, () => speech.stop());
     const canvas = $('canvas'), strip = $('steps'), processor=tutorialProcessor(), displayAssets = createDisplayAssets({processor,maxBytes:innerWidth<900?8*1024*1024:16*1024*1024});
     let updateRequest=0;const traceResource=resource('tutorial-trace'),inspectionResource=resource('tutorial-inspection'),photoResource=resource('tutorial-native-photo');
     const queues=new Map();
@@ -45,7 +51,7 @@ export function installTutorial() {
       });queues.set(target,queue);return queue;
     }
     $('visual-retry').onclick=()=>{for(const q of queues.values())q.invalidate();delete root.dataset.visualError;draw();};
-    const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = () => reducedMotion();
     const behavior = () => reduced() ? 'instant' : 'smooth';
     function showActiveStage() {
       const button = strip.querySelector('[aria-current="step"]');
@@ -142,8 +148,15 @@ export function installTutorial() {
       $('placement-blue').textContent=placement.blue;$('placement-blue').hidden=step.id!=='sites'||advanced;
       $('math-intro').textContent=inspectingImageColors?`This comparison shows the image colors read at the current point locations.${analysis.visibleChangedColors?' The style transformations below explain how the other view is obtained.':''}`:math.what;
       paragraphs($('detail'),math.how);paragraphs($('equations'),math.equations);paragraphs($('math-why'),math.why);
+      for (const [i, p] of [...$('equations').children].entries()) {
+        const original = document.createElement('span'); original.textContent = math.equations[i]; original.setAttribute('aria-hidden', 'true');
+        p.replaceChildren(original); p.setAttribute('role', 'math'); p.setAttribute('aria-label', equationSpeech(math.equations[i]));
+      }
       updateTutorialProgress($('bar'), $('progress'), index, steps.length);
+      const focusedNavigation = document.activeElement;
       $('previous').disabled=index===0;$('next').disabled=index===steps.length-1;
+      if (focusedNavigation === $('previous') && index === 0) $('next').focus({preventScroll:true});
+      if (focusedNavigation === $('next') && index === steps.length-1) $('previous').focus({preventScroll:true});
       $('feature-controls').hidden=step.id!=='features'||analysis.features.length<2;
       $('site-controls').hidden=step.id!=='sites'||analysis.sites.length<2;
       $('color-controls').hidden=step.id!=='colors'||analysis.colors.length<2;
@@ -159,12 +172,17 @@ export function installTutorial() {
       renderImage(canvas, canvas.parentElement.clientWidth);
       if($('zoom').open)renderZoom();
       canvas.setAttribute('aria-label',`${step.title}: ${trace.source.name}${focused?', closer view of selected area':''}`);
-      $('selection-outline').hidden=step.id!=='original'||!view.hasSelection;
+      $('zoom-canvas').setAttribute('aria-label', canvas.getAttribute('aria-label'));
+      $('zoom-canvas').setAttribute('aria-describedby', 'trace-caption trace-focus-note');
+      $('selection-outline').toggleAttribute('hidden', step.id!=='original'||!view.hasSelection);
       $('point-legend').hidden=step.id!=='sites';$('legend-start').hidden=siteMode!=='start';
       const copy=inspectionCopy(trace,step.id,{analysis,view,population,feature,siteMode,colorMode,advanced,background:back});
       $('caption').textContent=copy.caption;
       $('resolution').textContent=['features','probability'].includes(step.id)?`${focused?'Closer view · ':''}Recorded ${trace.source.width} × ${trace.source.height} measuring grid`:focused?'Closer view · same selected area':view.hasSelection&&step.id==='original'?(trace.selection.kind==='placeholder'?'The outline shows the temporary circle':'The outline shows the applied selection'):'Whole picture';
+      reveal.update(trace, step.id, frame);
       $('focus-note').textContent=copy.focus;$('focus-note').hidden=!copy.focus;
+      $('view-description-text').textContent = [math.what, copy.caption, copy.focus].filter(Boolean).join(' ');
+      speech.update({ index, steps: steps.map(item => ({id: item.id, title: item.title, label: stepPresentation(item, trace, feature, {population,evidence}).label})), title: step.title, explanation: $('explanation').textContent, insight: $('insight').textContent, value: presentation.value, caption: copy.caption, focus: copy.focus, mathIntro: $('math-intro').textContent, math });
       $('zoom-open').hidden=false;inspectionNote();showActiveStage();
     }
     let drawFrame=0;
@@ -174,8 +192,10 @@ export function installTutorial() {
       if (!steps.length) return;
       const resolved = Math.max(0, Math.min(steps.length - 1, next));
       if (resolved === index) { showActiveStage(); return; }
+      speech.stop();
       anchor.before();
       index = resolved;
+      $('step-status').textContent = `Step ${index + 1} of ${steps.length}. ${steps[index].title}`;
       $('restoration-note').hidden = true;
       rememberView();requestDraw();diagnose('tutorial-step',{step:steps[index].id});
     }
@@ -186,16 +206,17 @@ export function installTutorial() {
       strip.replaceChildren(...steps.map((step, i) => {
         const li = document.createElement('li'), button = document.createElement('button');
         button.type = 'button'; button.dataset.step = step.id;
-        button.setAttribute('aria-label', `${i + 1}. ${step.title}`);
-        const number = document.createElement('span'); number.className = 'stage-number'; number.textContent = String(i + 1); number.setAttribute('aria-hidden', 'true');
+        button.setAttribute('aria-description', step.title);
+        const number = document.createElement('span'); number.className = 'stage-number'; number.textContent = String(i + 1);
         const label = document.createElement('span'); label.textContent = stepPresentation(step, trace, feature, {population,evidence}).label;
-        button.append(number, label); li.append(button);
+        button.append(number, document.createTextNode(' '), label); li.append(button);
         button.onclick = () => selectStep(i);
         return li;
       }));
       if (hadFocus) strip.querySelectorAll('button')[index]?.focus({ preventScroll: true });
     }
     async function update(value) {
+      speech.stop();
       const request=++updateRequest;
       if (disposed) return;
       if (!value) {
@@ -246,21 +267,24 @@ export function installTutorial() {
     $('previous').onclick = () => selectStep(index - 1);
     $('next').onclick = () => selectStep(index + 1);
     for (const b of root.querySelectorAll('[data-feature]')) b.onclick = () => {
+      speech.stop();
       feature = b.dataset.feature;
       for (const button of root.querySelectorAll('[data-feature]')) button.setAttribute('aria-pressed', String(button === b));
       requestDraw(); rememberView();
     };
     for (const [attribute, setMode] of [['sites', value => { sitesView = value; }], ['colors', value => { colorsView = value; }]]) {
       for (const button of root.querySelectorAll(`[data-${attribute}]`)) button.onclick = () => {
+        speech.stop();
         setMode(button.dataset[attribute]);
         for (const option of root.querySelectorAll(`[data-${attribute}]`)) option.setAttribute('aria-pressed', String(option === button));
         requestDraw(); rememberView();
       };
     }
 
-    $('seed-background').onclick=()=>{background=background==='probability'?'source':'probability';requestDraw();rememberView();};
+    $('seed-background').onclick=()=>{speech.stop();background=background==='probability'?'source':'probability';requestDraw();rememberView();};
     $('math').querySelector('summary').onclick = event => {
       event.preventDefault();
+      speech.stop();
       mathExpanded = !mathExpanded; saveMathPreference(mathExpanded);
       requestDraw(); rememberView();
     };
@@ -272,7 +296,7 @@ export function installTutorial() {
       queueFor(target).request(key,value);
     }
     function renderZoom() {renderImage($('zoom-canvas'),Math.min(1200,canvas.parentElement.clientWidth*2));}
-    $('zoom-open').onclick = () => { renderZoom(); $('zoom').showModal(); };
+    $('zoom-open').onclick = () => { renderZoom(); $('zoom').showModal(); $('zoom-close').focus(); };
     $('zoom-close').onclick = () => $('zoom').close();
     $('zoom').onclose = () => {queues.get($('zoom-canvas'))?.invalidate();$('zoom-canvas').width=$('zoom-canvas').height=0;$('zoom-open').focus({preventScroll:true});};
     const onScroll = () => { $('top').hidden = window.scrollY < 240; };
@@ -305,7 +329,7 @@ export function installTutorial() {
     };
     const stopRecovery=subscribeRecovery(recoveryUpdate);recoveryUpdate(getRecoveryStatus());
     cleanup = () => {
-      if(disposed)return;disposed = true;updateRequest++;diagnose('tutorial-unmount');mountedRoot=null;clearPhoto();for(const q of queues.values())q.dispose();processor.dispose();traceResource.release();inspectionResource.release();photoResource.release(); unsubscribe(); stopRecovery(); observer.disconnect(); themeObserver.disconnect(); scheme.removeEventListener('change',onResize); cancelAnimationFrame(resizeFrame);cancelAnimationFrame(drawFrame); displayAssets.dispose(); anchor.dispose();
+      if(disposed)return;reveal.dispose();speech.dispose();disposed = true;updateRequest++;diagnose('tutorial-unmount');mountedRoot=null;clearPhoto();for(const q of queues.values())q.dispose();processor.dispose();traceResource.release();inspectionResource.release();photoResource.release(); unsubscribe(); stopRecovery(); observer.disconnect(); themeObserver.disconnect(); scheme.removeEventListener('change',onResize); cancelAnimationFrame(resizeFrame);cancelAnimationFrame(drawFrame); displayAssets.dispose(); anchor.dispose();
       $('zoom').close(); $('zoom-canvas').width = $('zoom-canvas').height = 0;
       window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize);
       delete root.__voroLensDiagnostics;photo=null;photoFor='';photoRequest++;canvas.width = canvas.height = 0; strip.replaceChildren(); trace = null; steps = [];

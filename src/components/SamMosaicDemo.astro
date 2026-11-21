@@ -37,6 +37,11 @@ const presets = [
       <button type="button" class="btn btn--quiet" id="sam-clear" data-tour="clear">Clear selection</button>
       <output id="sam-filename">sample 1</output>
     </div>
+    <p id="sam-announcement" class="sr-only" role="status" aria-atomic="true"></p>
+    <details class="sam-keyboard"><summary>Select by position</summary>
+      <p id="sam-position-help">Choose a prompt position from the top-left of the image. Use the same Select multiple option to add objects. The current model or temporary circle handles this prompt exactly as a tap does.</p>
+      <div class="sam-position-controls"><label>Horizontal position (%) <input id="sam-prompt-x" type="number" required min="0" max="100" step="1" value="50" aria-describedby="sam-position-help" /></label><label>Vertical position (%) <input id="sam-prompt-y" type="number" required min="0" max="100" step="1" value="50" aria-describedby="sam-position-help" /></label><button type="button" class="btn btn--secondary" id="sam-prompt-select">Select at this position</button></div>
+    </details>
     <p class="vdemo__priv">
       Segmentation runs the SlimSAM model in your browser (first use downloads it, then it's cached).
       Images stay in your browser; nothing is uploaded.
@@ -61,21 +66,22 @@ const presets = [
         Click an object to mosaic it; clicking another switches to that one. Turn on
         <em>Select multiple</em> to mosaic several objects at once. <em>Clear selection</em> starts over.
       </p>
+      <p id="sam-parameter-help" class="vdemo__hint">Weights range from 0 to 1 and guide initial point placement; the point count ranges from 100 to 1200. Arrow keys adjust the focused slider. Changing a value updates the mosaic.</p>
       <div class="vdemo__sliders">
         <label class="vdemo__row">
-          <span>Brightness weight <code>w_b</code></span>
-          <input type="range" id="sam-wb" min="0" max="1" step="0.05" value="0.6" />
-          <output id="sam-wbv">0.60</output>
+          <span id="sam-wb-label">Brightness weight <code>w_b</code></span>
+          <input type="range" id="sam-wb" aria-labelledby="sam-wb-label" aria-describedby="sam-parameter-help" min="0" max="1" step="0.05" value="0.6" />
+          <output for="sam-wb" id="sam-wbv">0.60</output>
         </label>
         <label class="vdemo__row">
-          <span>Edge weight <code>w_e</code></span>
-          <input type="range" id="sam-we" min="0" max="1" step="0.05" value="0.4" />
-          <output id="sam-wev">0.40</output>
+          <span id="sam-we-label">Edge weight <code>w_e</code></span>
+          <input type="range" id="sam-we" aria-labelledby="sam-we-label" aria-describedby="sam-parameter-help" min="0" max="1" step="0.05" value="0.4" />
+          <output for="sam-we" id="sam-wev">0.40</output>
         </label>
         <label class="vdemo__row">
-          <span>Points <code>N</code></span>
-          <input type="range" id="sam-n" min="100" max="1200" step="50" value="500" />
-          <output id="sam-nv">500</output>
+          <span id="sam-n-label">Points <code>N</code></span>
+          <input type="range" id="sam-n" aria-labelledby="sam-n-label" aria-describedby="sam-parameter-help" min="100" max="1200" step="50" value="500" />
+          <output for="sam-n" id="sam-nv">500</output>
         </label>
       </div>
         <p class="vdemo__method">
@@ -205,10 +211,17 @@ const presets = [
       }
     }
 
+    function describePicture(count) {
+      const selection = restoredSelection || hasObjectMask() ? 'The applied saved or model selection restricts mosaic fill.' : prompts.length ? 'The applied selection is a temporary circle.' : 'No mosaic area is selected.';
+      const description = `Selected-area mosaic from ${sourceInfo?.name || 'the current image'}, using ${count} current points and ${prompts.length} selection prompts. ${selection}${showPts ? ' Point dots are visible.' : ''} Use a tap or Select by position to place a prompt. Tutorial describes the same result in detail.`;
+      if (mosCanvas.getAttribute('aria-label') !== description) mosCanvas.setAttribute('aria-label', description);
+    }
+
     // Rendered on this thread: the exact frame the Tutorial captures.
     function paintNow() {
       lctx.putImageData(mosaic.render(layerImage), 0, 0);
       drawScene(mctx, MW, MH, layer, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length);
+      describePicture(mosaic.s.grid.next.length);
       traceAdapter?.frame();
     }
 
@@ -217,6 +230,7 @@ const presets = [
       mosaic, size: () => ({ MW, MH }), paintNow,
       present(bitmap, job) {
         drawScene(mctx, MW, MH, bitmap, job.seedX, job.seedY, job.n);
+        describePicture(job.n);
         traceAdapter?.frame();
       },
       presentSharp(bitmap, job) {
@@ -245,6 +259,9 @@ const presets = [
     // --- SAM helpers ---
     function setStatus(text) {
       samStatus = text; traceAdapter?.pending();
+      const announcement = document.getElementById('sam-announcement');
+      const phase = text.replace(/\s*\d+%/, '') || 'Selection ready.';
+      if (announcement && announcement.textContent !== phase) announcement.textContent = phase;
       const el = document.getElementById('sam-status');
       if (!el) return;
       if (text) { el.textContent = text; el.hidden = false; } else { el.hidden = true; }
@@ -379,7 +396,7 @@ const presets = [
 
       document.querySelectorAll('.photo-tile').forEach((b) => {
         b.addEventListener('click', () => {
-          document.querySelectorAll('.photo-tile').forEach((o) => o.classList.toggle('is-active', o === b));
+          document.querySelectorAll('.photo-tile').forEach(o => { o.classList.toggle('is-active', o === b); o.setAttribute('aria-pressed', String(o === b)); });
           loadFromUrl(b.dataset.src, b.dataset.name);
         });
       });
@@ -392,7 +409,7 @@ const presets = [
         const request = ++sourceRequest; inputPending = 'Decoding a new image…'; traceAdapter?.pending();
         const url = URL.createObjectURL(file);
         const img = new Image();
-        img.onload = () => { if (request !== sourceRequest) { URL.revokeObjectURL(url); return; } originalFile = file; loadSource(img, file.name, 'upload'); URL.revokeObjectURL(url); document.querySelectorAll('.photo-tile').forEach((o) => o.classList.remove('is-active')); };
+        img.onload = () => { if (request !== sourceRequest) { URL.revokeObjectURL(url); return; } originalFile = file; loadSource(img, file.name, 'upload'); URL.revokeObjectURL(url); document.querySelectorAll('.photo-tile').forEach(o => { o.classList.remove('is-active'); o.setAttribute('aria-pressed', 'false'); }); };
         img.onerror = () => { URL.revokeObjectURL(url); if (request !== sourceRequest) return; inputPending = ''; traceAdapter?.pending(); if (fileName) fileName.textContent = "couldn't read that file"; };
         img.src = url;
       });
@@ -435,17 +452,23 @@ const presets = [
       let multiSelect = false;
       const samLive = () => useSam && samReady && samEncoded && worker;
 
-      mosCanvas.addEventListener('click', (e) => {
+      function selectAt(x, y) {
         if (!restoredSourceReady) { setStatus('Upload the original image to request new model selections. The saved result remains available.'); return; }
         if (restoredSelection && !restoredIndividualMasks) { generation++; prompts=[]; objectMasks=[]; samMask=null; }
         clearSelectionBasis();restoredSelection = false;
-        const rect = mosCanvas.getBoundingClientRect();
-        const x = Math.min(W - 1, Math.max(0, (e.clientX - rect.left) / rect.width * W));
-        const y = Math.min(H - 1, Math.max(0, (e.clientY - rect.top) / rect.height * H));
         if (multiSelect) { prompts.push({ x, y }); objectMasks.push(null); }
         else { generation++; prompts = [{ x, y }]; objectMasks = [null]; samMask = null; }   // drop masks still in flight
         if (samLive()) { motion.stop(); setStatus('Segmenting…'); sendDecode(prompts.length - 1); }
         else fullUpdate();   // disc placeholder feedback until the model is ready
+      }
+      mosCanvas.addEventListener('click', e => {
+        const rect = mosCanvas.getBoundingClientRect();
+        selectAt(Math.min(W - 1, Math.max(0, (e.clientX - rect.left) / rect.width * W)), Math.min(H - 1, Math.max(0, (e.clientY - rect.top) / rect.height * H)));
+      });
+      document.getElementById('sam-prompt-select').addEventListener('click', () => {
+        const x = document.getElementById('sam-prompt-x'), y = document.getElementById('sam-prompt-y');
+        if (!x.reportValidity() || !y.reportValidity() || !x.value || !y.value) return;
+        selectAt(Math.min(W - 1, Math.max(0, Number(x.value) / 100 * W)), Math.min(H - 1, Math.max(0, Number(y.value) / 100 * H)));
       });
 
       // Turning multi-select off keeps only the most recent object.
@@ -481,14 +504,14 @@ const presets = [
           samMask=saved.selection.mask.slice(); useSam=saved.workspace?.useSam??saved.selection.kind==='sam'; restoredSelection=true; restoredMaskKind=saved.selection.kind;
           multiSelect=!!saved.selection.multiple; multiBtn.setAttribute('aria-pressed',String(multiSelect));
           restoreControls('sam',saved);
-          document.querySelectorAll('.photo-tile').forEach(button=>button.classList.toggle('is-active',saved.source.kind==='sample'&&button.dataset.name===saved.source.name));
+          document.querySelectorAll('.photo-tile').forEach(button=>{ const selected = saved.source.kind==='sample'&&button.dataset.name===saved.source.name; button.classList.toggle('is-active',selected); button.setAttribute('aria-pressed',String(selected)); });
           layerImage.data.set(saved.region.rgba); paintFrame(layer,saved.region); paintFrame(mosCanvas,saved.final);
           traceAdapter.restored(saved); renderer.sharpen(); recoveryNotice(panel,'Saved local workspace and exact applied selection restored. Model embeddings reload only to support further editing.');
           if (restored.fullSource) { if(samReady) postEncode(); }
           else setStatus('Restored result retained. Upload the original image before requesting new model selections.');
         } catch { setStatus('Saved result is available in Tutorial; the original image could not be reopened.'); }
       } else {
-        const first=document.querySelector('.photo-tile');if(first){first.classList.add('is-active');loadFromUrl(first.dataset.src,first.dataset.name);}
+        const first=document.querySelector('.photo-tile');if(first){first.classList.add('is-active');first.setAttribute('aria-pressed','true');loadFromUrl(first.dataset.src,first.dataset.name);}
       }
       panel.inert=false;
 

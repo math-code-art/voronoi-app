@@ -13,16 +13,16 @@ import Portal from '../components/Portal.astro';
       <h1 class="lens-title grad">VoroLens</h1>
       <div class="lens-bar">
       <div class="demo-tabs" role="tablist" aria-label="Choose a demo">
-        <button type="button" class="demo-tab is-active" id="tab-adaptive" data-panel="panel-adaptive" role="tab" aria-selected="true">Adaptive Sampling</button>
-        <button type="button" class="demo-tab" id="tab-sam" data-panel="panel-sam" role="tab" aria-selected="false">Segment Anything (SAM)</button>
+        <button type="button" class="demo-tab is-active" id="tab-adaptive" data-panel="panel-adaptive" role="tab" aria-controls="panel-adaptive" tabindex="0" aria-selected="true">Adaptive Sampling</button>
+        <button type="button" class="demo-tab" id="tab-sam" data-panel="panel-sam" role="tab" aria-controls="panel-sam" tabindex="-1" aria-selected="false">Segment Anything (SAM)</button>
       </div>
       <GuidedTour />
       </div>
 
-      <div id="panel-adaptive" role="tabpanel">
+      <div id="panel-adaptive" role="tabpanel" aria-labelledby="tab-adaptive" tabindex="0">
         <VoronoiMosaicDemo />
       </div>
-      <div id="panel-sam" role="tabpanel" hidden>
+      <div id="panel-sam" role="tabpanel" aria-labelledby="tab-sam" tabindex="0" hidden>
         <SamMosaicDemo />
       </div>
     </div>
@@ -36,11 +36,19 @@ import Portal from '../components/Portal.astro';
   const tabs = Array.from(document.querySelectorAll('.demo-tab'));
   let samActivated = false;
   tabs.forEach((tab) => {
+    tab.addEventListener('keydown', event => {
+      const current = tabs.indexOf(tab);
+      const next = event.key === 'ArrowRight' ? (current + 1) % tabs.length : event.key === 'ArrowLeft' ? (current + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
+      if (next === null) return;
+      event.preventDefault();
+      tabs[next].focus();
+    });
     tab.addEventListener('click', () => {
       tabs.forEach((t) => {
         const on = t === tab;
         t.classList.toggle('is-active', on);
         t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
       });
       activateLensMode(tab.dataset.panel === 'panel-sam' ? 'sam' : 'adaptive');
       document.getElementById('panel-adaptive').hidden = tab.dataset.panel !== 'panel-adaptive';

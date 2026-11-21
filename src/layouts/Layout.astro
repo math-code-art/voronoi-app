@@ -48,6 +48,14 @@ const links = [
       document.addEventListener('astro:after-swap', function () { apply(); });
     })();
   </script>
+  <script is:inline>
+    (function () {
+      var choice = 'system';
+      try { var saved = localStorage.getItem('vorolens-motion'); if (['system', 'reduced', 'full'].includes(saved)) choice = saved; } catch (e) {}
+      document.documentElement.dataset.motionChoice = choice;
+      document.documentElement.dataset.motion = choice === 'reduced' || (choice === 'system' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'reduced' : 'full';
+    })();
+  </script>
   <!-- Portal before first paint: only when this tab's first page is the Lens, and only until Start.
        Later page swaps never open it, so returning from the Tutorial goes straight to the Lens. -->
   <script is:inline>
@@ -71,9 +79,10 @@ const links = [
   <title>{title === 'VoroLens' ? 'VoroLens' : `${title} — VoroLens`}</title>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <AnimatedBackground />
   <header class="nav-wrap">
-    <nav class="container nav-inner">
+    <nav class="container nav-inner" aria-label="Main navigation">
       <a href={base} class="nav-logo">
         <span class="nav-logo-mark" aria-hidden="true"></span>
         <span class="nav-logo-text">VoroLens</span>
@@ -91,7 +100,7 @@ const links = [
     </nav>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     {path !== '/' && <div id="lens-workspace" transition:persist="lens-workspace"></div>}
     <slot />
   </main>
@@ -102,6 +111,7 @@ const links = [
         <span class="grad footer-name">VoroLens</span>
         <span class="footer-sub">Algorithmic Forms · Oceanside Museum of Art · August 2027</span>
         <SavedResultsPrivacy />
+        <label class="motion-choice">Motion <select data-motion-select aria-label="Motion preference" aria-describedby="motion-help"><option value="system">Follow device</option><option value="reduced">Reduced</option><option value="full">On</option></select><span id="motion-help" class="sr-only">Reduced pauses the animated background and removes decorative transitions. Follow device uses your system preference.</span></label>
       </div>
       <a class="footer-org" href="https://math-code-art.github.io" target="_blank" rel="noopener">Math + Code + Art, UCLA ↗</a>
     </div>
@@ -111,12 +121,12 @@ const links = [
 
 <style>
 .nav-wrap {
-  position: sticky; top: 0; z-index: 100; height: var(--nav-h);
+  position: sticky; top: 0; z-index: 100; min-height: 58px; height: auto;
   background: var(--nav-bg);
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border);
 }
-.nav-inner { display: flex; align-items: center; gap: 0.5rem; height: 100%; }
+.nav-inner { display: flex; align-items: center; gap: 0.5rem; min-height: 58px; flex-wrap: wrap; }
 .nav-logo { margin-right: auto; }
 
 .nav-logo {
@@ -187,6 +197,18 @@ const links = [
   document.addEventListener('astro:page-load', label);
   label();
 
+  import { installMotionPreference } from '../lib/motion-preference.js';
+  installMotionPreference();
+  let headerObserver: ResizeObserver;
+  function measureHeader() {
+    headerObserver?.disconnect();
+    const header = document.querySelector('.nav-wrap');
+    if (!header) return;
+    headerObserver = new ResizeObserver(() => document.documentElement.style.setProperty('--nav-h', `${header.getBoundingClientRect().height}px`));
+    headerObserver.observe(header);
+  }
+  document.addEventListener('astro:page-load', measureHeader);
+  measureHeader();
   import { installTraceNavigation } from '../lib/trace/lens-bridge.js';
   installTraceNavigation();
 </script>

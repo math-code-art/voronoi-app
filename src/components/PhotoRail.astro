@@ -7,7 +7,7 @@ const { label, photos } = Astro.props;
   <p class="photo-rail__label">{label}</p>
   <div class="photo-rail__tiles" role="group" aria-label={label}>
     {photos.map((p) => (
-      <button type="button" class="photo-tile" data-src={p.src} data-name={p.name} title={p.name}>
+      <button type="button" class="photo-tile" aria-pressed="false" data-src={p.src} data-name={p.name} title={p.name}>
         <img src={p.src} alt={p.name} loading="lazy" />
       </button>
     ))}

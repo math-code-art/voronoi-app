@@ -17,7 +17,7 @@ const base = import.meta.env.BASE_URL;
       <div class="journey-navigation">
         <nav aria-label="Explore computation stages"><ol id="trace-steps" class="stage-strip"></ol></nav>
         <div class="progress-line">
-          <span id="trace-progress" aria-live="polite" aria-atomic="true"></span>
+          <span id="trace-progress"></span><span id="trace-step-status" class="sr-only" role="status" aria-atomic="true"></span>
           <div id="trace-bar" role="progressbar" aria-label="Tutorial progress" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1"><span id="trace-bar-fill" aria-hidden="true"></span></div>
           <button type="button" id="trace-top" aria-label="Back to top" hidden><span aria-hidden="true">↑</span> <span class="top-long">Back to top</span><span class="top-short">Top</span></button>
         </div>
@@ -26,15 +26,23 @@ const base = import.meta.env.BASE_URL;
         <div class="visual-zone">
           <div class="process-visual">
             <figure>
-              <div id="trace-visual-frame" class="visual-frame"><canvas id="trace-canvas" role="img" aria-label="Current process visualization"></canvas><svg id="trace-selection-outline" aria-hidden="true" hidden><path class="selection-shadow" /><path class="selection-line" /></svg><div id="trace-visual-status" class="visual-status" role="status" hidden><span id="trace-visual-message"></span><button type="button" id="trace-visual-retry" hidden>Retry this view</button></div></div>
+              <div id="trace-visual-frame" class="visual-frame"><canvas id="trace-canvas" role="img" aria-describedby="trace-caption trace-focus-note" aria-details="trace-view-description" aria-label="Current process visualization"></canvas><svg id="trace-recorded-points" class="recorded-points" aria-hidden="true" hidden><path /></svg><svg id="trace-selection-outline" aria-hidden="true" hidden><path class="selection-shadow" /><path class="selection-line" /></svg><div id="trace-visual-status" class="visual-status" role="status" hidden><span id="trace-visual-message"></span><button type="button" id="trace-visual-retry" hidden>Retry this view</button></div></div>
               <figcaption><span id="trace-caption"></span><span id="trace-resolution"></span></figcaption>
+              <details class="view-description" id="trace-view-description"><summary>Describe this view</summary><p id="trace-view-description-text"></p></details>
             </figure>
+            <div id="trace-reveal-controls" class="reveal-controls" hidden><button id="trace-reveal" type="button" aria-pressed="false">Reveal initial points</button><button id="trace-reveal-replay" type="button" hidden>Replay reveal</button><p id="trace-reveal-note" hidden></p></div>
             <p id="trace-point-legend" class="point-legend" hidden><span><span class="point-lens" aria-hidden="true">●</span> Your Lens points</span><span id="trace-legend-start" hidden><span class="point-start" aria-hidden="true">●</span> Where they started</span></p>
             <p id="trace-focus-note" class="focus-note" hidden></p>
           </div>
         </div>
         <div class="step-content">
           <header class="step-title"><p class="section-label" id="trace-stage-label"></p><h2 id="trace-heading" tabindex="-1"></h2></header>
+          <div class="speech-player" role="group" aria-label="Read Aloud">
+            <button type="button" data-speech-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>Listen to this step</button>
+            <button type="button" data-speech-pause hidden>Pause</button><button type="button" data-speech-stop hidden>Stop</button><button type="button" data-speech-replay hidden>Replay</button>
+            <details class="speech-options"><summary>Reading options</summary><div class="speech-options-content"><button type="button" data-speech-detail>Listen to detailed math</button><label>Playback speed <select data-speech-speed><option value="0.85">0.85× · Slower</option><option value="1">1× · Normal</option><option value="1.15">1.15× · Faster</option></select></label></div></details>
+            <p class="speech-status" data-speech-status role="status" aria-atomic="true"></p>
+          </div>
           <section class="explanation-panel" aria-labelledby="trace-heading">
             <div id="trace-reading" class="step-reading">
               <p id="trace-explanation"></p>
@@ -240,8 +248,8 @@ const base = import.meta.env.BASE_URL;
   details { margin-top: 1.2rem; border-bottom: 1px solid var(--border); }
   summary { touch-action: manipulation; display: flex; align-items: center; justify-content: space-between; gap: 1rem; list-style: none; min-height: 44px; cursor: pointer; padding-block: .5rem; font-size: 16px; color: var(--accent-strong); }
   summary::-webkit-details-marker { display: none; }
-  summary span { font-size: 23px; font-weight: 300; }
-  details[open] summary span { transform: rotate(45deg); }
+  summary > span { font-size: 23px; font-weight: 300; flex: none; margin-inline: 12px; }
+  details[open] > summary > span { transform: rotate(45deg); }
   details p { font-size: 16px; padding-block: .4rem 1rem; overflow-wrap: anywhere; }
   button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   .step-navigation {
@@ -251,7 +259,7 @@ const base = import.meta.env.BASE_URL;
     border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-tile) var(--radius-tile);
     background: var(--board-tint);
   }
-  .step-navigation button { height: 44px; width: 120px; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: .8rem; }
+  .step-navigation button { min-height: 44px; min-width: 120px; width: auto; height: auto; padding: .6rem 1rem; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: .8rem; }
   #trace-zoom-open { margin-top: .8rem; font-size: 14px; color: var(--accent-strong); }
   dialog { margin: auto; max-width: min(92vw, 900px); max-height: 90svh; padding: 1rem; border: 1px solid var(--border-2); border-radius: var(--radius); color: var(--text); background: var(--bg); }
   dialog::backdrop { background: var(--backdrop); }

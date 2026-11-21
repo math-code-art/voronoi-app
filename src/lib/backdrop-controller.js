@@ -1,10 +1,11 @@
+import { reducedMotion } from './motion-preference.js';
 import { createBackdrop, isDarkTheme } from './lens-backdrop.js';
 
 /** Own the scene and its listeners independently of the Lens computation. */
 export function mountBackdrop(canvas, { createScene = createBackdrop, doc = document, win = window } = {}) {
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
   const scheme = win.matchMedia('(prefers-color-scheme: dark)');
-  const scene = createScene(canvas, { reducedMotion: motion.matches, dark: isDarkTheme(doc) });
+  const scene = createScene(canvas, { reducedMotion: reducedMotion(doc, win.matchMedia.bind(win)), dark: isDarkTheme(doc) });
   let resizeFrame = 0;
   let suspended = false;
 
@@ -12,7 +13,7 @@ export function mountBackdrop(canvas, { createScene = createBackdrop, doc = docu
     scene.setDark(isDarkTheme(doc));
     scene.setRunning(!suspended && !doc.hidden && doc.documentElement.getAttribute('data-portal') !== 'open');
   };
-  const onMotion = () => scene.setReducedMotion(motion.matches);
+  const onMotion = () => scene.setReducedMotion(reducedMotion(doc, win.matchMedia.bind(win)));
   const onResize = () => {
     if (resizeFrame) return;
     resizeFrame = win.requestAnimationFrame(() => {
@@ -31,6 +32,7 @@ export function mountBackdrop(canvas, { createScene = createBackdrop, doc = docu
   doc.addEventListener('portal:start', sync);
   win.addEventListener('pagehide', hide);
   win.addEventListener('pageshow', show);
+  win.addEventListener('vorolens:motion-change', onMotion);
   scheme.addEventListener('change', sync);
   motion.addEventListener('change', onMotion);
   scene.start();
@@ -46,6 +48,7 @@ export function mountBackdrop(canvas, { createScene = createBackdrop, doc = docu
       doc.removeEventListener('portal:start', sync);
       win.removeEventListener('pagehide', hide);
       win.removeEventListener('pageshow', show);
+      win.removeEventListener('vorolens:motion-change', onMotion);
       scheme.removeEventListener('change', sync);
       motion.removeEventListener('change', onMotion);
       scene.dispose();

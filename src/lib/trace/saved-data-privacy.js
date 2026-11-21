@@ -17,7 +17,7 @@ export function installSavedDataPrivacy() {
     const diagnostic=document.getElementById('saved-data-diagnostics');
     diagnostic.hidden=!diagnosticsEnabled();document.getElementById('saved-data-diagnostic-note').hidden=diagnostic.hidden;diagnostic.onclick=downloadRecoveryReport;
     const unsubscribe = subscribeRecovery(update);
-    open.onclick = () => { update(getRecoveryStatus()); dialog.showModal(); };
+    open.onclick = () => { update(getRecoveryStatus()); dialog.showModal(); document.getElementById('saved-data-close').focus(); };
     document.getElementById('saved-data-close').onclick = () => dialog.close();
     dialog.onclose = () => open.focus({ preventScroll: true });
     clear.onclick = async () => {
