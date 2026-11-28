@@ -16,7 +16,7 @@ export function restoreControls(prefix,t){
   }
   for(const radio of document.querySelectorAll(`input[name="${prefix}-preset"]`))radio.checked=radio.value===t.style.id;
   const hint=document.getElementById(`${prefix}-preset-hint`);if(hint)hint.textContent=presetById(t.style.id).hint;
-  document.getElementById(`${prefix}-showpts`).checked=!!t.overlays?.points;
+  document.getElementById(`${prefix}-showpts`)?.setAttribute('aria-pressed',String(!!t.overlays?.points));
   document.getElementById(`${prefix}-filename`).textContent=t.source.name;
 }
 export async function restoreSourceImage(t,{signal}={}){

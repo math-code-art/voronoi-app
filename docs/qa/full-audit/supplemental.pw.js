@@ -30,7 +30,7 @@ async(launcher)=>{
    await p.goto(base+'/');await p.waitForFunction(()=>!document.querySelector('#panel-adaptive')?.inert);await p.locator('#tab-sam').click();await p.waitForFunction(()=>!document.querySelector('#panel-sam')?.inert&&document.querySelector('#sam-status')?.textContent.includes('placeholder'));
    const box=await p.locator('#sam-mos').boundingBox();await p.locator('#sam-mos').click({position:{x:box.width*.5,y:box.height*.5}});await p.locator('label.preset:has(input[name="sam-preset"][value="lowpoly"])').click();await p.waitForTimeout(2600);const a=await review(p,'placeholder-lowpoly');ok(a.state.kind==='placeholder','injected model failure produces a real placeholder path, not a claimed prediction');
    const {width:W,height:H,mask,prompts}=a.state.shape,prompt=prompts.at(-1),r=.3*Math.min(W,H);ok(mask.every((v,i)=>v===+((i%W-prompt.x)**2+(Math.floor(i/W)-prompt.y)**2<=r*r)),'placeholder mask equals actual 0.30-short-side disc');ok(a.views.filter(v=>v.step==='mask').every(v=>v.primary.includes('not an object-model prediction')),'placeholder copy never calls the temporary circle a model prediction');
-   await p.locator('#sam-clear').click();await p.locator('#sam-showpts').check();const empty=await review(p,'empty-lowpoly-markers');
+   await p.locator('#sam-clear').click();await p.locator('#sam-showpts').click();const empty=await review(p,'empty-lowpoly-markers');
    ok(empty.state.kind==='none'&&empty.views.filter(v=>v.step==='colors').every(v=>v.primary.includes('empty selection')),'empty Low-poly comparison describes calculated but unpainted colors');
    ok(empty.views.filter(v=>v.step==='final').every(v=>v.math.includes('empty shape kept all mosaic fill out')),'empty result never claims a mosaic fill occurred');
 
