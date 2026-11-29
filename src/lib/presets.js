@@ -12,13 +12,13 @@ const HONEY = [[59, 35, 0], [184, 122, 0], [255, 184, 28], [255, 209, 0], [255, 
 
 export const PRESETS = [
   {
-    id: 'mosaic', label: 'Mosaic', hint: 'Flat cells in the photo’s own colours.',
+    id: 'mosaic', label: 'Mosaic', hint: 'Flat cells in the photo’s own colors.',
     // Edges lead in every style but Honeycomb: with much brightness weight, points spread over the whole
     // default photo instead of gathering on detail. Measured in docs/qa/adaptive.
     params: { wb: 0.1, we: 0.9, N: 500 }, style: null, intro: 'grow',
   },
   {
-    id: 'glass', label: 'Stained glass', hint: 'Bold colour held in dark lead lines.',
+    id: 'glass', label: 'Stained glass', hint: 'Bold color held in dark lead lines.',
     params: { wb: 0.1, we: 0.9, N: 350 }, style: { saturate: 1.35, edges: { color: LEAD, width: 1 } }, intro: 'grow',
   },
   {
@@ -27,7 +27,7 @@ export const PRESETS = [
     params: { wb: 0.2, we: 0.8, N: 600 }, style: { jitter: 14, edges: { color: GROUT, width: 2 } }, intro: 'grow',
   },
   {
-    id: 'lowpoly', label: 'Low-poly', hint: 'Connect neighbouring seeds into triangles (the Delaunay triangulation).',
+    id: 'lowpoly', label: 'Low-poly', hint: 'Connect neighboring seeds into triangles (the Delaunay triangulation).',
     // Edges only: big calm triangles in plain areas and fine facets on detail, the classic low-poly look.
     params: { wb: 0, we: 1, N: 400 }, style: { triangles: true }, intro: 'grow',
   },
