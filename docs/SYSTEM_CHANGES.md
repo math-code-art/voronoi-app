@@ -7,6 +7,49 @@ wasn't measured.
 
 ---
 
+## November 2026: Clearer adaptive sampling in every style
+
+Branch: `feature/adaptive-defaults`. From the November meeting: on the default photo, the points didn't visibly favor the hummingbird.
+
+### Before
+
+The Mosaic style started at brightness weight 0.6 and edge weight 0.4. Density is `w_b × (1 − brightness) + w_e × edges`. The photo's background is a mid-tone green, so the brightness term is moderate everywhere, while edge values are tiny except on detail. Brightness therefore set the pattern, and it follows the dark top of the photo more than the bird.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Mosaic weights (brightness / edges) | 0.6 / 0.4 | 0.1 / 0.9 |
+| Stained glass | 0.5 / 0.5 | 0.1 / 0.9 |
+| Tiles | 0.6 / 0.4 | 0.2 / 0.8, because very small tiles vanish under the 2 px grout |
+| Low-poly | 0.4 / 0.6 | 0 / 1, big triangles in plain areas and fine facets on detail |
+| Honeycomb | 0.3 / 0.2 | Unchanged. Breathe evens every cell out, so weights make no lasting difference |
+| Slider starting values, both tabs | 0.60 and 0.40 | 0.10 and 0.90 |
+| Measuring script | None | `docs/qa/adaptive/measure.mjs`, with a real SAM outline of the bird |
+
+The density formula and the engine are unchanged.
+
+### Results
+
+Points per pixel on the bird ÷ points per pixel on the background, for the default photo at the 440 px working grid. 1.00 means no adaptation. Exact values come from the density; the sampled column is the mean of 12 seeded runs with 500 points. Only the ratio of the two weights matters, so these numbers apply to every style.
+
+| Weights (brightness / edges) | Exact | Sampled |
+| --- | ---: | ---: |
+| 0.6 / 0.4 (old) | 1.27 | 1.31 |
+| 0.2 / 0.8 | 1.69 | 1.68 |
+| **0.1 / 0.9 (new)** | **2.17** | **2.07** |
+| 0 / 1 | 5.25 | 5.18 |
+
+For Mosaic, 0 / 1 is the most adaptive by number, but it leaves very large cells on the background and on the bird's smooth body. For Low-poly that is the look the style is after, so Low-poly uses it. The flowers aren't in the bird outline, so these numbers understate how much the new default favors them.
+
+### Not measured
+
+- Other photos, including uploads.
+
+Honeycomb, after 30 relaxation steps, stays between 0.8 and 1.5 at every weight setting, which is noise around 1. Each style was also compared by eye, with `measure.mjs --preset <style> --png`.
+
+---
+
 ## November 2026: Sharper Tutorial pictures
 
 Not yet merged. To be reviewed with Chenchen before merging.

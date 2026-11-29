@@ -35,3 +35,6 @@ npm-debug.log*
 # Generated local browser QA artifacts
 /output/playwright/
 /.playwright-cli/
+
+# Pictures written by docs/qa/adaptive/measure.mjs --png
+docs/qa/adaptive/out/
