@@ -3,11 +3,16 @@
 // Several elements may share a target; the spotlight then covers all of them.
 // A step whose target isn't on screen is skipped.
 
+// Said wherever a visitor hands over a photo or takes one away. Saved results stay on the
+// device too (footer: Saved data), so the copy says "never leaves", not "never stored".
+export const PRIVACY = 'Your photo never leaves this device; nothing is uploaded.';
+const SAVED_LOCALLY = 'It saves to your device and isn’t sent anywhere.';
+
 export const ADAPTIVE_STEPS = [
   {
     target: 'upload',
     title: 'Use your own photo',
-    body: 'Start with this picture, or upload your own. Photos with one clear subject and good lighting work best; very dark or very busy photos give muddier mosaics.',
+    body: `Start with this picture, or upload your own. ${PRIVACY} Clear, well-lit photos with one subject work best.`,
   },
   {
     target: 'style',
@@ -17,7 +22,7 @@ export const ADAPTIVE_STEPS = [
   {
     target: 'mosaic',
     title: 'Your mosaic',
-    body: 'Every cell takes the colour of its point. Detailed areas get more, smaller cells.',
+    body: 'Every cell takes the color of its point. Detailed areas get more, smaller cells.',
   },
   {
     target: 'advanced',
@@ -27,7 +32,7 @@ export const ADAPTIVE_STEPS = [
   {
     target: 'download',
     title: 'Save it, then see how it works',
-    body: 'Download your mosaic, or open the Tutorial to see each step of how it was made.',
+    body: `Download your mosaic. ${SAVED_LOCALLY} Then open the Tutorial to see each step of how it was made.`,
   },
 ];
 
@@ -35,7 +40,7 @@ export const SAM_STEPS = [
   {
     target: 'upload',
     title: 'Upload a photo',
-    body: 'Use your own photo or pick a sample. A photo with one clear object and good lighting is easiest to select.',
+    body: `Use your own photo or pick a sample. ${PRIVACY} Clear, well-lit photos with one object are easiest to select.`,
   },
   {
     target: 'mosaic',
@@ -55,7 +60,7 @@ export const SAM_STEPS = [
   {
     target: 'download',
     title: 'Save your mosaic',
-    body: 'Download the picture with your selected objects as a mosaic.',
+    body: `Download the picture with your selected objects as a mosaic. ${SAVED_LOCALLY}`,
   },
 ];
 

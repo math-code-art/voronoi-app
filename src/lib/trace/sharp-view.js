@@ -13,11 +13,11 @@ const SELECTION_TINT = [39, 116, 174, 179];   // 70% over the photo, as in the p
 const BORDER_GOLD = [255, 209, 0, 255];
 
 /** A map's values as pixels at the working grid's own size. */
-export function mapPixels(t, values, maximum, grey) {
+export function mapPixels(t, values, maximum, gray) {
   const { width: W, height: H } = t.source, rgba = new Uint8ClampedArray(W * H * 4);
   for (let i = 0; i < W * H; i++) {
     const v = Math.max(0, Math.min(1, values[i] / maximum));
-    const c = grey ? [v * 255, v * 255, v * 255] : chanceColor(values[i], maximum);
+    const c = gray ? [v * 255, v * 255, v * 255] : chanceColor(values[i], maximum);
     rgba[i * 4] = c[0]; rgba[i * 4 + 1] = c[1]; rgba[i * 4 + 2] = c[2]; rgba[i * 4 + 3] = 255;
   }
   return rgba;
@@ -51,5 +51,5 @@ export function drawPhotoBase(ctx, t, photo) {
   drawPixels(ctx, t.original.rgba, t.original.width, t.original.height, true);
 }
 
-export const drawMapLayer = (ctx, t, values, maximum, grey) => drawPixels(ctx, mapPixels(t, values, maximum, grey), t.source.width, t.source.height, true);
+export const drawMapLayer = (ctx, t, values, maximum, gray) => drawPixels(ctx, mapPixels(t, values, maximum, gray), t.source.width, t.source.height, true);
 export const drawOverlayLayer = (ctx, t, step, colors) => drawPixels(ctx, overlayPixels(t, step, colors), t.final.width, t.final.height, false);

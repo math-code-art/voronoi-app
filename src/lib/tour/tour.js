@@ -103,9 +103,9 @@ export function placeCard(target, card, view, { gap = 12, margin = 12, arrowInse
   let top = placement === 'below' ? tBottom + gap : target.top - gap - card.height;
   top = clamp(top, viewTop, Math.max(viewTop, viewBottom - card.height));
 
-  const centre = target.left + target.width / 2;
-  const left = clamp(centre - card.width / 2, margin, Math.max(margin, view.width - margin - card.width));
-  const arrowX = clamp(centre - left, arrowInset, Math.max(arrowInset, card.width - arrowInset));
+  const center = target.left + target.width / 2;
+  const left = clamp(center - card.width / 2, margin, Math.max(margin, view.width - margin - card.width));
+  const arrowX = clamp(center - left, arrowInset, Math.max(arrowInset, card.width - arrowInset));
   return { top, left, placement, arrowX };
 }
 
@@ -190,9 +190,9 @@ export function createTour({ ui, store = createSeenStore(), headerInset = () => 
     if (isDocked) {
       ui.card.style.top = ''; ui.card.style.left = '';
       const cardLeft = ui.card.getBoundingClientRect().left;
-      const centre = rect.left + rect.width / 2 - cardLeft;
+      const center = rect.left + rect.width / 2 - cardLeft;
       ui.card.dataset.placement = 'docked';
-      ui.arrow.style.left = `${Math.max(18, Math.min(card.width - 18, centre))}px`;
+      ui.arrow.style.left = `${Math.max(18, Math.min(card.width - 18, center))}px`;
       // The arrow points up from a docked card only if the target sits just above it.
       const gapAbove = ui.card.getBoundingClientRect().top - rect.bottom;
       ui.arrow.hidden = gapAbove < 0 || gapAbove > 48;

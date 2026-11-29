@@ -65,7 +65,7 @@ async(launcher)=>{
    await page.locator(`label.preset:has(input[name="sam-preset"][value="${style}"])`).click();if(style==='honeycomb')await page.waitForTimeout(650);else await page.locator('#sam-resample').click();await review('sam-'+style,{mode:'sam',style,kind:'sam'});
   }
   await page.locator('label.preset:has(input[name="sam-preset"][value="mosaic"])').click();await page.locator('#sam-grow').click();await review('sam-grow',{mode:'sam',style:'mosaic',kind:'sam',grow:true});
-  await page.locator('#sam-clear').click();await page.locator('#sam-showpts').check();await review('sam-empty-markers',{mode:'sam',style:'mosaic',kind:'none'});
+  await page.locator('#sam-clear').click();await page.locator('#sam-showpts').click();await review('sam-empty-markers',{mode:'sam',style:'mosaic',kind:'none'});
   ok(report.errors.length===0,'no uncaught browser errors');return report;
  }finally{await context.close();}
 }

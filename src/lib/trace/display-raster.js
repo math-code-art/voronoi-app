@@ -39,8 +39,8 @@ export function measurementPixels(values, grid, full, crop, width, height) {
     }
     const v00 = values[ys.indices[b + 1] * W + xs.indices[a + 1]], v10 = values[ys.indices[b + 1] * W + xs.indices[a + 2]],
       v01 = values[ys.indices[b + 2] * W + xs.indices[a + 1]], v11 = values[ys.indices[b + 2] * W + xs.indices[a + 2]];
-    const grey = 255 * clamp(value, Math.min(v00, v10, v01, v11), Math.max(v00, v10, v01, v11)), o = (y * width + x) * 4;
-    out[o] = out[o + 1] = out[o + 2] = grey; out[o + 3] = 255;
+    const gray = 255 * clamp(value, Math.min(v00, v10, v01, v11), Math.max(v00, v10, v01, v11)), o = (y * width + x) * 4;
+    out[o] = out[o + 1] = out[o + 2] = gray; out[o + 3] = 255;
   }
   return out;
 }

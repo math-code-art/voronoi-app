@@ -1,5 +1,6 @@
 ---
-// The framed picture at the top of the Lens tool. Anything passed in sits over the picture.
+// The framed picture at the top of the Lens tool. Anything passed in sits over the picture;
+// the "options" slot is a row of picture toggles under the caption, such as Show points.
 interface Props { prefix: string; label: string; caption: string }
 const { prefix, label, caption } = Astro.props;
 ---
@@ -12,4 +13,5 @@ const { prefix, label, caption } = Astro.props;
     </div>
   </div>
   <figcaption id={`${prefix}-description`}>{caption}</figcaption>
+  {Astro.slots.has('options') && <div class="vdemo__picture-options"><slot name="options" /></div>}
 </figure>

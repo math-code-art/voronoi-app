@@ -16,7 +16,7 @@ export function restoreControls(prefix,t){
   }
   for(const radio of document.querySelectorAll(`input[name="${prefix}-preset"]`))radio.checked=radio.value===t.style.id;
   const hint=document.getElementById(`${prefix}-preset-hint`);if(hint)hint.textContent=presetById(t.style.id).hint;
-  document.getElementById(`${prefix}-showpts`).checked=!!t.overlays?.points;
+  document.getElementById(`${prefix}-showpts`)?.setAttribute('aria-pressed',String(!!t.overlays?.points));
   document.getElementById(`${prefix}-filename`).textContent=t.source.name;
 }
 export async function restoreSourceImage(t,{signal}={}){
@@ -25,11 +25,11 @@ export async function restoreSourceImage(t,{signal}={}){
   async function decode(value){
     signal?.throwIfAborted?.();const url=URL.createObjectURL(value),image=new Image();
     const abort=()=>image.removeAttribute('src');signal?.addEventListener('abort',abort,{once:true});
-    try{image.src=url;await image.decode();if(signal?.aborted)throw new DOMException('Cancelled','AbortError');return image;}
+    try{image.src=url;await image.decode();if(signal?.aborted)throw new DOMException('Canceled','AbortError');return image;}
     finally{signal?.removeEventListener('abort',abort);URL.revokeObjectURL(url);}
   }
   if(blob){try{return {image:await decode(blob),blob,fullSource};}catch{/* Keep the recorded background usable if this browser cannot reopen the original file. */}}
-  if(signal?.aborted)throw new DOMException('Cancelled','AbortError');
+  if(signal?.aborted)throw new DOMException('Canceled','AbortError');
   const canvas=document.createElement('canvas');paintFrame(canvas,t.original);blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));canvas.width=canvas.height=0;
   return {image:await decode(blob),blob,fullSource:false};
 }

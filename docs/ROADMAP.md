@@ -50,7 +50,7 @@ Plain-language presets that sit above the raw sliders, which move to an "Advance
 ### Museum-ready
 - ⬜ **Kiosk mode** (`?kiosk`): fullscreen, big touch targets, attract loop when idle, auto-reset after 60 s, upload hidden.
 - ⬜ **Camera snapshot.** Take a selfie, get a mosaic of yourself. Processing stays on the device, so no images are stored.
-- ⚠️ **Accessibility pass** (contrast, keyboard, reduced motion), plus testing on the actual kiosk hardware. So far: the light/dark themes pass WCAG AA contrast, the guided tour works with the keyboard, and motion respects reduced-motion settings. No full pass or hardware test yet.
+- ⚠️ **Accessibility pass** (contrast, keyboard, reduced motion, screen readers, color blindness), plus testing on the actual kiosk hardware. Chenchen's November pass covered keyboard use, labels, a skip link, Read Aloud and a motion setting ([ACCESSIBILITY_AND_INTERACTION.md](ACCESSIBILITY_AND_INTERACTION.md)). Still to do: a real VoiceOver test, the department's accessibility prompt, a color-blind check, and hardware tests.
 - ✅ **Guided tour** (added November 2026): dismissible cards that walk first-time visitors through the Lens, including photo tips.
 - ✅ **Light/dark toggle** (added November 2026): System → Light → Dark in the top bar.
 
@@ -77,10 +77,10 @@ Goal: an installation, not just a page. Pick 1–2 of these for August 2027 depe
 
 | When | Milestone |
 | --- | --- |
-| Oct – Nov 2026 ✅ | Repo live, shared engine, animated relaxation, style presets, Tutorial connected to the Lens, guided tour, light/dark toggle |
-| Nov – Dec 2026 | Simplify Tutorial steps 1–2 (after the team meeting); kiosk mode; start collecting nature photos (with usage rights) and copy |
-| Jan 2027 | Compute in a worker and a sharper mosaic (1024 px or more); camera snapshot |
+| Oct – Nov 2026 ✅ | Repo live, shared engine, animated relaxation, style presets, Tutorial connected to the Lens, guided tour, light/dark toggle, mosaic painting in a worker (2048 px), portal, Lens revamp phases 1–3, sharper Tutorial, accessibility pass |
+| Nov – Dec 2026 | Meeting fixes (see [MEETING_TASKS.md](MEETING_TASKS.md)): American English, privacy line, Show points beside the picture, clearer adaptive defaults; phone testing and a lighter SAM; controls beside the picture. **30 Dec: demo at the museum visit** |
+| Jan 2027 | Meetings restart 19 Jan. Fonts, Tutorial wording, accessibility prompt and VoiceOver test, color-blind check; simplify Tutorial steps 1–2; kiosk mode; camera snapshot |
 | Feb – Mar 2027 | Nature gallery + spot-the-pattern game; paused layout items (phone/tablet/desktop) |
-| Mar – Apr 2027 | Portal screen. Accessibility pass. **v1 freeze (April).** Test on museum hardware, choose v2 stretch item(s) |
+| Mar – Apr 2027 | Finish the UI revamp phases. Accessibility review with real assistive technology. **v1 freeze (April).** Test on museum hardware, choose v2 stretch item(s) |
 | May – Jul 2027 | v2 stretch build, content proofreading, museum review |
 | Aug 2027 | Exhibition |
