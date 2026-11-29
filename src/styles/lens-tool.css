@@ -31,6 +31,7 @@
 .vdemo__canvaswrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
 .vdemo canvas.vdemo__sharp { pointer-events: none; }
 .vdemo canvas.vdemo__sharp[hidden] { display: none; }
+.vdemo__picture-options { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-2); }
 .vdemo figcaption { font-size: var(--text-sm); color: var(--muted); text-align: center; margin-top: var(--space-2); }
 
 /* Photos to start from */
@@ -68,8 +69,6 @@
 .vdemo__advanced[open] summary { margin-bottom: var(--space-2); }
 
 .vdemo__buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
-.vdemo__chk { display: inline-flex; align-items: center; min-height: 44px; gap: var(--space-2); font-size: var(--text-sm); color: var(--muted); cursor: pointer; }
-.vdemo__chk input { accent-color: var(--accent); }
 
 .vdemo__views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
 .vdemo__views[hidden] { display: none; }

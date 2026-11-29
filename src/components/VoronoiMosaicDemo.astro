@@ -8,7 +8,9 @@ import Stage from './Stage.astro';
 ---
 
 <LensShell>
-  <Stage slot="stage" prefix="vdemo" label="Resulting Voronoi mosaic" caption="Voronoi mosaic" />
+  <Stage slot="stage" prefix="vdemo" label="Resulting Voronoi mosaic" caption="Voronoi mosaic">
+    <button slot="options" type="button" class="btn btn--secondary" id="vdemo-showpts" aria-pressed="false">Show points</button>
+  </Stage>
 
   <Fragment slot="source">
     <div class="vdemo__source">
@@ -34,7 +36,6 @@ import Stage from './Stage.astro';
         <button type="button" class="btn btn--secondary" id="vdemo-breathe" aria-pressed="false">Breathe</button>
         <button type="button" class="btn btn--secondary" id="vdemo-resample">Resample</button>
         <button type="button" class="btn btn--secondary" id="vdemo-views" aria-pressed="false" aria-controls="vdemo-viewpanel">Original and density</button>
-        <label class="vdemo__chk"><input type="checkbox" id="vdemo-showpts" /> Show points</label>
       </div>
       <div class="vdemo__views" id="vdemo-viewpanel" hidden>
         <figure>
@@ -259,7 +260,8 @@ import Stage from './Stage.astro';
     document.querySelectorAll('input[name="vdemo-preset"]').forEach((r) => {
       r.addEventListener('change', () => { if (r.checked) applyPreset(presetById(r.value)); });
     });
-    document.getElementById('vdemo-showpts').addEventListener('change', (e) => { showPts = e.target.checked; renderMosaic(); });
+    const showPtsBtn = document.getElementById('vdemo-showpts');
+    showPtsBtn.addEventListener('click', () => { showPts = !showPts; showPtsBtn.setAttribute('aria-pressed', String(showPts)); renderMosaic(); });
 
     // Download the mosaic as a PNG: the sharp version once it's ready. Keeps the photo's aspect.
     document.getElementById('vdemo-download').addEventListener('click', () => {
