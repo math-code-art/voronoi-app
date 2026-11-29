@@ -12,11 +12,11 @@ const HONEY = [[59, 35, 0], [184, 122, 0], [255, 184, 28], [255, 209, 0], [255, 
 
 export const PRESETS = [
   {
-    id: 'mosaic', label: 'Mosaic', hint: 'Flat cells in the photo’s own colours.',
+    id: 'mosaic', label: 'Mosaic', hint: 'Flat cells in the photo’s own colors.',
     params: { wb: 0.6, we: 0.4, N: 500 }, style: null, intro: 'grow',
   },
   {
-    id: 'glass', label: 'Stained glass', hint: 'Bold colour held in dark lead lines.',
+    id: 'glass', label: 'Stained glass', hint: 'Bold color held in dark lead lines.',
     params: { wb: 0.5, we: 0.5, N: 350 }, style: { saturate: 1.35, edges: { color: LEAD, width: 1 } }, intro: 'grow',
   },
   {
@@ -24,7 +24,7 @@ export const PRESETS = [
     params: { wb: 0.6, we: 0.4, N: 600 }, style: { jitter: 14, edges: { color: GROUT, width: 2 } }, intro: 'grow',
   },
   {
-    id: 'lowpoly', label: 'Low-poly', hint: 'Connect neighbouring seeds into triangles (the Delaunay triangulation).',
+    id: 'lowpoly', label: 'Low-poly', hint: 'Connect neighboring seeds into triangles (the Delaunay triangulation).',
     params: { wb: 0.4, we: 0.6, N: 400 }, style: { triangles: true }, intro: 'grow',
   },
   {

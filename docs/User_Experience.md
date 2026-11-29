@@ -85,7 +85,7 @@ is the only thing on the page.
 | The mosaic | The main event | Grows in on arrival | Curiosity about what else it can do |
 | Upload image | Use their own picture | Below the mosaic | Stage 5 |
 | Download mosaic | Keep the result | End of the tool | Stage 8 |
-| Living background | Keeps the portal's world around the tool | Behind the page, in the dark theme only | Nothing. It stays quiet |
+| Living background | Keeps the portal's world around the tool | Behind the Lens and Tutorial, dark blue with some gold edges in the dark theme, pale blue in the light theme | Nothing. It stays quiet |
 | Style chips and hint line | Change the look | Directly below | Stage 4 |
 | More controls | Motion buttons, Original and Density map, sliders | Closed by default, for the curious | Stage 4 |
 | Grow, Relax, Breathe, Resample, Show points | Make it move | Inside More controls | Stage 4 |
@@ -105,6 +105,10 @@ Each card points at one thing, and any card can be dismissed:
 
 ✅ *First step of the revamp:* everything on this screen sits on the page's centre line. Grow, Relax, Breathe, Resample, Show points and the explanatory paragraph are inside the
 More controls dropdown.
+
+🔶 *Planned after the November meeting:* Show points becomes a toggle just under the mosaic, and More controls
+moves beside the picture on desktop (a bottom sheet on phones), so visitors see the mosaic change while they slide.
+See [MEETING_TASKS.md](MEETING_TASKS.md).
 
 ## 4. Playing ✅
 
