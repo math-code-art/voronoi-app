@@ -261,7 +261,7 @@ code, pre {
 
 @media (prefers-reduced-motion: no-preference) {
   .btn { transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast) var(--ease-out); }
-  .btn:active:not(:disabled) { transform: scale(0.97); }
+
 }
 
 /* ─── Card ───────────────────────────────────────────────────── */
@@ -331,15 +331,15 @@ main:focus { outline: none; }
 select, input[type='number'] { min-height: 44px; max-width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--control-border); border-radius: var(--radius-control); padding: 8px; }
 input[type='range'] { min-height: 44px; cursor: pointer; }
 .motion-choice { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: var(--text-sm); color: var(--muted); margin-top: 8px; }
-:where(.btn--secondary, .preset, .demo-tabs, .theme-toggle, .inspection-options button, .step-navigation button, .speech-player button, .reveal-controls button) { border-color: var(--control-border) !important; }
-:where(.btn, .preset, .demo-tab, .inspection-options button, .step-navigation button, .speech-player button, .reveal-controls button) {
+:where(.btn--secondary, .preset, .demo-tabs, .theme-toggle, .inspection-options button, .step-navigation button, .speech-player button) { border-color: var(--control-border) !important; }
+:where(.btn, .preset, .demo-tab, .inspection-options button, .step-navigation button, .speech-player button) {
   position: relative; transition: background-color var(--dur-control), border-color var(--dur-control), box-shadow var(--dur-control) var(--ease-out);
 }
-:where(.btn, .preset, .demo-tab, .inspection-options button, .step-navigation button, .speech-player button, .reveal-controls button):hover:not(:disabled),
-:where(.btn, .preset, .demo-tab, .inspection-options button, .step-navigation button, .speech-player button, .reveal-controls button):focus-visible {
+:where(.btn, .preset, .demo-tab, .inspection-options button, .step-navigation button, .speech-player button):hover:not(:disabled),
+:where(.btn, .preset, .demo-tab, .inspection-options button, .step-navigation button, .speech-player button):focus-visible {
   box-shadow: inset 0 -3px 0 var(--accent);
 }
-:where(.btn, .inspection-options button, .step-navigation button, .speech-player button, .reveal-controls button):active:not(:disabled) { box-shadow: inset 0 -4px 0 var(--accent-strong); transform: none !important; }
+:where(.btn, .inspection-options button, .step-navigation button, .speech-player button):active:not(:disabled) { box-shadow: inset 0 -4px 0 var(--accent-strong); transform: none !important; }
 :where(button[aria-pressed='true'], .demo-tab[aria-selected='true'], .preset:has(input:checked)) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 button:disabled, .btn:disabled, #computation-tutorial button:disabled { opacity: 1; color: var(--muted); background: var(--surface-2); cursor: default; box-shadow: none; }
 .vdemo__file:has(input:focus-visible), .preset:has(input:focus-visible) { outline: 3px solid var(--accent-strong); outline-offset: 3px; }
@@ -351,7 +351,7 @@ button:disabled, .btn:disabled, #computation-tutorial button:disabled { opacity:
 .sam-position-controls label { display: grid; gap: 4px; flex: 1 1 160px; }
 .sam-position-controls input { width: 100%; }
 #computation-tutorial .speech-player { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; align-items: center; }
-#computation-tutorial .speech-player button, #computation-tutorial .reveal-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; font-size: .875rem; line-height: 1.4; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--bg); color: var(--text); cursor: pointer; }
+#computation-tutorial .speech-player button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; font-size: .875rem; line-height: 1.4; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--bg); color: var(--text); cursor: pointer; }
 #computation-tutorial [data-speech-play] { background: var(--accent); color: var(--on-accent); }
 .speech-player svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #computation-tutorial .speech-options { width: 100%; font-size: .875rem; }
@@ -363,11 +363,8 @@ button:disabled, .btn:disabled, #computation-tutorial button:disabled { opacity:
 #computation-tutorial .view-description { text-align: left; font-size: .875rem; line-height: 1.6; }
 #computation-tutorial .recorded-points { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .recorded-points path { fill: #ffffff; stroke: #0f2233; stroke-width: 1; vector-effect: non-scaling-stroke; }
-#computation-tutorial .reveal-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-block: 12px; }
-.reveal-controls p { flex-basis: 100%; font-size: .875rem; line-height: 1.6; }
 #computation-tutorial .step-navigation button span { transition: transform var(--dur-control) var(--ease-out); }
-#trace-next:is(:hover, :focus-visible) span { transform: translateX(3px); }
-#trace-previous:is(:hover, :focus-visible) span { transform: translateX(-3px); }
+
 html[data-motion='reduced'] { scroll-behavior: auto; }
 html[data-motion='reduced'] *, html[data-motion='reduced'] *::before, html[data-motion='reduced'] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 html[data-motion='reduced'] .step-navigation button span { transform: none !important; }
@@ -396,3 +393,92 @@ html[data-motion='reduced'] .step-navigation button span { transform: none !impo
 .demo-tab:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
 .vdemo__source > * { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
 .vdemo__row input[type='range'] { min-width: 0; }
+
+/* One interaction vocabulary for Tutorial controls and the Lens disclosure. */
+:root {
+  --interaction-press: 120ms;
+  --interaction-hover: 180ms;
+  --interaction-select: 240ms;
+  --interaction-wash: color-mix(in srgb, var(--accent) 10%, transparent);
+  --interaction-press-wash: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* Inset color communicates state while the foreground and base surface switch together. */
+:is(#computation-tutorial, html[data-vorolens-page='tutorial'] :is(.nav-wrap, .footer))
+  :is(button, summary, select, a),
+.vdemo__dock-toggle {
+  --interaction-fill: transparent;
+  --interaction-edge: transparent;
+  box-shadow: inset 0 -3px var(--interaction-edge), inset 0 0 0 100vmax var(--interaction-fill);
+  transition: box-shadow var(--interaction-hover) var(--ease-out), border-color var(--interaction-hover);
+  touch-action: manipulation;
+}
+:is(#computation-tutorial, html[data-vorolens-page='tutorial'] :is(.nav-wrap, .footer))
+  :is(a, #saved-data-open) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+}
+html[data-vorolens-page='tutorial'] :is(.nav-logo, .nav-links a) { min-height: 44px; }
+html[data-vorolens-page='tutorial'] .nav-links a[aria-current='page'] {
+  --interaction-edge: var(--accent);
+  text-decoration-thickness: 2px;
+}
+#computation-tutorial :is(button[aria-pressed='true'], [aria-current='step']) {
+  --interaction-edge: currentColor;
+  transition-duration: var(--interaction-select);
+}
+#computation-tutorial summary {
+  padding-inline: clamp(8px, 1.2vw, 16px);
+  border-radius: var(--radius-control);
+}
+#computation-tutorial details[open] > summary { --interaction-fill: var(--interaction-wash); }
+#computation-tutorial summary > span,
+#computation-tutorial summary::after,
+#trace-steps .stage-number {
+  transition: transform var(--interaction-hover) var(--ease-out);
+}
+#computation-tutorial #trace-steps button:focus-visible { outline-offset: -4px !important; }
+#computation-tutorial .zoom-content:focus-visible { outline-offset: -3px !important; }
+#computation-tutorial #trace-top { padding-inline: 8px; }
+#computation-tutorial button:disabled { border-style: dashed; }
+#computation-tutorial:is([data-speech-state='starting'], [data-speech-state='playing']) [data-speech-play] {
+  --interaction-edge: currentColor;
+}
+#computation-tutorial[data-speech-state='paused'] [data-speech-pause] {
+  --interaction-edge: currentColor;
+  background: var(--gold);
+  color: var(--on-gold);
+}
+#computation-tutorial:not([data-speech-state='idle']) .speech-status:not(:empty) {
+  border-inline-start: 1px solid var(--accent);
+  padding-inline-start: 10px;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(#computation-tutorial, html[data-vorolens-page='tutorial'] :is(.nav-wrap, .footer))
+    :is(button, summary, select, a):not(:disabled):hover,
+  .vdemo__advanced > .vdemo__dock-toggle:hover {
+    --interaction-fill: var(--interaction-wash);
+    --interaction-edge: currentColor;
+  }
+  #computation-tutorial #trace-steps button:not([aria-current]):hover .stage-number { transform: scale(1.12); }
+  #computation-tutorial #trace-next:not(:disabled):hover span { transform: translateX(4px); }
+  #computation-tutorial #trace-previous:not(:disabled):hover span { transform: translateX(-4px); }
+  .vdemo__dock-body input[type='range']:hover { accent-color: var(--accent-strong); }
+}
+:is(#computation-tutorial, html[data-vorolens-page='tutorial'] :is(.nav-wrap, .footer))
+  :is(button, summary, select, a):not(:disabled):active,
+.vdemo__advanced > .vdemo__dock-toggle:active {
+  --interaction-fill: var(--interaction-press-wash);
+  --interaction-edge: currentColor;
+  transition-duration: var(--interaction-press);
+}
+#computation-tutorial #trace-next:not(:disabled):focus-visible span { transform: translateX(4px); }
+#computation-tutorial #trace-previous:not(:disabled):focus-visible span { transform: translateX(-4px); }
+@media (prefers-reduced-motion: reduce) {
+  #computation-tutorial *, #computation-tutorial *::after, .vdemo__dock-toggle, .vdemo__dock-chevron {
+    transition: none !important;
+  }
+  #computation-tutorial :is(.step-navigation button span, #trace-steps .stage-number) { transform: none !important; }
+}
+html[data-motion='reduced'] #trace-steps .stage-number { transform: none !important; }

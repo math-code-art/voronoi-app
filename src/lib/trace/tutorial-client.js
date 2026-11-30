@@ -19,6 +19,7 @@ import { resource, uniqueBufferBytes } from './resources.js';
 import { diagnose } from './diagnostics.js';
 import { cdfChartPoints, resolveSitesView } from './sampling-inspection.js';
 import { stepMath, inspectionCopy } from './education.js';
+import { mobileVisualLayout, MOBILE_VISUAL_QUERY, SHORT_LANDSCAPE_QUERY } from './mobile-visual-layout.js';
 import { stageLayout } from './stage-layout.js';
 import { placementCopy } from './placement-evidence.js';
 let installed = false, cleanup = () => {}, mountedRoot=null;
@@ -33,7 +34,15 @@ export function installTutorial() {
     const $ = id => root.querySelector(`#trace-${id}`);
     let trace = null, analysis = null, evidence = null, view = null, population = null, background = 'source', steps = [], index = 0, feature = 'luminance', sitesView = 'lens', colorsView = 'styled', disposed = false, layoutKey = '';
     let mathExpanded = readMathPreference();
-    const anchor = readingAnchor(root);
+    const mobileLayout = mobileVisualLayout(root);
+    const mobileViewport = matchMedia(MOBILE_VISUAL_QUERY);
+    const shortLandscape = matchMedia(SHORT_LANDSCAPE_QUERY);
+    const pageHeader = document.querySelector('.nav-wrap');
+    const journey = root.querySelector('.journey-navigation');
+    const stepNavigation = root.querySelector('.step-navigation');
+    const visual = root.querySelector('.process-visual');
+    let retainMobileColor = false;
+    const anchor = readingAnchor(root, { preferVisual: () => mobileLayout.active });
     const speech = readAloud(root);
     const reveal = recordedReveal(root, () => speech.stop());
     const canvas = $('canvas'), strip = $('steps'), processor=tutorialProcessor(), displayAssets = createDisplayAssets({processor,maxBytes:innerWidth<900?8*1024*1024:16*1024*1024});
@@ -45,7 +54,19 @@ export function installTutorial() {
       const queue=latestTask({
         discard:entry=>{if(!entry.cached)entry.release();},
         generate:(v,signal)=>displayAssets.prepare(v.trace,v.step,v.feature,v.inspection,v.view,v.options,signal),
-        apply:(entry,v)=>{if(v.trace!==trace)return;const m=displayAssets.paint(target,entry);target.dataset.renderRun=v.trace.runId;target.dataset.renderFrame=v.trace.frameId;target.dataset.renderStep=v.step;target.dataset.renderFeature=v.feature;if(target!==canvas){target.style.width=`${m.size[0]/v.options.pixelRatio}px`;target.style.height=`${m.size[1]/v.options.pixelRatio}px`;}},
+        apply: (entry, value) => {
+          if (value.trace !== trace) return;
+          const painted = displayAssets.paint(target, entry);
+          target.dataset.renderRun = value.trace.runId;
+          target.dataset.renderFrame = value.trace.frameId;
+          target.dataset.renderStep = value.step;
+          target.dataset.renderFeature = value.feature;
+          if (target !== canvas) {
+            target.style.width = `${painted.size[0] / value.options.pixelRatio}px`;
+            target.style.height = `${painted.size[1] / value.options.pixelRatio}px`;
+            reveal.syncZoom();
+          }
+        },
         onBusy:busy=>{if(target===canvas)visualStatus(busy?'Preparing this view…':'');},
         onError:error=>{diagnose('visualization-error',{name:error.name,step:steps[index]?.id});displayAssets.reduceMemory();if(target===canvas){visualStatus('This view could not be drawn. You can retry or continue to another step.',true);root.dataset.visualError='1';}else{$('zoom').close();visualStatus('The enlarged view could not be drawn. Try another step.',true);}}
       });queues.set(target,queue);return queue;
@@ -82,14 +103,27 @@ export function installTutorial() {
     }
     function sizeStage() {
       if (!trace || disposed) return;
-      const visual = root.querySelector('.process-visual'), navigation = root.querySelector('.journey-navigation');
-      reserveHeading();
-      const { width, height } = frameForStep(view,steps[index].id);
-      const stageTop = visual.getBoundingClientRect().top + scrollY;
-      const key = [width, height, visual.clientWidth, innerHeight, innerWidth, navigation.offsetHeight, stageTop].join(':');
-      if (key === layoutKey || !visual.clientWidth) return;
+      if (!mobileLayout.active) reserveHeading();
+      const frame = frameForStep(view, steps[index].id);
+      const { width, height } = frame;
+      const sideBySide = shortLandscape.matches;
+      const availableWidth = sideBySide ? (visual.clientWidth - 8) * .46 : visual.clientWidth;
+      const stageTop = mobileLayout.active ? 0 : visual.getBoundingClientRect().top + scrollY;
+      const navigationHeight = journey.offsetHeight;
+      // Leave room for the focus outline beneath a wrapped reveal toolbar.
+      const revealClearance = $('reveal-controls').hidden ? 0 : 8;
+      const mobileInsets = mobileLayout.active ? {
+        chrome: (pageHeader?.offsetHeight ?? 0) + stepNavigation.offsetHeight + (sideBySide ? 0 : navigationHeight),
+        toolbar: sideBySide ? 0 : mobileLayout.toolbar.offsetHeight + revealClearance,
+      } : undefined;
+      const key = [width, height, availableWidth, innerHeight, innerWidth, navigationHeight, stageTop, mobileInsets?.chrome, mobileInsets?.toolbar].join(':');
+      if (key === layoutKey || availableWidth <= 0) return;
       layoutKey = key;
-      const size = stageLayout({ width, height, availableWidth: visual.clientWidth, viewportHeight: innerHeight, desktop: innerWidth >= 900, navigationHeight: navigation.offsetHeight, stageTop, allowUpscale: frameForStep(view,steps[index].id)!==view.full });
+      const size = stageLayout({
+        width, height, availableWidth, viewportHeight: innerHeight,
+        desktop: !mobileLayout.active, navigationHeight, stageTop,
+        allowUpscale: frame !== view.full, mobileInsets,
+      });
       root.style.setProperty('--display-width', `${size.width}px`);
       root.style.setProperty('--display-height', `${size.height}px`);
       inspectionNote();
@@ -123,14 +157,16 @@ export function installTutorial() {
       $('math').hidden=!hasMathContent(math);
       $('math').open=!$('math').hidden&&mathExpanded;
       const advanced=$('math').open;
-      const siteMode=sitesView,colorMode=advanced?colorsView:'styled',back=background;
+      // An explicit mobile choice survives a breakpoint change while the visitor reads.
+      const colorMode = advanced || retainMobileColor ? colorsView : 'styled';
+      const siteMode = sitesView, back = background;
       const presentation=stepPresentation(step,trace,feature,{population,evidence});
       root.dataset.step=step.id;root.dataset.stepCount=String(steps.length);
       for(const button of strip.querySelectorAll('button')){if(button.dataset.step===step.id)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');}
       $('stage-label').textContent=presentation.label;$('heading').textContent=step.title;
       // The points step always opens on the Lens points; "Where they started" is the only alternative.
       const inspectingStart=step.id==='sites'&&siteMode==='start';
-      const inspectingImageColors=step.id==='colors'&&advanced&&colorMode==='source'&&(!trace.selection||trace.selection.mask.some(Boolean));
+      const inspectingImageColors=step.id==='colors'&&colorMode==='source'&&(!trace.selection||trace.selection.mask.some(Boolean));
       $('explanation').textContent=inspectingStart?`The faint dots are where the ${population.sampled} points were first placed. Each line runs to where that point is in your mosaic now.`:inspectingImageColors?'This comparison shows the image colors read at each point, before any style color changes.':step.text;
       $('insight').textContent=inspectingStart?'Relax moved each point toward the middle of its cell. The lines join the start and end; they do not trace the path taken.':inspectingImageColors?(analysis.visibleChangedColors?'Switch to Style colors to see the color changes.':'The style leaves these region colors unchanged in this picture.'):presentation.insight;
       $('value').textContent=presentation.value;$('value').hidden=!presentation.value;
@@ -163,14 +199,17 @@ export function installTutorial() {
       $('inspect').hidden=$('color-controls').hidden;
       $('seed-background').hidden=step.id!=='sites';$('seed-background').setAttribute('aria-pressed',String(background==='probability'));$('seed-background').textContent=background==='probability'?'Show points on image':'Show points on chances';
       $('cdf-figure').hidden=step.id!=='probability';$('sampling').hidden=!['probability','sites'].includes(step.id);
-      for(const [key,value]of [['feature',feature],['sites',sitesView],['colors',colorsView]])for(const button of root.querySelectorAll(`[data-${key}]`))button.setAttribute('aria-pressed',String(button.dataset[key]===value));
+      for(const [key,value]of [['feature',feature],['sites',sitesView],['colors',colorMode]])for(const button of root.querySelectorAll(`[data-${key}]`))button.setAttribute('aria-pressed',String(button.dataset[key]===value));
       root.dataset.inspection=step.id==='features'?feature:step.id==='sites'?siteMode:step.id==='colors'?colorMode:'';
       const frame=frameForStep(view,step.id),ratio=frame.width/frame.height,focused=frame!==view.full;
       root.dataset.frameShape=ratio<.4?'tall':ratio<.85?'portrait':ratio>1.8?'wide':ratio>1.15?'landscape':'square';
       root.dataset.focus=focused?'selection':'full';root.dataset.roi=[frame.x,frame.y,frame.width,frame.height].join(',');
+      reveal.update(trace, step.id, frame);
+      mobileLayout.place(mobileViewport.matches, !$('reveal-controls').hidden);
+      $('zoom-open').hidden = false;
       sizeStage();
-      renderImage(canvas, canvas.parentElement.clientWidth);
-      if($('zoom').open)renderZoom();
+      renderImage(canvas, canvas.parentElement.clientWidth, colorMode);
+      if ($('zoom').open) renderZoom();
       canvas.setAttribute('aria-label',`${step.title}: ${trace.source.name}${focused?', closer view of selected area':''}`);
       $('zoom-canvas').setAttribute('aria-label', canvas.getAttribute('aria-label'));
       $('zoom-canvas').setAttribute('aria-describedby', 'trace-caption trace-focus-note');
@@ -179,11 +218,10 @@ export function installTutorial() {
       const copy=inspectionCopy(trace,step.id,{analysis,view,population,feature,siteMode,colorMode,advanced,background:back});
       $('caption').textContent=copy.caption;
       $('resolution').textContent=['features','probability'].includes(step.id)?`${focused?'Closer view · ':''}Recorded ${trace.source.width} × ${trace.source.height} measuring grid`:focused?'Closer view · same selected area':view.hasSelection&&step.id==='original'?(trace.selection.kind==='placeholder'?'The outline shows the temporary circle':'The outline shows the applied selection'):'Whole picture';
-      reveal.update(trace, step.id, frame);
       $('focus-note').textContent=copy.focus;$('focus-note').hidden=!copy.focus;
       $('view-description-text').textContent = [math.what, copy.caption, copy.focus].filter(Boolean).join(' ');
       speech.update({ index, steps: steps.map(item => ({id: item.id, title: item.title, label: stepPresentation(item, trace, feature, {population,evidence}).label})), title: step.title, explanation: $('explanation').textContent, insight: $('insight').textContent, value: presentation.value, caption: copy.caption, focus: copy.focus, mathIntro: $('math-intro').textContent, math });
-      $('zoom-open').hidden=false;inspectionNote();showActiveStage();
+      inspectionNote();showActiveStage();
     }
     let drawFrame=0;
     function requestDraw(){if(drawFrame)return;drawFrame=requestAnimationFrame(()=>{drawFrame=0;if(!disposed){draw();anchor.after();}});}
@@ -228,7 +266,7 @@ export function installTutorial() {
         return;
       }
       let oldId = steps[index]?.id;
-      if(!oldId){const view=readTutorialView(value.runId);if(view){oldId=resolveStepId(view.stepId);mathExpanded=readMathPreference(view.mathOpen);if(['luminance','edges'].includes(view.feature))feature=view.feature;if(resolveSitesView(view.sitesView))sitesView=resolveSitesView(view.sitesView);if(['styled','source'].includes(view.colorsView))colorsView=view.colorsView;if(['source','probability'].includes(view.background))background=view.background;}}
+      if(!oldId){const view=readTutorialView(value.runId);if(view){oldId=resolveStepId(view.stepId);mathExpanded=readMathPreference(view.mathOpen);if(['luminance','edges'].includes(view.feature))feature=view.feature;if(resolveSitesView(view.sitesView))sitesView=resolveSitesView(view.sitesView);if(['styled','source'].includes(view.colorsView)){colorsView=view.colorsView;retainMobileColor=mobileViewport.matches&&colorsView==='source';}if(['source','probability'].includes(view.background))background=view.background;}}
       if(trace?.source.id!==value.source.id)clearPhoto();
       for(const q of queues.values())q.invalidate();visualStatus('Reading this result…');
       let prepared;
@@ -272,7 +310,7 @@ export function installTutorial() {
       for (const button of root.querySelectorAll('[data-feature]')) button.setAttribute('aria-pressed', String(button === b));
       requestDraw(); rememberView();
     };
-    for (const [attribute, setMode] of [['sites', value => { sitesView = value; }], ['colors', value => { colorsView = value; }]]) {
+    for (const [attribute, setMode] of [['sites', value => { sitesView = value; }], ['colors', value => { colorsView = value; retainMobileColor = mobileLayout.active && value === 'source'; }]]) {
       for (const button of root.querySelectorAll(`[data-${attribute}]`)) button.onclick = () => {
         speech.stop();
         setMode(button.dataset[attribute]);
@@ -285,20 +323,30 @@ export function installTutorial() {
     $('math').querySelector('summary').onclick = event => {
       event.preventDefault();
       speech.stop();
-      mathExpanded = !mathExpanded; saveMathPreference(mathExpanded);
+      mathExpanded = !mathExpanded;
+      if (!mathExpanded && !mobileLayout.active) retainMobileColor = false;
+      saveMathPreference(mathExpanded);
       requestDraw(); rememberView();
     };
-    function renderImage(target, cssWidth) {
+    function renderImage(target, cssWidth, colorMode) {
       const step = steps[index].id;
       if(!['features','probability','density','final','region','delaunay'].includes(step) && !(step==='sites'&&background==='probability'))refreshPhoto();
-      const value={trace,step,feature,inspection:{ sites:sitesView,colors:$('math').open?colorsView:'styled',background,analysis },view,options:{photo,cssWidth,pixelRatio:Math.min(2,window.devicePixelRatio||1),palette:{gold:getComputedStyle(target).getPropertyValue('--gold').trim()}}};
-      const key=JSON.stringify([trace.runId,trace.frameId,step,feature,sitesView,colorsView,background,!!photo,cssWidth,value.options.pixelRatio,value.options.palette]);
+      const value={trace,step,feature,inspection:{ sites:sitesView,colors:colorMode,background,analysis },view,options:{photo,cssWidth,pixelRatio:Math.min(2,window.devicePixelRatio||1),palette:{gold:getComputedStyle(target).getPropertyValue('--gold').trim()}}};
+      const key=JSON.stringify([trace.runId,trace.frameId,step,feature,sitesView,colorMode,background,!!photo,cssWidth,value.options.pixelRatio,value.options.palette]);
       queueFor(target).request(key,value);
     }
-    function renderZoom() {renderImage($('zoom-canvas'),Math.min(1200,canvas.parentElement.clientWidth*2));}
+    function renderZoom() {
+      const colorMode = $('math').open || retainMobileColor ? colorsView : 'styled';
+      renderImage($('zoom-canvas'), Math.min(1200, canvas.parentElement.clientWidth * 2), colorMode);
+    }
     $('zoom-open').onclick = () => { renderZoom(); $('zoom').showModal(); $('zoom-close').focus(); };
     $('zoom-close').onclick = () => $('zoom').close();
-    $('zoom').onclose = () => {queues.get($('zoom-canvas'))?.invalidate();$('zoom-canvas').width=$('zoom-canvas').height=0;$('zoom-open').focus({preventScroll:true});};
+    $('zoom').onclose = () => {
+      queues.get($('zoom-canvas'))?.invalidate();
+      reveal.hideZoom();
+      $('zoom-canvas').width = $('zoom-canvas').height = 0;
+      $('zoom-open').focus({ preventScroll: true });
+    };
     const onScroll = () => { $('top').hidden = window.scrollY < 240; };
     $('top').onclick = () => {
       const html = document.documentElement, previous = html.style.scrollBehavior;
@@ -314,8 +362,11 @@ export function installTutorial() {
     themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     const scheme = matchMedia('(prefers-color-scheme: dark)');
     scheme.addEventListener('change',onResize);
-    observer.observe(root.querySelector('.process-visual'));
-    observer.observe(root.querySelector('.journey-navigation'));
+    observer.observe(visual);
+    observer.observe(journey);
+    observer.observe(stepNavigation);
+    observer.observe(mobileLayout.toolbar);
+    if (pageHeader) observer.observe(pageHeader);
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
     window.addEventListener('resize', onResize);
     document.fonts?.ready.then(()=>{if(!disposed){headingKey='';layoutKey='';sizeStage();}});

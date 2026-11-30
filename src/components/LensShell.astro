@@ -1,17 +1,48 @@
 ---
-// The Lens tool's layout, shared by both tabs, so layout changes happen once.
-// The look is in src/styles/lens-tool.css.
+// Both modes keep one mounted stage and one set of controls.
 import '../styles/lens-tool.css';
+interface Props { prefix: string }
+const { prefix } = Astro.props;
 ---
 <div class="vdemo">
-  <div class="vdemo__stage">
-    <slot name="stage" />
-    <slot name="photos" />
+  <div class="vdemo__workspace">
+    <div class="vdemo__stage"><slot name="stage" /></div>
+    <details class="vdemo__advanced" data-live-dock>
+      <summary class="vdemo__dock-toggle" data-tour="advanced">
+        <span>More controls</span>
+        <span class="vdemo__dock-close" aria-hidden="true">Collapse</span>
+        <span class="vdemo__dock-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="vdemo__dock-body">
+        <p id={`${prefix}-live-status`} class="vdemo__live-status" role="status">Live preview</p>
+        <slot name="more" />
+      </div>
+    </details>
   </div>
+  <slot name="photos" />
   <div class="vdemo__controls">
     <slot name="source" />
     <slot name="styles" />
-    <slot name="more" />
     <div class="vdemo__finish"><slot name="finish" /></div>
   </div>
 </div>
+
+<script>
+  // Delegation works with the persisted Lens workspace and on the first visit from Tutorial.
+  document.addEventListener('toggle', event => {
+    const dock = event.target;
+    if (!(dock instanceof HTMLDetailsElement) || !dock.matches('[data-live-dock]')) return;
+    if (!dock.getClientRects().length) return;
+    dock.scrollTop = 0;
+    const workspace = dock.parentElement;
+    if (!workspace) return;
+    if (dock.open) workspace.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else {
+      const summary = dock.querySelector('summary');
+      const bounds = summary?.getBoundingClientRect();
+      if (bounds && (bounds.bottom > innerHeight || bounds.top < 0)) {
+        summary?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
+    }
+  }, true);
+</script>

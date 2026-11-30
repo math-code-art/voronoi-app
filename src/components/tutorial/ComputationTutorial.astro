@@ -27,10 +27,14 @@ const base = import.meta.env.BASE_URL;
           <div class="process-visual">
             <figure>
               <div id="trace-visual-frame" class="visual-frame"><canvas id="trace-canvas" role="img" aria-describedby="trace-caption trace-focus-note" aria-details="trace-view-description" aria-label="Current process visualization"></canvas><svg id="trace-recorded-points" class="recorded-points" aria-hidden="true" hidden><path /></svg><svg id="trace-selection-outline" aria-hidden="true" hidden><path class="selection-shadow" /><path class="selection-line" /></svg><div id="trace-visual-status" class="visual-status" role="status" hidden><span id="trace-visual-message"></span><button type="button" id="trace-visual-retry" hidden>Retry this view</button></div></div>
+              <div id="trace-mobile-view-controls" hidden></div>
+              <div id="trace-reveal-controls" class="inspection-options reveal-controls" hidden>
+                <button id="trace-reveal" type="button" aria-pressed="false">Reveal initial points</button>
+              </div>
               <figcaption><span id="trace-caption"></span><span id="trace-resolution"></span></figcaption>
               <details class="view-description" id="trace-view-description"><summary>Describe this view</summary><p id="trace-view-description-text"></p></details>
             </figure>
-            <div id="trace-reveal-controls" class="reveal-controls" hidden><button id="trace-reveal" type="button" aria-pressed="false">Reveal initial points</button><button id="trace-reveal-replay" type="button" hidden>Replay reveal</button><p id="trace-reveal-note" hidden></p></div>
+            <p id="trace-reveal-note" hidden></p>
             <p id="trace-point-legend" class="point-legend" hidden><span><span class="point-lens" aria-hidden="true">●</span> Your Lens points</span><span id="trace-legend-start" hidden><span class="point-start" aria-hidden="true">●</span> Where they started</span></p>
             <p id="trace-focus-note" class="focus-note" hidden></p>
           </div>
@@ -115,7 +119,12 @@ const base = import.meta.env.BASE_URL;
   <dialog id="trace-zoom" aria-labelledby="trace-zoom-heading">
     <div class="zoom-header"><h2 id="trace-zoom-heading">A separate image view</h2><button type="button" id="trace-zoom-close">Close</button></div>
     <p>The same view is shown at its stored pixel size. Scroll if it is larger than the window.</p>
-    <div class="zoom-content" tabindex="0" aria-label="Scrollable enlarged image"><canvas id="trace-zoom-canvas" role="img" aria-label="Enlarged current view"></canvas></div>
+    <div class="zoom-content" tabindex="0" aria-label="Scrollable enlarged image">
+      <div class="zoom-picture">
+        <canvas id="trace-zoom-canvas" role="img" aria-label="Enlarged current view"></canvas>
+        <svg id="trace-zoom-recorded-points" class="recorded-points" aria-hidden="true" hidden><path /></svg>
+      </div>
+    </div>
   </dialog>
   <noscript><p>JavaScript is needed to display your Lens computation.</p></noscript>
 </div>
@@ -154,7 +163,6 @@ const base = import.meta.env.BASE_URL;
   .stage-strip :global(li) { flex: 0 0 auto; }
   .stage-strip :global(button) { touch-action: manipulation; display: flex; align-items: center; gap: .45rem; padding: .35rem .65rem .35rem .4rem; min-height: 44px; border: 1px solid transparent; background: transparent; border-radius: var(--radius); font: 500 14px var(--font-body); color: var(--muted); white-space: nowrap; cursor: pointer; }
   .stage-strip :global(.stage-number) { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2); color: var(--accent-strong); font: 12px var(--font-mono); }
-  .stage-strip :global(button:hover) { background: var(--surface); color: var(--text); }
   .stage-strip :global(button[aria-current='step']) { background: var(--gold); color: var(--on-gold); font-weight: 500; }
   .stage-strip :global(button[aria-current='step'] .stage-number) { background: var(--on-gold); color: var(--gold); }
   button { min-height: 44px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border-2); border-radius: var(--radius); padding: .5rem .85rem; cursor: pointer; touch-action: manipulation; }
@@ -261,12 +269,16 @@ const base = import.meta.env.BASE_URL;
   }
   .step-navigation button { min-height: 44px; min-width: 120px; width: auto; height: auto; padding: .6rem 1rem; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: .8rem; }
   #trace-zoom-open { margin-top: .8rem; font-size: 14px; color: var(--accent-strong); }
+  .reveal-controls { justify-content: center; align-items: center; }
+  .reveal-controls #trace-zoom-open { margin: 0; }
+  #trace-reveal-note { font-size: .875rem; line-height: 1.6; margin-block-start: 8px; }
   dialog { margin: auto; max-width: min(92vw, 900px); max-height: 90svh; padding: 1rem; border: 1px solid var(--border-2); border-radius: var(--radius); color: var(--text); background: var(--bg); }
   dialog::backdrop { background: var(--backdrop); }
   .zoom-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
   .zoom-header h2 { font-size: 22px; }
   dialog p { font-size: 16px; }
   .zoom-content { overflow: auto; max-height: 65svh; max-width: 100%; margin-top: .75rem; }
+  .zoom-picture { position: relative; width: max-content; }
   #trace-zoom-canvas { display: block; max-width: none; }
   #trace-next:not(:disabled) { background: var(--text); color: var(--bg); border-color: var(--text); }
   .trace-footnote { font-size: 14px; line-height: 1.6; border-top: 1px solid var(--border); padding: 16px var(--board-padding); margin: 0; }
@@ -287,6 +299,62 @@ const base = import.meta.env.BASE_URL;
     .step-title .section-label { display: none; }
     .math-insight { margin-top: .9rem; }
 
+  }
+  @media (max-width: 899px) {
+    .process-stage > .step-title {
+      padding: 12px var(--board-padding) 0;
+      background: var(--board-tint);
+    }
+    #trace-heading { min-height: 0; }
+    .visual-zone { padding-block: 10px 12px; }
+    .process-visual > figure { gap: 8px; }
+    .process-visual > figure > .view-description { justify-self: stretch; }
+    .step-content { padding-block-start: 12px; }
+    .step-content > :global(.speech-player) { margin-block: 16px 0; }
+    .inspection-area { display: none; }
+    #trace-mobile-view-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+    #trace-mobile-view-controls button {
+      min-width: 44px;
+      min-height: 44px;
+      max-width: 100%;
+      padding: 6px 10px;
+      font-size: .875rem;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      scroll-margin-block: 12px;
+    }
+    #trace-mobile-view-controls .inspection-options { justify-content: center; gap: 6px; }
+    #trace-mobile-view-controls #trace-site-controls { flex: 0 0 100%; }
+    #trace-mobile-view-controls #trace-seed-background {
+      inline-size: min(100%, 14em);
+      min-block-size: max(44px, calc(2lh + 14px));
+    }
+    #trace-mobile-view-controls :is(#trace-seed-background, #trace-zoom-open, .reveal-controls) { margin: 0; }
+    #trace-reveal-note { text-align: center; }
+    .visual-frame:has(#trace-canvas[data-render-step]):has(#trace-visual-retry[hidden]) .visual-status {
+      inset: auto 4px 4px auto;
+      max-width: calc(100% - 8px);
+      padding: 4px 8px;
+      font-size: .75rem;
+      border: 1px solid var(--border-2);
+      border-radius: var(--radius-control);
+      pointer-events: none;
+    }
+  }
+  @media (min-width: 520px) and (max-width: 899px) and (orientation: landscape) and (max-height: 480px) {
+    /* Keep the stage strip in the page flow so it cannot crowd out the short preview. */
+    .journey-navigation { position: static; }
+    .process-visual > figure { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: start; }
+    .process-visual > figure > :is(figcaption, .view-description) { grid-column: 1 / -1; }
+    #trace-mobile-view-controls button { padding-inline: 6px; font-size: .8125rem; }
   }
   @media (max-width: 620px) {
     .trace-tutorial { --board-padding: 16px; padding-inline: 8px; margin-block: 12px; }

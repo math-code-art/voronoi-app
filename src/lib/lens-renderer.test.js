@@ -109,3 +109,39 @@ it('closes bitmaps on failed presentation and cancels hidden sharp work',()=>{
  // A reply already queued when navigation suspended the worker must still close.
  const staleClose=vi.fn();t.worker.onmessage({data:{bitmap:{close:staleClose}}});expect(staleClose).toHaveBeenCalledOnce();
 });
+
+it('rejects superseded live adjustment frames and presents the newest request', () => {
+  const t = setup();
+  t.renderer.draw(true, { latestOnly: true });
+  t.renderer.draw(true, { latestOnly: true });
+  t.reply();
+  expect(t.present).not.toHaveBeenCalled();
+  t.reply();
+  expect(t.present).toHaveBeenCalledOnce();
+  expect(t.present.mock.calls[0][1].id).toBe(2);
+});
+
+it('invalidates a bitmap as soon as input is queued for the next frame', () => {
+  vi.useFakeTimers();
+  const t = setup();
+  t.renderer.draw(true);
+  t.renderer.invalidateLive();
+  t.reply();
+  expect(t.present).not.toHaveBeenCalled();
+  vi.runAllTimers();
+  vi.useRealTimers();
+  expect(t.worker.sent).toHaveLength(1);
+});
+
+it('closes a terminated worker reply without consuming the active worker job', () => {
+  const replacement = { postMessage: vi.fn() };
+  const t = setup({ workerFactory: () => replacement });
+  t.renderer.draw(true);
+  t.renderer.suspend();
+  t.renderer.resume();
+  const stale = { close: vi.fn() };
+  t.worker.onmessage({ data: { bitmap: stale } });
+  expect(stale.close).toHaveBeenCalledOnce();
+  replacement.onmessage({ data: { bitmap: { close: vi.fn() } } });
+  expect(t.presentSharp).toHaveBeenCalledOnce();
+});

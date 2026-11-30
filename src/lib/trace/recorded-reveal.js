@@ -13,27 +13,72 @@ export function recordedPointPath(trace) {
 }
 export function recordedReveal(root, onChange = () => {}) {
   const get = name => root.querySelector(`#trace-${name}`);
-  const svg = get('recorded-points'), button = get('reveal'), replay = get('reveal-replay');
+  const svg = get('recorded-points');
+  const zoomSvg = get('zoom-recorded-points');
+  const zoomCanvas = get('zoom-canvas');
+  const button = get('reveal');
+  const note = get('reveal-note');
   let trace = null, key = '', animation = null;
-  function hide() { animation?.cancel(); animation = null; svg.setAttribute('hidden', ''); replay.hidden = true; button.setAttribute('aria-pressed', 'false'); button.textContent = 'Reveal initial points'; get('reveal-note').hidden = true; }
+
+  function hideZoom() {
+    zoomSvg.setAttribute('hidden', '');
+  }
+
+  function syncZoom() {
+    // Project the same recorded geometry over the corresponding enlarged frame.
+    if (!trace || svg.hasAttribute('hidden') || zoomCanvas.dataset.renderStep !== 'probability'
+      || zoomCanvas.dataset.renderRun !== trace.runId || zoomCanvas.dataset.renderFrame !== trace.frameId) {
+      hideZoom();
+      return;
+    }
+    zoomSvg.setAttribute('viewBox', svg.getAttribute('viewBox'));
+    zoomSvg.firstElementChild.setAttribute('d', svg.firstElementChild.getAttribute('d'));
+    zoomSvg.removeAttribute('hidden');
+  }
+
+  function hide() {
+    animation?.cancel();
+    animation = null;
+    svg.setAttribute('hidden', '');
+    hideZoom();
+    button.setAttribute('aria-pressed', 'false');
+    button.textContent = 'Reveal initial points';
+    note.hidden = true;
+  }
+
   function reveal() {
     if (!trace) return;
-    onChange(); animation?.cancel();
+    animation?.cancel();
     svg.firstElementChild.setAttribute('d', recordedPointPath(trace));
-    svg.removeAttribute('hidden'); replay.hidden = false; button.setAttribute('aria-pressed', 'true'); button.textContent = 'Hide initial points'; get('reveal-note').hidden = false;
-    if (!reducedMotion() && svg.animate) animation = svg.animate([{opacity:0}, {opacity:1}], {duration:300, easing:'ease-out'});
+    svg.removeAttribute('hidden');
+    button.setAttribute('aria-pressed', 'true');
+    button.textContent = 'Hide initial points';
+    note.hidden = false;
+    if (!reducedMotion() && svg.animate) {
+      animation = svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+    }
   }
-  button.onclick = () => svg.hasAttribute('hidden') ? reveal() : (onChange(), hide());
-  replay.onclick = reveal;
+
+  button.onclick = () => {
+    onChange();
+    if (svg.hasAttribute('hidden')) reveal();
+    else hide();
+  };
+
   return {
     update(value, step, frame) {
       const next = `${value.runId}:${value.frameId}:${step}`;
-      if (next !== key) { hide(); key = next; }
+      if (next !== key) {
+        hide();
+        key = next;
+      }
       trace = value;
       get('reveal-controls').hidden = step !== 'probability' || !value.sampledSites || value.sampledSites.x.length > 1200;
       svg.setAttribute('viewBox', `${frame.x} ${frame.y} ${frame.width} ${frame.height}`);
-      get('reveal-note').textContent = `Outlined dots: all ${value.sampledSites?.x.length ?? 0} recorded initial choices, over the same chances map. They are not later Relax positions; Grow may use only a prefix. Dots outside this view are clipped.`;
+      note.textContent = `Outlined dots: all ${value.sampledSites?.x.length ?? 0} recorded initial choices, over the same chances map. They are not later Relax positions; Grow may use only a prefix. Dots outside this view are clipped.`;
     },
+    syncZoom,
+    hideZoom,
     dispose: hide,
   };
 }

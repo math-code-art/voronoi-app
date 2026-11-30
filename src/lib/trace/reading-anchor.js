@@ -9,7 +9,7 @@ export function chooseReadingAnchor({ top, bottom, math, main }) {
 export function anchoredScroll({ scroll, actual, desired, maximum }) {
   return Math.max(0, Math.min(maximum, scroll + actual - desired));
 }
-export function readingAnchor(root) {
+export function readingAnchor(root, { preferVisual = () => false } = {}) {
   let pending = null, frame = 0;
   const rect = element => element.getBoundingClientRect();
   const capture = () => {
@@ -20,9 +20,12 @@ export function readingAnchor(root) {
     const controls = root.querySelector('.step-navigation');
     const bottom = Math.min(innerHeight, controls ? rect(controls).top : innerHeight) - 8;
     const math = root.querySelector('#trace-math');
+    const targets = preferVisual()
+      ? ['#trace-visual-frame', '#trace-reading', '.step-title']
+      : ['#trace-reading', '#trace-visual-frame', '.step-title'];
     return chooseReadingAnchor({ top: top + 12, bottom,
       math: math?.open && !math.hidden ? rect(math) : null,
-      main: ['#trace-reading', '#trace-visual-frame', '.step-title'].map(selector => ({ selector, ...rectangle(root.querySelector(selector)) })) });
+      main: targets.map(selector => ({ selector, ...rectangle(root.querySelector(selector)) })) });
   };
   // DOMRect properties are not enumerable in every browser.
   function rectangle(element) { const { top, bottom } = rect(element); return { top, bottom }; }

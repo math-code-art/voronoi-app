@@ -13,7 +13,7 @@ function spawnWorker() {
 }
 
 export function createLensRenderer({ mosaic, size, paintNow, present, presentSharp, clearSharp, worker = spawnWorker(), workerFactory = spawnWorker, sharpLong = SHARP_LONG, settleMs = SETTLE_MS }) {
-  let suspended = false;
+  let suspended = false, requireLatest = false;
   let alive = !!worker, dirty = false, nextId = 0, epoch = 0, version = 0;
   let inFlight = null, pendingLive = null, pendingSharp = null, timer = 0, sharpShown = false;
 
@@ -49,7 +49,9 @@ export function createLensRenderer({ mosaic, size, paintNow, present, presentSha
       const done = inFlight; inFlight = null;
       if (suspended) return;
       if (data.error || !done || !data.bitmap) { fail(); return; }
-      const current = done.kind === 'live' ? done.epoch === epoch : done.version === version;
+      const current = done.kind === 'live'
+        ? done.epoch === epoch && (!requireLatest || done.version === version)
+        : done.version === version;
       if (current) {
         if (done.kind === 'live') present(data.bitmap, done, data);
         else { presentSharp(data.bitmap, done, data); sharpShown = true; }
@@ -57,7 +59,17 @@ export function createLensRenderer({ mosaic, size, paintNow, present, presentSha
     } finally { data.bitmap?.close(); pump(); }
   }
 
-  if (worker) { worker.onmessage = onResult; worker.onerror = fail; }
+  function attach(currentWorker) {
+    if (!currentWorker) return;
+    currentWorker.onmessage = event => {
+      if (currentWorker === worker) onResult(event);
+      else event.data.bitmap?.close();
+    };
+    currentWorker.onerror = event => {
+      if (currentWorker === worker) fail(event);
+    };
+  }
+  attach(worker);
 
   function sharpen() {
     if (suspended || !alive || !mosaic.s.grid) return;
@@ -77,10 +89,16 @@ export function createLensRenderer({ mosaic, size, paintNow, present, presentSha
     },
     resume() {
       if (!suspended) return; suspended = false; worker = workerFactory(); alive = !!worker;
-      if (worker) { worker.onmessage = onResult; worker.onerror = fail; }
+      attach(worker);
       sharpen();
     },
-    draw(moving) {
+    invalidateLive() {
+      // Input is already newer than any queued bitmap, even before the next animation frame.
+      epoch++; version++; clearTimeout(timer);
+      pendingLive = pendingSharp = null;
+    },
+    draw(moving, { latestOnly = false } = {}) {
+      requireLatest = latestOnly;
       if (suspended) { dirty = true; return; }
       version++;
       clearTimeout(timer);
