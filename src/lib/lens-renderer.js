@@ -13,7 +13,7 @@ function spawnWorker() {
 }
 
 export function createLensRenderer({ mosaic, size, paintNow, present, presentSharp, clearSharp, worker = spawnWorker(), workerFactory = spawnWorker, sharpLong = SHARP_LONG, settleMs = SETTLE_MS }) {
-  let suspended = false, requireLatest = false;
+  let suspended = false;
   let alive = !!worker, dirty = false, nextId = 0, epoch = 0, version = 0;
   let inFlight = null, pendingLive = null, pendingSharp = null, timer = 0, sharpShown = false;
 
@@ -49,9 +49,9 @@ export function createLensRenderer({ mosaic, size, paintNow, present, presentSha
       const done = inFlight; inFlight = null;
       if (suspended) return;
       if (data.error || !done || !data.bitmap) { fail(); return; }
-      const current = done.kind === 'live'
-        ? done.epoch === epoch && (!requireLatest || done.version === version)
-        : done.version === version;
+      // A live frame stays worth showing until a synchronous paint replaces it: during a drag, a frame
+      // one step behind the slider beats no frame at all. A sharp copy must match the current state.
+      const current = done.kind === 'live' ? done.epoch === epoch : done.version === version;
       if (current) {
         if (done.kind === 'live') present(data.bitmap, done, data);
         else { presentSharp(data.bitmap, done, data); sharpShown = true; }
@@ -93,12 +93,12 @@ export function createLensRenderer({ mosaic, size, paintNow, present, presentSha
       sharpen();
     },
     invalidateLive() {
-      // Input is already newer than any queued bitmap, even before the next animation frame.
-      epoch++; version++; clearTimeout(timer);
+      // New input is on its way: drop queued work and any sharp copy, but keep the live frame the
+      // worker is already painting, so slow devices still see the picture move during a drag.
+      version++; clearTimeout(timer);
       pendingLive = pendingSharp = null;
     },
-    draw(moving, { latestOnly = false } = {}) {
-      requireLatest = latestOnly;
+    draw(moving) {
       if (suspended) { dirty = true; return; }
       version++;
       clearTimeout(timer);

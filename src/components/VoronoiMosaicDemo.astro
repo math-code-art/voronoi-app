@@ -232,7 +232,7 @@ import Stage from './Stage.astro';
       motion.stop();
       mosaic.updateDensity(); mosaic.resample(N); mosaic.partition(); mosaic.assign();
       paintViews();
-      renderer.draw(live, { latestOnly: live });
+      renderer.draw(live);
     }
 
     // A new image: recompute everything, then let the mosaic grow in (on the first image, as the portal opens).

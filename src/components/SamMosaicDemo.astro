@@ -253,7 +253,7 @@ const presets = [
       adjustment.cancelQueued();
       motion.stop();
       applyMask(); mosaic.updateDensity(); mosaic.resample(N); mosaic.partition(); mosaic.assign();
-      renderer.draw(live, { latestOnly: live });
+      renderer.draw(live);
     }
 
     const adjustment = createLiveAdjustment({

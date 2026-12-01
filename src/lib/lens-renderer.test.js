@@ -110,27 +110,36 @@ it('closes bitmaps on failed presentation and cancels hidden sharp work',()=>{
  const staleClose=vi.fn();t.worker.onmessage({data:{bitmap:{close:staleClose}}});expect(staleClose).toHaveBeenCalledOnce();
 });
 
-it('rejects superseded live adjustment frames and presents the newest request', () => {
+it('shows the in-flight live frame during a drag, then the newest one', () => {
   const t = setup();
-  t.renderer.draw(true, { latestOnly: true });
-  t.renderer.draw(true, { latestOnly: true });
-  t.reply();
-  expect(t.present).not.toHaveBeenCalled();
+  t.renderer.draw(true);
+  t.renderer.draw(true);
   t.reply();
   expect(t.present).toHaveBeenCalledOnce();
-  expect(t.present.mock.calls[0][1].id).toBe(2);
+  t.reply();
+  expect(t.present).toHaveBeenCalledTimes(2);
+  expect(t.present.mock.calls[1][1].id).toBe(2);
 });
 
-it('invalidates a bitmap as soon as input is queued for the next frame', () => {
+it('keeps the in-flight live frame when input arrives, but drops queued work', () => {
   vi.useFakeTimers();
   const t = setup();
   t.renderer.draw(true);
+  t.renderer.draw(true);
   t.renderer.invalidateLive();
   t.reply();
-  expect(t.present).not.toHaveBeenCalled();
+  expect(t.present).toHaveBeenCalledOnce();
   vi.runAllTimers();
   vi.useRealTimers();
   expect(t.worker.sent).toHaveLength(1);
+});
+
+it('never shows a live frame painted before a synchronous paint', () => {
+  const t = setup();
+  t.renderer.draw(true);
+  t.renderer.draw(false);
+  t.reply();
+  expect(t.present).not.toHaveBeenCalled();
 });
 
 it('closes a terminated worker reply without consuming the active worker job', () => {
