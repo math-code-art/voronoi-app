@@ -7,6 +7,44 @@ wasn't measured.
 
 ---
 
+## December 2026: Live slider frames on slower devices
+
+Branch: `fix/live-drag-frames`. Found while reviewing `350f690` (live Lens controls).
+
+### Before
+
+`350f690` made two checks reject any live frame the slider had moved past. `invalidateLive()` raised the frame epoch on every slider input, and `draw(live, { latestOnly: true })` required each live result to match the newest request. Every input therefore threw away the frame the worker was still painting. If the worker takes longer than one input interval (about 14 ms), no frame ever survives, and the picture stands still until the drag stops.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| `invalidateLive()` | Discards the in-flight live frame, queued work and the sharp copy | Discards queued work and the sharp copy; the in-flight live frame is kept |
+| Live result check | Must match the newest request (`latestOnly`) | Shown unless a synchronous paint has happened since |
+| `draw()` option `latestOnly` | Used by both Lens tabs | Removed |
+
+The 250 ms settle paint is unchanged, so the frame left on screen after a drag still matches the sliders exactly. The "Updating preview…" status and the rest of `live-adjustment.js` are unchanged.
+
+### Results
+
+The real scheduler and `live-adjustment.js` driven with a fake worker: frames shown during a 2 s drag, with an input every 16 ms.
+
+| Worker time per frame | Before `350f690` | `350f690` | This fix |
+| ---: | ---: | ---: | ---: |
+| 5 ms | 125 | 125 | 125 |
+| 10 ms | 125 | 125 | 125 |
+| 20 ms | 102 | 0 | 100 |
+| 40 ms | 51 | 0 | 51 |
+| 80 ms | 26 | 0 | 26 |
+
+On this Mac the real worker takes a median of about 6 ms at 512 × 341 with 500 points. 401 tests pass, including three rewritten renderer tests: the in-flight frame is shown, queued work is dropped on input, and a frame painted before a synchronous paint is never shown. The build is clean.
+
+### Not measured
+
+Frame rates on a real phone. That belongs to B1 phone testing.
+
+---
+
 ## November 2026: Clearer adaptive sampling in every style
 
 Branch: `feature/adaptive-defaults`. From the November meeting: on the default photo, the points didn't visibly favor the hummingbird.
