@@ -16,9 +16,9 @@ co-organizer visits the Oceanside Museum of Art on 30 December and will show the
 what equipment we need (tablet, laptop, projector). Meetings restart every other Tuesday from 19 January
 2027.
 
-### Before 1 December
+### Before 1 December (done)
 
-Small, visible fixes to show at the last meeting of the year.
+Small, visible fixes to show at the last meeting of the year. All four are on `main`.
 
 | # | Item | Notes |
 | --- | --- | --- |
@@ -33,9 +33,9 @@ Small, visible fixes to show at the last meeting of the year.
 | --- | --- | --- |
 | B1 | **Test on real phones** | iPhone and Android, Lens and Tutorial, both themes. Chenchen's phone reloaded the page while SAM was encoding. That wasn't reproduced on a laptop ([TUTORIAL_STABILITY_AND_CLARITY.md](TUTORIAL_STABILITY_AND_CLARITY.md)) |
 | B2 | **Lighter SAM on phones** | Encoding is slow even on a laptop and crashes some phones. Options: a smaller encode size on phones, warning before the model downloads, or turning SAM off on low-memory devices with a clear message |
-| B3 | **Controls beside the picture** | So visitors see the mosaic change while they move a slider. Desktop: More controls beside or floating over the mosaic. Phone: a bottom sheet, like the Tutorial's floating Previous and Next. Takes in the paused "Screen layouts" item |
-| B4 | **Show points on the density map** | A points toggle on the Density map in More controls, so visitors can see that points gather where the map is gold |
-| B5 | **Normalized density with a color bar** | Scale the density map so its maximum is 1, and add a 0–1 color bar beside it. The map is already scaled to its own peak, so this is mostly the bar and a label |
+| B3 | **Controls beside the picture** | So visitors see the mosaic change while they move a slider. Desktop: More controls beside or floating over the mosaic. Phone: a bottom sheet, like the Tutorial's floating Previous and Next. Takes in the paused "Screen layouts" item. **In review:** Chenchen's `350f690` puts More controls beside the picture on desktop and below it on phones (not a bottom sheet). The slider-freeze fix is math-code-art/voronoi-app#11 |
+| B4 | **Show points on the density map** | A points toggle on the Density map in More controls, so visitors can see that points gather where the map is gold. **In review** on `feature/density-points-scale`: the Show points button now also draws the points on the density map |
+| B5 | **Normalized density with a color bar** | Scale the density map so its maximum is 1, and add a 0–1 color bar beside it. The map is already scaled to its own peak, so this is mostly the bar and a label. **In review** on `feature/density-points-scale`: a 0 / 0.5 / 1 color bar under the map, and a shorter caption |
 | B6 | **A demo for the visit** | A deployed, stable build with a short script: portal, Lens, one style change, Tutorial. Plus a list of questions for the museum about screens and hardware |
 
 ### January 2027 (after 19 January)
