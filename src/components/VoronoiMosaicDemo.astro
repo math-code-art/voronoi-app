@@ -61,7 +61,11 @@ import Stage from './Stage.astro';
         </figure>
         <figure>
           <canvas id="vdemo-dens" role="img" aria-describedby="vdemo-density-description" width="220" height="220" aria-label="Density map"></canvas>
-          <figcaption id="vdemo-density-description">Density map · higher weights run from pale blue through blue to gold. Weights combine darkness and edges using the current controls; this is a weight map, before the recorded chance intervals used in Tutorial.</figcaption>
+          <div class="vdemo__scale" aria-hidden="true">
+            <span class="vdemo__scale-bar"></span>
+            <span class="vdemo__scale-ticks"><span>0</span><span>0.5</span><span>1</span></span>
+          </div>
+          <figcaption id="vdemo-density-description">Density map, scaled so its highest value is 1: pale blue is low, gold is high. It combines darkness and edges using the current weights, before the chances used in the Tutorial. With Show points on, the dots mark where the points landed.</figcaption>
         </figure>
       </div>
       <p class="vdemo__hint">
@@ -157,6 +161,7 @@ import Stage from './Stage.astro';
       mctx.putImageData(mosaic.render(mosImage), 0, 0);
       // Same helper as the Tutorial points step: current points, after any motion.
       if (showPts) drawPoints(mctx, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length, MW / W, MH / H);
+      paintDensityPoints(mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length);
       adjustment.presented();
       describePicture(mosaic.s.grid.next.length);
       traceAdapter?.frame();
@@ -168,6 +173,7 @@ import Stage from './Stage.astro';
       present(bitmap, job) {
         mctx.drawImage(bitmap, 0, 0);
         if (showPts) drawPoints(mctx, job.seedX, job.seedY, job.n, MW / W, MH / H);
+        paintDensityPoints(job.seedX, job.seedY, job.n);
         adjustment.presented();
         describePicture(job.n);
         traceAdapter?.frame();
@@ -212,6 +218,7 @@ import Stage from './Stage.astro';
         densityImage = dctx.createImageData(W, H);
       }
       const dens = mosaic.s.dens, count = W * H, d = densityImage.data;
+      // Scaled to its own peak, so the map always reads 0 to 1, matching the color bar under it.
       let peak = 0;
       for (let i = 0; i < count; i++) if (dens[i] > peak) peak = dens[i];
       // UCLA ramp: lightest blue (low) -> UCLA blue (mid) -> gold (high density).
@@ -224,7 +231,18 @@ import Stage from './Stage.astro';
         d[i * 4 + 2] = b0 + (b1 - b0) * t;
         d[i * 4 + 3] = 255;
       }
+      paintDensityPoints(mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length);
+    }
+
+    // The density map, plus the current points when Show points is on, so visitors can see the
+    // points gather where the map is gold. Repainted with every mosaic frame while the map is open.
+    function paintDensityPoints(xs, ys, n) {
+      if (viewPanel.hidden || !comparisonDock.open || densityImage?.width !== W || densityImage.height !== H) return;
+      const dctx = viewDensity.getContext('2d');
       dctx.putImageData(densityImage, 0, 0);
+      // The map is drawn smaller than its pixels, so scale the dots up to match the mosaic's.
+      const k = W / Math.max(1, viewDensity.clientWidth);
+      if (showPts) drawPoints(dctx, xs, ys, n, 1, 1, { radius: POINT_STYLE.radius * k });
     }
 
     function fullUpdate(live = false) {
