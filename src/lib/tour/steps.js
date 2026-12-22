@@ -22,7 +22,7 @@ export const ADAPTIVE_STEPS = [
   {
     target: 'mosaic',
     title: 'Your mosaic',
-    body: 'Every cell takes the color of its point. Detailed areas get more, smaller cells.',
+    body: 'Every cell takes the color of its point. Detailed areas get more, smaller cells. Switch to Original or Density to compare.',
   },
   {
     target: 'advanced',

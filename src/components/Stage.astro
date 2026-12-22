@@ -1,17 +1,34 @@
 ---
-// The framed picture at the top of the Lens tool. Anything passed in sits over the picture;
-// the "options" slot is a row of picture toggles under the caption, such as Show points.
+// The framed picture at the top of the Lens tool. Anything passed in sits over the picture.
+// Under it: the picture switch (src/lib/picture-view.js), then the "options" slot, such as Show points.
 interface Props { prefix: string; label: string; caption: string }
 const { prefix, label, caption } = Astro.props;
+const views = [['mosaic', 'Mosaic'], ['original', 'Original'], ['density', 'Density']];
 ---
 <figure class="vdemo__hero" data-tour="mosaic">
   <div class="vdemo__frame">
     <div class="vdemo__canvaswrap">
       <canvas id={`${prefix}-mos`} width="512" height="512" role="img" aria-label={label} aria-describedby={`${prefix}-description`}></canvas>
       <canvas id={`${prefix}-sharp`} class="vdemo__sharp" aria-hidden="true" hidden></canvas>
+      <canvas id={`${prefix}-view`} class="vdemo__sharp" width="0" height="0" role="img" aria-describedby={`${prefix}-description`} hidden></canvas>
       <slot />
     </div>
   </div>
+  <div id={`${prefix}-scale`} class="vdemo__scale" aria-hidden="true" hidden>
+    <span class="vdemo__scale-bar"></span>
+    <span class="vdemo__scale-ticks"><span>0</span><span>0.5</span><span>1</span></span>
+  </div>
   <figcaption id={`${prefix}-description`}>{caption}</figcaption>
-  {Astro.slots.has('options') && <div class="vdemo__picture-options"><slot name="options" /></div>}
+  <div class="vdemo__picture-options">
+    <fieldset class="view-switch">
+      <legend class="sr-only">Picture</legend>
+      {views.map(([value, name]) => (
+        <label class="view-switch__option">
+          <input type="radio" name={`${prefix}-view`} value={value} checked={value === 'mosaic'} autocomplete="off" />
+          {name}
+        </label>
+      ))}
+    </fieldset>
+    <slot name="options" />
+  </div>
 </figure>

@@ -95,6 +95,7 @@ const presets = [
   import { drawPoints, POINT_STYLE } from '../lib/points-overlay.js';
   import { createLiveAdjustment } from '../lib/live-adjustment.js';
   import { createLensRenderer } from '../lib/lens-renderer.js';
+  import { createPictureView } from '../lib/picture-view.js';
   import { savePicture } from '../lib/save-picture.js';
   import { presetById } from '../lib/presets.js';
   import { loadSavedTrace } from '../lib/trace/session.js';
@@ -202,6 +203,18 @@ const presets = [
       const last = prompts[prompts.length - 1]; discMask(last.x, last.y);
     }
 
+    // Prompt markers — one per selected object (visible over both photo and mosaic)
+    function drawPrompts(ctx, w, h) {
+      const k = w / MW;
+      for (const p of prompts) {
+        const mkx = p.x * w / W, mky = p.y * h / H;
+        ctx.lineWidth = 3.5 * k; ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+        ctx.beginPath(); ctx.arc(mkx, mky, 7 * k, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 2 * k; ctx.strokeStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(mkx, mky, 7 * k, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
     // Photo underneath, the masked mosaic composited on top, then seed dots and prompt markers.
     function drawScene(ctx, w, h, mosaicLayer, xs, ys, n) {
       const k = w / MW;
@@ -210,14 +223,7 @@ const presets = [
       ctx.drawImage(mosaicLayer, 0, 0, w, h);
       // Same helper as the Tutorial points step: current points, after any motion.
       if (showPts) drawPoints(ctx, xs, ys, n, w / W, h / H, { radius: POINT_STYLE.radius * k });
-      // Prompt markers — one per selected object (visible over both photo and mosaic)
-      for (const p of prompts) {
-        const mkx = p.x * w / W, mky = p.y * h / H;
-        ctx.lineWidth = 3.5 * k; ctx.strokeStyle = 'rgba(0,0,0,0.5)';
-        ctx.beginPath(); ctx.arc(mkx, mky, 7 * k, 0, Math.PI * 2); ctx.stroke();
-        ctx.lineWidth = 2 * k; ctx.strokeStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(mkx, mky, 7 * k, 0, Math.PI * 2); ctx.stroke();
-      }
+      drawPrompts(ctx, w, h);
     }
 
     function describePicture(count) {
@@ -230,6 +236,7 @@ const presets = [
     function paintNow() {
       lctx.putImageData(mosaic.render(layerImage), 0, 0);
       drawScene(mctx, MW, MH, layer, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length);
+      view.frame(mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length);
       adjustment.presented();
       describePicture(mosaic.s.grid.next.length);
       traceAdapter?.frame();
@@ -240,6 +247,7 @@ const presets = [
       mosaic, size: () => ({ MW, MH }), paintNow,
       present(bitmap, job) {
         drawScene(mctx, MW, MH, bitmap, job.seedX, job.seedY, job.n);
+        view.frame(job.seedX, job.seedY, job.n);
         adjustment.presented();
         describePicture(job.n);
         traceAdapter?.frame();
@@ -253,6 +261,12 @@ const presets = [
     });
     function renderMosaic() { renderer.draw(false); }
 
+    // Original and Density, drawn over the mosaic (src/lib/picture-view.js). Taps still reach the picture below.
+    const view = createPictureView({
+      prefix: 'sam', mosaic, overlay: drawPrompts,
+      read: () => ({ MW, MH, photo: currentImg || src, showPts }),
+    });
+
     const breatheBtn = document.getElementById('sam-breathe');
     const motion = createMotion(mosaic, renderer.draw, {
       onBreatheChange: (on) => { breatheBtn.setAttribute('aria-pressed', String(on)); breatheBtn.textContent = on ? 'Pause' : 'Breathe'; },
@@ -262,6 +276,7 @@ const presets = [
       adjustment.cancelQueued();
       motion.stop();
       applyMask(); mosaic.updateDensity(); mosaic.resample(N); mosaic.partition(); mosaic.assign();
+      view.update();
       renderer.draw(live);
     }
 
@@ -377,6 +392,7 @@ const presets = [
       computeStats();
       generation++; prompts = [{ x: W / 2, y: H / 2 }]; objectMasks = [null];
       samMask = null; samEncoded = false;
+      view.show('mosaic');
       fullUpdate();                        // instant placeholder while the model works
       const el = document.getElementById('sam-filename');
       if (el && name) el.textContent = name;
@@ -495,6 +511,7 @@ const presets = [
         wbv.textContent = p.params.wb.toFixed(2); wev.textContent = p.params.we.toFixed(2); nv.textContent = N;
         setWeights(); mosaic.setStyle(p.style);
         if (presetHint) presetHint.textContent = p.hint;
+        view.show('mosaic');   // a style can't be seen in the other pictures
         fullUpdate();
         if (p.intro === 'breathe') motion.toggleBreathe(); else motion.grow();
       }
@@ -517,6 +534,7 @@ const presets = [
         if (!restoredSourceReady) { setStatus('Upload the original image to request new model selections. The saved result remains available.'); return; }
         if (restoredSelection && !restoredIndividualMasks) { generation++; prompts=[]; objectMasks=[]; samMask=null; }
         clearSelectionBasis();restoredSelection = false;
+        if (view.mode() === 'original') view.show('mosaic');   // show what the tap made
         if (multiSelect) { prompts.push({ x, y }); objectMasks.push(null); }
         else { generation++; prompts = [{ x, y }]; objectMasks = [null]; samMask = null; }   // drop masks still in flight
         if (samLive()) { requested = true; motion.stop(); setStatus('Segmenting…'); sendDecode(prompts.length - 1); }

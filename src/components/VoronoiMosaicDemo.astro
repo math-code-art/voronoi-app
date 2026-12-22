@@ -51,23 +51,6 @@ import { BUTTON_HINTS } from '../lib/button-hints.js';
       <select id="vdemo-detail" aria-describedby="vdemo-detail-note"><option value="440">Detailed · 440</option><option value="220">Lighter · 220</option></select>
       <p class="vdemo__hint" id="vdemo-detail-note" role="status">Changing detail creates a new result. Lighter uses less memory. Small images keep their native detail.</p>
       <MosaicActions prefix="vdemo" />
-      <div class="vdemo__buttons">
-        <button type="button" class="btn btn--secondary" id="vdemo-views" aria-pressed="false" aria-controls="vdemo-viewpanel">Original and density</button>
-      </div>
-      <div class="vdemo__views" id="vdemo-viewpanel" hidden>
-        <figure>
-          <canvas id="vdemo-orig" role="img" width="220" height="220" aria-label="Original image"></canvas>
-          <figcaption>Original</figcaption>
-        </figure>
-        <figure>
-          <canvas id="vdemo-dens" role="img" aria-describedby="vdemo-density-description" width="220" height="220" aria-label="Density map"></canvas>
-          <div class="vdemo__scale" aria-hidden="true">
-            <span class="vdemo__scale-bar"></span>
-            <span class="vdemo__scale-ticks"><span>0</span><span>0.5</span><span>1</span></span>
-          </div>
-          <figcaption id="vdemo-density-description">Density map, scaled so its highest value is 1: pale blue is low, gold is high. It combines darkness and edges using the current weights, before the chances used in the Tutorial. With Show points on, the dots mark where the points landed.</figcaption>
-        </figure>
-      </div>
       <p class="vdemo__hint">
         Turn <code>w_b</code> up to chase dark regions, <code>w_e</code> up to chase edges.
         As the mosaic relaxes, watch it drift from photo toward honeycomb.
@@ -94,6 +77,7 @@ import { BUTTON_HINTS } from '../lib/button-hints.js';
   import { captureActiveComputation, registerLensTrace } from '../lib/trace/lens-bridge.js';
   import { createLiveAdjustment } from '../lib/live-adjustment.js';
   import { createLensRenderer } from '../lib/lens-renderer.js';
+  import { createPictureView } from '../lib/picture-view.js';
   import { savePicture } from '../lib/save-picture.js';
   import { afterPortal } from '../lib/portal.js';
 
@@ -159,7 +143,7 @@ import { BUTTON_HINTS } from '../lib/button-hints.js';
       mctx.putImageData(mosaic.render(mosImage), 0, 0);
       // Same helper as the Tutorial points step: current points, after any motion.
       if (showPts) drawPoints(mctx, mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length, MW / W, MH / H);
-      paintDensityPoints(mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length);
+      view.frame(mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length);
       adjustment.presented();
       describePicture(mosaic.s.grid.next.length);
       traceAdapter?.frame();
@@ -171,7 +155,7 @@ import { BUTTON_HINTS } from '../lib/button-hints.js';
       present(bitmap, job) {
         mctx.drawImage(bitmap, 0, 0);
         if (showPts) drawPoints(mctx, job.seedX, job.seedY, job.n, MW / W, MH / H);
-        paintDensityPoints(job.seedX, job.seedY, job.n);
+        view.frame(job.seedX, job.seedY, job.n);
         adjustment.presented();
         describePicture(job.n);
         traceAdapter?.frame();
@@ -192,62 +176,29 @@ import { BUTTON_HINTS } from '../lib/button-hints.js';
       onBreatheChange: (on) => { breatheBtn.setAttribute('aria-pressed', String(on)); breatheBtn.textContent = on ? 'Pause' : 'Breathe'; },
     });
 
-    // The Original and Density map pictures in More controls. They only cost anything while open.
-    const viewPanel = document.getElementById('vdemo-viewpanel');
-    const viewOriginal = document.getElementById('vdemo-orig');
-    const viewDensity = document.getElementById('vdemo-dens');
+    // Original and Density, drawn over the mosaic (src/lib/picture-view.js).
+    const view = createPictureView({
+      prefix: 'vdemo', mosaic,
+      read: () => ({ MW, MH, photo: currentImg || src, showPts }),
+      onChange: mode => { if (mode === 'original' && !currentImg) reopenPhoto(); },
+    });
 
-    const comparisonDock = viewPanel.closest('details');
-    let densityImage;
-    comparisonDock.addEventListener('toggle', () => paintViews());
-
-    function paintViews() {
-      if (viewPanel.hidden || !comparisonDock.open || !mosaic.s.grid) return;
-      for (const canvas of [viewOriginal, viewDensity]) {
-        if (canvas.width !== W || canvas.height !== H) {
-          canvas.width = W;
-          canvas.height = H;
-        }
-      }
-      viewOriginal.getContext('2d').drawImage(src, 0, 0);
-
-      const dctx = viewDensity.getContext('2d');
-      if (densityImage?.width !== W || densityImage.height !== H) {
-        densityImage = dctx.createImageData(W, H);
-      }
-      const dens = mosaic.s.dens, count = W * H, d = densityImage.data;
-      // Scaled to its own peak, so the map always reads 0 to 1, matching the color bar under it.
-      let peak = 0;
-      for (let i = 0; i < count; i++) if (dens[i] > peak) peak = dens[i];
-      // UCLA ramp: lightest blue (low) -> UCLA blue (mid) -> gold (high density).
-      for (let i = 0; i < count; i++) {
-        const v = peak ? dens[i] / peak : 0;
-        const t = v < 0.5 ? v * 2 : (v - 0.5) * 2;
-        const [r0, g0, b0, r1, g1, b1] = v < 0.5 ? [218, 235, 254, 39, 116, 174] : [39, 116, 174, 255, 209, 0];
-        d[i * 4] = r0 + (r1 - r0) * t;
-        d[i * 4 + 1] = g0 + (g1 - g0) * t;
-        d[i * 4 + 2] = b0 + (b1 - b0) * t;
-        d[i * 4 + 3] = 255;
-      }
-      paintDensityPoints(mosaic.s.seedX, mosaic.s.seedY, mosaic.s.grid.next.length);
-    }
-
-    // The density map, plus the current points when Show points is on, so visitors can see the
-    // points gather where the map is gold. Repainted with every mosaic frame while the map is open.
-    function paintDensityPoints(xs, ys, n) {
-      if (viewPanel.hidden || !comparisonDock.open || densityImage?.width !== W || densityImage.height !== H) return;
-      const dctx = viewDensity.getContext('2d');
-      dctx.putImageData(densityImage, 0, 0);
-      // The map is drawn smaller than its pixels, so scale the dots up to match the mosaic's.
-      const k = W / Math.max(1, viewDensity.clientWidth);
-      if (showPts) drawPoints(dctx, xs, ys, n, 1, 1, { radius: POINT_STYLE.radius * k });
+    // A restored result only keeps the small working copy, so fetch the real photo when it's asked for.
+    async function reopenPhoto() {
+      const request = inputRequest;
+      try {
+        const { image, fullSource } = await restoreSourceImage({ workspace: { sourceBlob: originalFile, sourceURL } });
+        if (!fullSource || request !== inputRequest || currentImg) return;
+        currentImg = image; nativeResource.update(image.naturalWidth * image.naturalHeight * 4);
+        view.update();
+      } catch { /* the working copy stays */ }
     }
 
     function fullUpdate(live = false) {
       adjustment.cancelQueued();
       motion.stop();
       mosaic.updateDensity(); mosaic.resample(N); mosaic.partition(); mosaic.assign();
-      paintViews();
+      view.update();
       renderer.draw(live);
     }
 
@@ -276,11 +227,6 @@ import { BUTTON_HINTS } from '../lib/button-hints.js';
     weEl.addEventListener('input', () => { wev.textContent = (+weEl.value).toFixed(2); setWeights(); schedule(); });
     nEl.addEventListener('input', () => { N = +nEl.value; nv.textContent = N; schedule(); });
     document.getElementById('vdemo-resample').addEventListener('click', () => { motion.stop(); mosaic.resample(N); mosaic.partition(); mosaic.assign(); renderMosaic(); });
-    document.getElementById('vdemo-views').addEventListener('click', (e) => {
-      viewPanel.hidden = !viewPanel.hidden;
-      e.currentTarget.setAttribute('aria-pressed', String(!viewPanel.hidden));
-      paintViews();
-    });
     document.getElementById('vdemo-grow').addEventListener('click', () => motion.grow());
     document.getElementById('vdemo-relax').addEventListener('click', () => motion.relaxOnce());
     breatheBtn.addEventListener('click', () => motion.toggleBreathe());
@@ -291,6 +237,7 @@ import { BUTTON_HINTS } from '../lib/button-hints.js';
       wbv.textContent = p.params.wb.toFixed(2); wev.textContent = p.params.we.toFixed(2); nv.textContent = N;
       setWeights(); mosaic.setStyle(p.style);
       if (presetHint) presetHint.textContent = p.hint;
+      view.show('mosaic');   // a style can't be seen in the other pictures
       fullUpdate();
       if (p.intro === 'breathe') motion.toggleBreathe(); else motion.grow();
     }
@@ -311,7 +258,7 @@ import { BUTTON_HINTS } from '../lib/button-hints.js';
 
     function useImage(img, info, file = null) {
       inputPending = ''; originalFile = file; sourceInfo = info;currentImg=img;nativeResource.update(img.naturalWidth*img.naturalHeight*4);
-      setDimensions(img.width / img.height); drawImageFit(img); computeStats(); loadAndGrow();
+      setDimensions(img.width / img.height); drawImageFit(img); computeStats(); view.show('mosaic'); loadAndGrow();
       if (fileName) fileName.textContent = info.name;
     }
 

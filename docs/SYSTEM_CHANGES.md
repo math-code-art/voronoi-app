@@ -7,6 +7,39 @@ wasn't measured.
 
 ---
 
+## December 2026: Picture switch, button explanations and Download
+
+Items D2, D3 and D4.
+
+### Before
+
+- The original photo and the density map were small pictures inside More controls, on the Adaptive tab only, so visitors couldn't watch the density change in the main picture while moving a slider.
+- Only the style buttons explained themselves on hover, and not from the keyboard.
+- Download was at the bottom of the tool, below the styles.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Original and density | Two small pictures in More controls | A Mosaic / Original / Density switch under the main picture, on both tabs (`picture-view.js`) |
+| Density on the SAM tab | None | Colors the selected object and leaves the photo around it |
+| Button explanations | Browser `title` on styles | One text per button (`button-hints.js`): on hover after 1 second, on keyboard focus at once, as a list on touch screens, and as a description for screen readers |
+| Download | Bottom of the tool | Beside Show points |
+| Saving | A data URL in a link | A file. Phones that can share files open the share sheet instead |
+
+The switch draws on its own canvas. The mosaic canvas, which the Tutorial captures and Download saves, is never touched. Choosing a style or a new photo goes back to Mosaic, and so does selecting an object while Original is showing.
+
+### Results
+
+- The mosaic's pixels were identical in all three views, and Download saved the 2048 px mosaic while Density was showing.
+- Checked on both tabs, in light and dark, at 320 px, 375 px and desktop width, with a restored result, the tour, and the Tutorial and back.
+
+### Not measured
+
+The share sheet on a real phone (it only works over HTTPS), and how fast Density redraws on a phone.
+
+---
+
 ## December 2026: SAM asks before it risks a crash
 
 Item B2, first step.
