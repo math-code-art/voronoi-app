@@ -84,7 +84,7 @@ is the only thing on the page.
 | Saved-work notice | Says a past result was restored | Only for returning visitors | Continuing that result |
 | The mosaic | The main event | Grows in on arrival | Curiosity about what else it can do |
 | Upload image | Use their own picture | Below the mosaic | Stage 5 |
-| Download mosaic | Keep the result | End of the tool | Stage 8 |
+| Download | Keep the result | Under the picture | Stage 8 |
 | Living background | Keeps the portal's world around the tool | Behind the Lens and Tutorial, dark blue with some gold edges in the dark theme, pale blue in the light theme | Nothing. It stays quiet |
 | Style chips and hint line | Change the look | Directly below | Stage 4 |
 | More controls | Motion buttons, Original and Density map, sliders | Closed by default, for the curious | Stage 4 |
@@ -106,8 +106,11 @@ Each card points at one thing, and any card can be dismissed:
 ✅ *First step of the revamp:* everything on this screen sits on the page's centre line. Grow, Relax, Breathe, Resample, Show points and the explanatory paragraph are inside the
 More controls dropdown.
 
-🔶 *Planned after the November meeting:* Show points becomes a toggle just under the mosaic, and More controls
-moves beside the picture on desktop (a bottom sheet on phones), so visitors see the mosaic change while they slide.
+✅ *Built after the November meeting:* Show points is a button just under the mosaic, and More controls opens beside
+the picture on desktop and below it on phones, so visitors see the mosaic change while they slide.
+
+🔶 *Planned after the December meeting:* a switch by Show points changes the main picture between Mosaic, Original and
+Density on both tabs. Resting the mouse on a button explains what it does, and Download moves higher up the page.
 See [MEETING_TASKS.md](MEETING_TASKS.md).
 
 ## 4. Playing ✅
@@ -120,7 +123,7 @@ See [MEETING_TASKS.md](MEETING_TASKS.md).
 | Tap a style | The look changes and it animates in | Comparing styles |
 | Tap Grow | Cells appear from coarse to fine | Relax |
 | Tap Relax | Points glide to the middle of their cells | Tapping it again, then Breathe |
-| Tap Breathe | Cells keep evening out, until it settles | Show points |
+| Tap Breathe | Cells keep evening out, until it settles. 🔶 Planned: cells become regular but stay small where the picture has detail (Honeycomb may stay even) | Show points |
 | Turn on Show points | The point behind each cell appears | The Tutorial's Points step shows these same dots |
 | Tap Resample | A new set of points | Comparing |
 | Open More controls | Motion buttons, and sliders for darkness, edges, number of points | Experimenting |

@@ -25,7 +25,7 @@ UI speaks in parameters (`w_b`) instead of plain language, and it's built for a 
 
 Goal: a polished page that a 10-year-old and a mathematician both enjoy in 2 minutes.
 
-Status as of November 2026: ✅ done · ⚠️ partly done · ⬜ not started.
+Status as of December 2026: ✅ done · ⚠️ partly done · ⬜ not started.
 
 ### Engine
 - ✅ **One shared engine** (`src/lib/voronoi/`): density, sampling, nearest-seed, Lloyd. Both Lens tabs import it; Tutorial now consumes the same computation’s process data; see [the trace milestone](TUTORIAL_TRACE.md).
@@ -33,6 +33,8 @@ Status as of November 2026: ✅ done · ⚠️ partly done · ⬜ not started.
 
 ### Make the math visible (Winxon + Chenchen)
 - ✅ **Animated relaxation.** Seeds glide toward their centroids instead of jumping, so visitors *see* the cells settle. Add a play/pause "breathe" toggle.
+- ⬜ **Relaxation that follows the picture.** Today, relaxing evens out every cell and the picture's detail fades. Weight each cell's center by the density, so cells become regular but stay small where the picture has detail. The advisors' top priority; see [the plan](MEETING_TASKS.md#d1-lloyd-relaxation-that-follows-the-density).
+- ⬜ **See the density on the main picture.** Switch between Mosaic, Original and Density while moving the sliders, with an optional smoothing slider.
 - ✅ **Grow mode.** Seeds appear one at a time, so the mosaic builds itself in front of you.
 - ✅ **Tutorial connected to Lens outputs.** Explain the visitor’s current image, mode, mask, style, parameters, and intermediate geometry from the same Lens computation. Keep mathematical detail optional; do not generate an unrelated point set. Since November 2026 the points step shows the same points as the Lens's "Show points".
 
@@ -78,9 +80,9 @@ Goal: an installation, not just a page. Pick 1–2 of these for August 2027 depe
 | When | Milestone |
 | --- | --- |
 | Oct – Nov 2026 ✅ | Repo live, shared engine, animated relaxation, style presets, Tutorial connected to the Lens, guided tour, light/dark toggle, mosaic painting in a worker (2048 px), portal, Lens revamp phases 1–3, sharper Tutorial, accessibility pass |
-| Nov – Dec 2026 | Meeting fixes (see [MEETING_TASKS.md](MEETING_TASKS.md)): American English, privacy line, Show points beside the picture, clearer adaptive defaults; phone testing and a lighter SAM; controls beside the picture. **30 Dec: demo at the museum visit** |
-| Jan 2027 | Meetings restart 19 Jan. Fonts, Tutorial wording, accessibility prompt and VoiceOver test, color-blind check; simplify Tutorial steps 1–2; kiosk mode; camera snapshot |
-| Feb – Mar 2027 | Nature gallery + spot-the-pattern game; paused layout items (phone/tablet/desktop) |
+| Nov – Dec 2026 | ✅ Meeting fixes (see [MEETING_TASKS.md](MEETING_TASKS.md)): American English, privacy line, Show points under the picture, clearer adaptive defaults, controls beside the picture, density color bar. **Version 0.1.0:** weighted Lloyd, new fonts, a first phone check, then open the repo and host it on GitHub Pages. **30 Dec: museum visit** |
+| Jan 2027 | Meetings restart in the week of 19 or 26 Jan. The Mosaic / Original / Density switch, smoothing slider and a lighter SAM for phones. Fonts, Tutorial wording, accessibility prompt and VoiceOver test, color-blind check; simplify Tutorial steps 1–2; kiosk mode; camera snapshot |
+| Feb – Mar 2027 | Cleaner SAM selections; nature gallery + spot-the-pattern game; paused layout items (phone/tablet/desktop) |
 | Mar – Apr 2027 | Finish the UI revamp phases. Accessibility review with real assistive technology. **v1 freeze (April).** Test on museum hardware, choose v2 stretch item(s) |
 | May – Jul 2027 | v2 stretch build, content proofreading, museum review |
 | Aug 2027 | Exhibition |
