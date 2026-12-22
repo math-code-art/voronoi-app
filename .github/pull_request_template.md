@@ -11,4 +11,4 @@
 - [ ] Branched off `main` (not committed to it)
 - [ ] `npm run build` passes
 - [ ] Checked in a browser, desktop and phone width
-- [ ] Colours use the tokens in `src/styles/global.css`
+- [ ] Colors use the tokens in `src/styles/global.css`
