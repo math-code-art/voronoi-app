@@ -10,6 +10,7 @@ import Stage from './Stage.astro';
 <LensShell prefix="vdemo">
   <Stage slot="stage" prefix="vdemo" label="Resulting Voronoi mosaic" caption="Voronoi mosaic">
     <button slot="options" type="button" class="btn btn--secondary" id="vdemo-showpts" aria-pressed="false">Show points</button>
+    <button slot="options" type="button" class="btn btn--primary" id="vdemo-download" data-tour="download">Download</button>
   </Stage>
 
   <Fragment slot="source">
@@ -78,8 +79,6 @@ import Stage from './Stage.astro';
           density-weighted sampling, a grid-accelerated nearest-seed partition, and Lloyd relaxation in Mosaic art.
         </p>
     </Fragment>
-
-  <button slot="finish" type="button" class="btn btn--primary" id="vdemo-download" data-tour="download">Download mosaic</button>
 </LensShell>
 
 <script>
@@ -97,6 +96,7 @@ import Stage from './Stage.astro';
   import { captureActiveComputation, registerLensTrace } from '../lib/trace/lens-bridge.js';
   import { createLiveAdjustment } from '../lib/live-adjustment.js';
   import { createLensRenderer } from '../lib/lens-renderer.js';
+  import { savePicture } from '../lib/save-picture.js';
   import { afterPortal } from '../lib/portal.js';
 
   // Fixed long-side targets; the short side scales to the image's aspect ratio.
@@ -304,10 +304,7 @@ import Stage from './Stage.astro';
 
     // Download the mosaic as a PNG: the sharp version once it's ready. Keeps the photo's aspect.
     document.getElementById('vdemo-download').addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.href = (renderer.sharpReady() ? sharpCanvas : mosCanvas).toDataURL('image/png');
-      a.download = 'voronoi-mosaic.png';
-      document.body.appendChild(a); a.click(); a.remove();
+      savePicture(renderer.sharpReady() ? sharpCanvas : mosCanvas, 'voronoi-mosaic.png');
     });
 
     // Image source: the default photo, or an upload from the device.

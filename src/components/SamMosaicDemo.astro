@@ -24,6 +24,7 @@ const presets = [
   <Stage slot="stage" prefix="sam" label="Segmented Voronoi mosaic — click to place the segmentation prompt" caption="Tap an object to turn it into a mosaic">
     <button slot="options" type="button" class="btn btn--secondary" id="sam-showpts" aria-pressed="false">Show points</button>
     <button slot="options" type="button" class="btn btn--secondary" id="sam-try" aria-describedby="sam-status" hidden>Try anyway</button>
+    <button slot="options" type="button" class="btn btn--primary" id="sam-download" data-tour="download">Download</button>
     <div id="sam-status" class="sam__status" hidden></div>
   </Stage>
 
@@ -89,8 +90,6 @@ const presets = [
           density-weighted sampling, a grid-accelerated nearest-seed partition, and Lloyd relaxation in Mosaic art.
         </p>
     </Fragment>
-
-  <button slot="finish" type="button" class="btn btn--primary" id="sam-download" data-tour="download">Download mosaic</button>
 </LensShell>
 
 <script>
@@ -99,6 +98,7 @@ const presets = [
   import { drawPoints, POINT_STYLE } from '../lib/points-overlay.js';
   import { createLiveAdjustment } from '../lib/live-adjustment.js';
   import { createLensRenderer } from '../lib/lens-renderer.js';
+  import { savePicture } from '../lib/save-picture.js';
   import { presetById } from '../lib/presets.js';
   import { loadSavedTrace } from '../lib/trace/session.js';
   import { restoreMosaic, paintFrame, restoreControls, restoreSourceImage, sourceMetadata, recoveryNotice } from '../lib/trace/restore-workspace.js';
@@ -507,9 +507,7 @@ const presets = [
       const showPtsBtn = document.getElementById('sam-showpts');
       showPtsBtn.addEventListener('click', () => { showPts = !showPts; showPtsBtn.setAttribute('aria-pressed', String(showPts)); renderMosaic(); });
       document.getElementById('sam-download').addEventListener('click', () => {
-        const a = document.createElement('a');
-        a.href = (renderer.sharpReady() ? sharpCanvas : mosCanvas).toDataURL('image/png'); a.download = 'sam-voronoi-mosaic.png';
-        document.body.appendChild(a); a.click(); a.remove();
+        savePicture(renderer.sharpReady() ? sharpCanvas : mosCanvas, 'sam-voronoi-mosaic.png');
       });
 
       // Click an object to select it. By default a click replaces the selection; with
