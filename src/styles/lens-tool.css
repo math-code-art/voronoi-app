@@ -32,6 +32,24 @@
 .vdemo canvas.vdemo__sharp { pointer-events: none; }
 .vdemo canvas.vdemo__sharp[hidden] { display: none; }
 .vdemo__picture-options { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-2); }
+
+/* Mosaic / Original / Density: the same look as the tabs at the top of the page. */
+.view-switch {
+  display: inline-flex; min-width: 0; margin: 0; padding: 0;
+  border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--bg);
+}
+.view-switch__option {
+  position: relative; display: flex; align-items: center; min-height: 42px; padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm); font-weight: 500; line-height: 1.2; color: var(--text); cursor: pointer; touch-action: manipulation;
+}
+.view-switch__option + .view-switch__option { border-inline-start: 1px solid var(--control-border); }
+.view-switch__option:first-of-type { border-start-start-radius: calc(var(--radius-control) - 1px); border-end-start-radius: calc(var(--radius-control) - 1px); }
+.view-switch__option:last-of-type { border-start-end-radius: calc(var(--radius-control) - 1px); border-end-end-radius: calc(var(--radius-control) - 1px); }
+.view-switch__option input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.view-switch__option:hover { box-shadow: inset 0 -3px 0 var(--accent); }
+.view-switch__option:has(input:checked) { background: var(--gold); color: var(--on-gold); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.view-switch__option:has(input:focus-visible) { outline: 3px solid var(--accent-strong); outline-offset: 3px; z-index: 1; }
+
 .vdemo figcaption { font-size: var(--text-sm); color: var(--muted); text-align: center; margin-top: var(--space-2); }
 
 /* Photos to start from */
@@ -55,17 +73,27 @@
 .vdemo__file input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .vdemo__priv { font-size: var(--text-sm); line-height: 1.5; color: var(--muted); margin-top: calc(var(--space-2) * -1); text-align: center; }
 
-/* Saving the result closes the tool. */
-.vdemo__finish { display: flex; justify-content: center; }
-
 .vdemo__buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
 
-.vdemo__views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
-.vdemo__views[hidden] { display: none; }
 /* The density map's 0–1 key: the same pale blue → UCLA blue → gold ramp the map is painted with. */
-.vdemo__scale { display: grid; gap: 2px; margin-top: var(--space-2); }
+.vdemo__scale { display: grid; gap: 2px; margin: var(--space-2) auto 0; max-width: 420px; }
+.vdemo__scale[hidden] { display: none; }
 .vdemo__scale-bar { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--ucla-lightest-blue), var(--ucla-blue) 50%, var(--ucla-gold)); box-shadow: inset 0 0 0 1px var(--border-2); }
 .vdemo__scale-ticks { display: flex; justify-content: space-between; font: var(--text-xs)/1.3 var(--font-mono); color: var(--muted); }
+
+.vdemo__button-help { margin: var(--space-3) 0 0; font-size: var(--text-sm); line-height: 1.5; color: var(--muted); }
+.vdemo__button-help div + div { margin-top: var(--space-1); }
+.vdemo__button-help dt { display: inline; font-weight: 600; color: var(--text); }
+.vdemo__button-help dt::after { content: ': '; }
+.vdemo__button-help dd { display: inline; margin: 0; }
+/* With a mouse the same text appears on hover, so the list is only read by screen readers. */
+@media (hover: hover) { .vdemo__button-help { display: none; } }
+.button-hint {
+  position: fixed; z-index: 150; max-width: min(17rem, calc(100vw - 16px)); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control-border); border-radius: var(--radius-control); background: #17171c; color: var(--overlay-text);
+  font-size: var(--text-sm); line-height: 1.4; box-shadow: 0 4px 16px rgba(var(--shadow-rgb), 0.22);
+}
+.button-hint[hidden] { display: none; }
 
 .vdemo__hint { font-size: var(--text-sm); line-height: 1.6; color: var(--muted); margin: var(--space-3) 0 var(--space-4); }
 .vdemo__hint code { font-family: var(--font-mono); }
@@ -175,7 +203,6 @@
 .vdemo__dock-body .vdemo__row input { grid-column: 1 / -1; margin: 0; }
 .vdemo__dock-body :is(button, select, input) { scroll-margin-block: 8px; }
 .vdemo__dock-body .vdemo__buttons { justify-content: start; }
-.vdemo__dock-body .vdemo__views { grid-template-columns: 1fr; }
 .vdemo__dock-body .vdemo__hint { margin-block: 8px; }
 .vdemo__row:focus-within, .vdemo__row:active { border-color: var(--accent); background: var(--surface-2); }
 

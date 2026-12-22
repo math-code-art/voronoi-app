@@ -33,8 +33,9 @@ export const PRESETS = [
   },
   {
     id: 'honeycomb', label: 'Honeycomb', hint: 'Relax until every cell is even — like a beehive.',
-    // Weights left as they were: Breathe evens every cell out, so they make no lasting difference.
-    params: { wb: 0.3, we: 0.2, N: 300 }, style: { ramp: HONEY, edges: { color: WAX, width: 1 } }, intro: 'breathe',
+    // relax: 'even' ignores the density when relaxing; every other style follows it. Breathe therefore
+    // evens every cell out, and the weights (left as they were) make no lasting difference.
+    params: { wb: 0.3, we: 0.2, N: 300 }, style: { ramp: HONEY, edges: { color: WAX, width: 1 }, relax: 'even' }, intro: 'breathe',
   },
 ];
 

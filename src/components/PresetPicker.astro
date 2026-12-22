@@ -10,7 +10,7 @@ const { prefix } = Astro.props;
   <legend class="presets__legend">Style</legend>
   <div class="presets__chips">
     {PRESETS.map((p, i) => (
-      <label class="preset" title={p.hint}>
+      <label class="preset" data-hint={p.hint}>
         <input type="radio" name={`${prefix}-preset`} value={p.id} checked={i === 0} autocomplete="off" />
         <span class={`preset__swatch preset__swatch--${p.id}`} aria-hidden="true"></span>
         {p.label}

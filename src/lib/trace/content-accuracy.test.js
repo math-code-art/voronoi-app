@@ -62,14 +62,28 @@ it('nearest-point explanations match an exhaustive Euclidean check of the actual
   }
  }
 });
-it('Lloyd destinations are actual unweighted integer-grid averages, not density-weighted centers',()=>{
- const {t}=fixture({motion:'lloyd'}),move=t.relaxation.iterations[0],N=t.parameters.activeSeedCount,sums=Array.from({length:N},()=>[0,0,0]);
+it.each([['mosaic','density'],['honeycomb','even']])('Lloyd destinations in %s are actual %s integer-grid averages, and the text says so',(style,weighting)=>{
+ const {t}=fixture({style,motion:'lloyd'}),weighted=weighting==='density',move=t.relaxation.iterations[0],N=t.parameters.activeSeedCount,sums=Array.from({length:N},()=>[0,0,0]);
  for(let y=0;y<t.source.height;y++)for(let x=0;x<t.source.width;x++){
   let owner=0,d=Infinity;for(let k=0;k<N;k++){const q=(move.beforeX[k]-x)**2+(move.beforeY[k]-y)**2;if(q<d){d=q;owner=k;}}
-  sums[owner][0]+=x;sums[owner][1]+=y;sums[owner][2]++;
+  const w=weighted?t.density[y*t.source.width+x]:1;sums[owner][0]+=w*x;sums[owner][1]+=w*y;sums[owner][2]+=w;
  }
  for(let k=0;k<N;k++){const [x,y,n]=sums[k];expect(move.targetX[k]).toBe(n?Math.fround(x/n):move.beforeX[k]);expect(move.targetY[k]).toBe(n?Math.fround(y/n):move.beforeY[k]);}
- expect(mathText(stepMath(t,'lloyd'))).toContain('not weighted by the sampling density');
+ expect(move.weighting).toBe(weighting);
+ const math=mathText(stepMath(t,'lloyd'));
+ expect(math.includes('not weighted by the sampling density')).toBe(!weighted);expect(math.includes('weighted by the sampling density, so')).toBe(weighted);expect(math.includes('Σρx / Σρ')).toBe(weighted);
+ const words=allWords(t);expect(words.includes('spread more evenly')).toBe(!weighted);expect(words.includes('more softly than')).toBe(weighted);
+});
+const allWords=t=>tutorialSteps(t).flatMap(step=>{const p=stepPresentation(step,t);return [step.text,step.detail,p.insight,p.value];}).join(' ');
+it('explains a result saved before density weighting as even, and a later weighted move as a mix',()=>{
+ const {t}=fixture({motion:'lloyd'});delete t.relaxation.iterations[0].weighting;const words=allWords(t);
+ expect(words).toContain('not weighted by the sampling density');expect(words).toContain('spread more evenly');expect(words).not.toMatch(/more softly|Σρ|more weight where/);
+ t.relaxation.iterations.push({...structuredClone(t.relaxation.iterations[0]),iteration:2,weighting:'density'});t.relaxation.count=2;const mixed=allWords(t);
+ expect(mixed).toContain('Some moves used the unweighted middle');expect(mixed).toContain('Some of those moves leaned');expect(mixed).toContain('Σρx / Σρ');
+});
+it('says a weighted average is the plain one when every place has the same density',()=>{
+ const {t}=fixture({weights:[0,0],motion:'lloyd'}),words=allWords(t);
+ expect(words).toContain('this weighted average equals the plain one');expect(words).not.toMatch(/more softly|count for more/);
 });
 it('qualifies the bounded first-ring mask correction instead of calling it an exact nearest projection',()=>{
  const mask=new Uint8Array(25);mask[1*5+1]=1;mask[3*5+3]=1;expect(nearestInside(mask,5,5,2.9,2.9)).toEqual([1.5,1.5]);expect(Math.hypot(3.5-2.9,3.5-2.9)).toBeLessThan(Math.hypot(1.5-2.9,1.5-2.9));

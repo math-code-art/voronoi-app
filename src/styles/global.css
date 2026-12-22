@@ -1,4 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap');
+/* Fonts are self-hosted (bundled from @fontsource), so the site never waits on Google's servers. */
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/400-italic.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
 
 /* ─── Tokens ─────────────────────────────────────────────────── */
 :root {
@@ -55,8 +62,9 @@
 
   /* Fonts */
   --font-mono:  'IBM Plex Mono', 'Cascadia Code', monospace;
-  --font-body:  'DM Sans', system-ui, sans-serif;
-  --font-serif: 'DM Serif Display', Georgia, serif;
+  --font-body:  'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-serif: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --font-serif-weight: 600;   /* Fraunces is chosen at semibold for titles and Tutorial headings */
 
   /* Type scale. Nothing a visitor has to read goes below --text-sm. */
   --text-xs:  0.75rem;

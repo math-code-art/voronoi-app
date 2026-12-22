@@ -8,53 +8,108 @@ Status key: `todo` · `in progress` · `in review` · `done` · `paused`
 
 ## Next steps
 
-The plan from the meeting before Thanksgiving (November 2026), in order. Lens items are Winxon's and
-Tutorial items are Chenchen's unless the table says otherwise.
+From the meeting on 1 December 2026, plus what was still open from November. Lens items are Winxon's and
+Tutorial items are Chenchen's unless the table says otherwise. A, B and C numbers are from November; D
+numbers are new.
 
-**Dates:** last meeting of the year Tuesday 1 December. The 15 December meeting is cancelled. A
-co-organizer visits the Oceanside Museum of Art on 30 December and will show them a demo, to work out
-what equipment we need (tablet, laptop, projector). Meetings restart every other Tuesday from 19 January
-2027.
+**Dates:** the co-organizer visits the Oceanside Museum of Art on **30 December**. The visit is mainly to see
+the space and work out equipment. Showing a demo would be nice but is optional, and the team can join by Zoom.
+There is no December meeting. The team messages in the week of 12 January to pick a time in the week of 19 or
+26 January 2027.
 
-### Before 1 December (done)
+**Priority:** the advisors called the Lloyd fix (D1) the most important change. They also said today's version is good
+enough for the visit, so the release doesn't wait for D1 if it runs late.
 
-Small, visible fixes to show at the last meeting of the year. All four are on `main`.
-
-| # | Item | Notes |
-| --- | --- | --- |
-| A1 | **American English everywhere** | Visitor text still has British spellings: "colours", "neighbouring", "centre" (style hints, tour card, More controls). Code comments can stay |
-| A2 | **Privacy line on Upload and Download** | Add "Your photo stays on your device. Nothing is uploaded or stored." to the tour cards for Upload and Download. The Lens already says it under Upload |
-| A3 | **Show points next to the picture** | Move the Show points switch out of More controls to just under the mosaic, as an on/off toggle |
-| A4 | **Make the adaptive effect obvious** | Raise the default weights from 60/40 so the bird and flowers clearly get more, smaller cells than the background. Compare a few settings on the hummingbird and pick one |
+**Release:** the first version is tagged **0.1.0**, the repo is opened, and GitHub Pages hosts it at
+`math-code-art.github.io/voronoi-app/`. The group's own domain comes later. Freeze on 26 December and publish on 27 December, so Winxon can
+email the address to Jiayin by **28 December**.
 
 ### Before the museum visit (30 December)
 
+| # | Item | Status | Notes |
+| --- | --- | --- | --- |
+| B6 | **Version 0.1.0, public and online** | todo | Setup, script and museum questions are ready to test ([MUSEUM_DEMO.md](MUSEUM_DEMO.md)). MIT license chosen, sample photos are public domain. Before opening the repo, both authors must agree, because their commit emails become public |
+| D1 | **Lloyd relaxation that follows the density** | built, in review | **Top priority.** Relax and Breathe now use the density-weighted center; Honeycomb stays even. Chenchen reviews the Tutorial text and math. See [the plan below](#d1-lloyd-relaxation-that-follows-the-density) |
+| C1 | **New fonts, part one** | built, to test | Fraunces for titles and Atkinson Hyperlegible Next for reading, both served from our own site |
+| B2 | **SAM on phones, first step** | tested on a phone | Phones load the model on the first selection. After a probable crash, a message offers *Try anyway*. Winxon tried it on a phone on 21 December: SAM still crashed, and the message appeared afterward, as planned. The lighter model is still to come |
+| B1 | **Test on real phones, first check** | todo | One iPhone and one Android phone on the live address. Also check that the picture keeps moving during a slider drag |
+
+D5, D4, D3 and D2 below join 0.1.0 if there's time, in that order.
+
+### January 2027
+
+| # | Item | Owner | Status | Notes |
+| --- | --- | --- | --- | --- |
+| D2 | **Switch the main picture: Mosaic, Original, Density** | Winxon | built, to test | Beside Show points on both tabs. On the SAM tab, Density colors only the selected object. Download always saves the mosaic |
+| C6 | **Smoothing slider** | Winxon, Chenchen | todo | No longer optional. A Gaussian blur of the density, set by its standard deviation. Default 0, which is off. The density now spikes at edges and drops away suddenly. Build after D1, so the points and the relaxation use the same smoothed density |
+| B2 | **Lighter SAM on phones** | Winxon | todo | The current model (SlimSAM) is already small, but comes in lighter number formats: 21 or 14 MB instead of 40. Choose by what the device can handle, and measure the outline against the hummingbird mask. A smaller photo won't help, because the model pads every picture to 1024 × 1024 |
+| D3 | **Say what each button does** | Winxon | built, to test | Appears after 1 second of hover, or at once on keyboard focus. Touch screens show the same text as a list in More controls |
+| D4 | **Move Download higher** | Winxon | built, to test | Now right under the picture. Phones open the share sheet, which needs the live HTTPS site to test |
+| D5 | **Stronger lines in the light background** | Winxon, Chenchen | done | Winxon chose option A, `rgb(166, 212, 243)`, for now. A darker blue would need a change to the small gray text |
+| D6 | **More natural Read Aloud voice** | Chenchen | waiting | An advisor mentioned an AI voice that sounds human, but the link never arrived. Ask on Slack. Check cost, license, privacy and whether it works offline before using it |
+| D9 | **New default photo** | Winxon | waiting | Winxon is looking for one. It needs a clear subject on a plain background, and permission to publish it. Recheck the default weights with it |
+| B1 | **Full phone tests** | Winxon, Chenchen | todo | iPhone and Android, Lens and Tutorial, both themes |
+| C1 | **Fonts, part two** | Winxon, Chenchen | todo | More presence for Tutorial headings, and bold key words |
+| C2 | **Tutorial progress bar** | Chenchen | todo | Make the line for completed steps slightly thicker |
+| C3 | **Shorter Tutorial wording** | Chenchen | todo | Tighten paragraphs, and bold the important words |
+| C4 | **Accessibility check with the department prompt** | Winxon, Chenchen | todo | Run the accessibility prompt shared on Slack over the site. Then try it with VoiceOver on a Mac and an iPhone. Chenchen's pass ([ACCESSIBILITY_AND_INTERACTION.md](ACCESSIBILITY_AND_INTERACTION.md)) wasn't tested with a real screen reader |
+| C5 | **Color-blind check** | Winxon | todo | Keep UCLA blue and gold. Check every style, map and highlight for red–green pairs, using a color-blindness simulator |
+| C7 | **Advisor math and text review** | Advisors | todo | Once the above lands, the advisors will read through the math and wording in detail |
+
+### Later in 2027 (put off at the meeting)
+
 | # | Item | Notes |
 | --- | --- | --- |
-| B1 | **Test on real phones** | iPhone and Android, Lens and Tutorial, both themes. Chenchen's phone reloaded the page while SAM was encoding. That wasn't reproduced on a laptop ([TUTORIAL_STABILITY_AND_CLARITY.md](TUTORIAL_STABILITY_AND_CLARITY.md)) |
-| B2 | **Lighter SAM on phones** | Encoding is slow even on a laptop and crashes some phones. Options: a smaller encode size on phones, warning before the model downloads, or turning SAM off on low-memory devices with a clear message |
-| B3 | **Controls beside the picture** | So visitors see the mosaic change while they move a slider. Desktop: More controls beside or floating over the mosaic. Phone: a bottom sheet, like the Tutorial's floating Previous and Next. Takes in the paused "Screen layouts" item. **In review:** Chenchen's `350f690` puts More controls beside the picture on desktop and below it on phones (not a bottom sheet). The slider-freeze fix is math-code-art/voronoi-app#11 |
-| B4 | **Show points on the density map** | A points toggle on the Density map in More controls, so visitors can see that points gather where the map is gold. **In review** on `feature/density-points-scale`: the Show points button now also draws the points on the density map |
-| B5 | **Normalized density with a color bar** | Scale the density map so its maximum is 1, and add a 0–1 color bar beside it. The map is already scaled to its own peak, so this is mostly the bar and a label. **In review** on `feature/density-points-scale`: a 0 / 0.5 / 1 color bar under the map, and a shorter caption |
-| B6 | **A demo for the visit** | A deployed, stable build with a short script: portal, Lens, one style change, Tutorial. Plus a list of questions for the museum about screens and hardware |
+| D7 | **Cleaner SAM selections** | Close small holes, drop tiny separate pieces, and cover the thin strip of photo that shows between two neighboring selections. All selected objects are already treated as one region; the strip is pixels that belong to neither selection |
+| D8 | **Show each SAM selection** | A view of the separate selections. Raised, then judged possibly too complicated. Decide next year |
 
-### January 2027 (after 19 January)
+### Decided on 21 December
 
-| # | Item | Owner | Notes |
-| --- | --- | --- | --- |
-| C1 | **Fonts and type** | Winxon, Chenchen | The VoroLens title was temporary. Explore display and reading fonts, bold the key words in paragraphs, and give Tutorial headings more presence |
-| C2 | **Tutorial progress bar** | Chenchen | Make the line for completed steps slightly thicker |
-| C3 | **Shorter Tutorial wording** | Chenchen | Tighten paragraphs, and bold the important words |
-| C4 | **Accessibility check with the department prompt** | Winxon, Chenchen | Run the accessibility prompt shared on Slack over the site. Then try it with VoiceOver on a Mac and an iPhone. Chenchen's pass ([ACCESSIBILITY_AND_INTERACTION.md](ACCESSIBILITY_AND_INTERACTION.md)) wasn't tested with a real screen reader |
-| C5 | **Color-blind check** | Winxon | Keep UCLA blue and gold. Check every style, map and highlight for red–green pairs, using a color-blindness simulator |
-| C6 | **Smoothing slider (optional)** | Winxon | A Gaussian smoothing control for the density map, if the map still looks noisy after A4 |
-| C7 | **Advisor math and text review** | Advisors | Once the above lands, the advisors will read through the math and wording in detail |
+- D1 uses the paper's formula, weighting by `ρ`.
+- Honeycomb stays even.
+- The repo is opened with version 0.1.0 and hosted on GitHub Pages, then moves to the group's own domain.
+- The code uses the MIT License. The sample photos are from Free Images, public domain or CC0.
+
+**Still to confirm before opening the repo:** both authors agree that their commit emails become public.
+
+### D1: Lloyd relaxation that follows the density
+
+**Now:** `assignLabels` and `centroids` in `src/lib/voronoi/lloyd.js` average every pixel of a cell equally.
+
+**Change:** weight each pixel `x` by a density `ρ(x)`, so a cell's new point is
+
+`c = Σ ρ(x)·x ÷ Σ ρ(x)`, summed over the pixels of the cell.
+
+This is equation 10 in the paper Jiayin shared, [VoroPlex](https://arxiv.org/abs/2611.33829), section 5.1. The paper
+splits cells into triangles for its quadrature because its cells are polygons. Our cells are already sets of pixels and
+our density has one value per pixel, so the pixel sum is itself the quadrature. No triangles are needed.
+
+**Why `ρ`:** it's the standard formula the advisors asked for, and it keeps most of the effect. The paper notes that in 2D, weighting by `ρ` settles to a point density
+proportional to `√ρ`, which is less adaptive than our first sampling (proportional to `ρ`). Weighting by `ρ²` settles close to the
+original density instead.
+
+A quick test on the hummingbird (500 points, weights 0.1 / 0.9, mean of 8 runs). The number is how many times more
+crowded the points are on the bird than on the background. The density itself is 2.17.
+
+| Weight in the center | At the start | After 1 step | After 10 | After 60 |
+| --- | ---: | ---: | ---: | ---: |
+| None (now) | 2.22 | 1.77 | 1.24 | 1.02 |
+| `ρ` (the paper's formula) | 2.22 | 2.10 | 1.96 | 1.94 |
+| `ρ²` | 2.22 | 2.32 | 2.49 | 2.62 |
+
+The `√ρ` and `ρ²` rules hold for many points and smooth densities, so 500 points on sharp edges only roughly follow
+them. Time per step was about the same for all three (9–10 ms on a Mac).
+
+**Also needed:** Honeycomb keeps the plain center. SAM selections use the same weighted sum inside the
+selection. The Tutorial's Settling step and its math say "average location", so Chenchen updates the text and accuracy
+tests. Saved results made before the change must still open. Add tests: a constant density gives today's result, and a
+two-sided density keeps more points on the dense side.
 
 ### Still open from earlier
 
 | # | Area | Item | Owner | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Tutorial | **Simplify steps 1–2.** Fewer words, more pictures, larger text. Not discussed at the November meeting, so raise it on 1 December | Chenchen | todo |
+| 1 | Tutorial | **Simplify steps 1–2.** Fewer words, more pictures, larger text. Not discussed in November or on 1 December, so raise it in January | Chenchen | todo |
 | 2 | Team | **Keep this list.** Update it after every meeting | Winxon | ongoing |
 | 3 | Tutorial | **"Where's Voronoi?" gallery.** Honeycomb, Giraffe and Leaf in the Tutorial, each with a Voronoi map made by hand | Winxon | to discuss |
 | 4 | Tutorial | **Explain the gallery in the Tutorial.** See [TUTORIAL_NATURE_NOTE.md](TUTORIAL_NATURE_NOTE.md) | Chenchen | todo |
@@ -73,7 +128,10 @@ Pick these up in a later meeting. Do not start them without checking with the te
 
 Small things raised in meetings or testing that nobody needs to do right now.
 
-- Relaxing (Relax, Breathe, Honeycomb) evens out cell sizes, so detailed areas lose their smaller cells. Decided November 2026: keep Relax and Breathe as they are for now; revisit later.
+- Different point counts for each SAM selection. Raised on 1 December, then judged fine as it is, because the density already varies the points.
+- Pressed gold buttons have a grey border instead of a gold one.
+- The "Updating preview…" line is announced to screen readers on every slider drag (check in C4).
+- Several docs mention screenshots in `output/playwright/`, a folder git ignores, so nobody else can open them.
 - Rare sampler edge cases noted in `docs/TUTORIAL_IMAGE_GUIDED_PLACEMENT.md` (zero-chance prefix, Float32 plateaus, boundary rounding).
 - Two unused components remain in `src/components/learn/` (`LloydIllustration`, `VoronoiProcessExplorer`).
 - If the page is reloaded while scrolled down, the tour can open before the page scrolls back, so its first card points at a button hidden under the top bar. Starting the tour from the top works.
@@ -83,6 +141,13 @@ Small things raised in meetings or testing that nobody needs to do right now.
 
 | Item | Meeting | PR |
 | --- | --- | --- |
+| Points on the density map, and a 0–1 color bar (B4, B5) | December 2026 | math-code-art/voronoi-app#12 |
+| Controls beside the picture on computers and below it on phones, updating live (B3), plus a fix for frames dropped on slow devices | December 2026 | 350f690, math-code-art/voronoi-app#11 |
+| Tutorial button feedback, and picture controls placed under the picture on phones | December 2026 | 350f690 |
+| Clearer adaptive defaults: brightness 0.1, edges 0.9 (A4) | December 2026 | math-code-art/voronoi-app#10 |
+| Show points button under the mosaic (A3) | December 2026 | math-code-art/voronoi-app#9 |
+| Privacy line in the Upload and Download tour cards (A2) | December 2026 | math-code-art/voronoi-app#8 |
+| American English in visitor text (A1) | December 2026 | math-code-art/voronoi-app#7 |
 | Background on the Tutorial too, with a light version | November 2026 | 0b1e682 |
 | Measurement detail choice (440 px by default, 220 px lighter) for sharper density and edges | November 2026 | 08549fb |
 | Accessibility pass: skip link, tab keys, slider labels, SAM keyboard selection, Read Aloud, motion setting (not yet tried with a real screen reader) | November 2026 | 41031c2 |

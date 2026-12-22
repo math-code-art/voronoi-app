@@ -69,7 +69,8 @@ import Portal from '../components/Portal.astro';
   /* Only as wide as the word, so the gradient runs its full length across it. */
   .lens-title {
     width: fit-content; margin: 0 auto 0.9rem;
-    font-family: var(--font-serif); font-weight: 400;
+    font-family: var(--font-serif); font-weight: var(--font-serif-weight);
+    letter-spacing: -0.02em;
     font-size: clamp(4rem, 21vw, 11rem); line-height: 1.05;
   }
   .lens-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2); }

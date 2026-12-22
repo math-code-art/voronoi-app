@@ -20,3 +20,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: node scripts/check-base.mjs
+      # The live site sits under a path, so build it that way too and look for broken links.
+      - name: Build and check under the GitHub Pages path
+        env:
+          SITE_BASE: /voronoi-app/
+        run: |
+          npm run build
+          node scripts/check-base.mjs

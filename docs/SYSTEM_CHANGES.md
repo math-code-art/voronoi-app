@@ -7,6 +7,127 @@ wasn't measured.
 
 ---
 
+## December 2026: Picture switch, button explanations and Download
+
+Items D2, D3 and D4.
+
+### Before
+
+- The original photo and the density map were small pictures inside More controls, on the Adaptive tab only, so visitors couldn't watch the density change in the main picture while moving a slider.
+- Only the style buttons explained themselves on hover, and not from the keyboard.
+- Download was at the bottom of the tool, below the styles.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Original and density | Two small pictures in More controls | A Mosaic / Original / Density switch under the main picture, on both tabs (`picture-view.js`) |
+| Density on the SAM tab | None | Colors the selected object and leaves the photo around it |
+| Button explanations | Browser `title` on styles | One text per button (`button-hints.js`): on hover after 1 second, on keyboard focus at once, as a list on touch screens, and as a description for screen readers |
+| Download | Bottom of the tool | Beside Show points |
+| Saving | A data URL in a link | A file. Phones that can share files open the share sheet instead |
+
+The switch draws on its own canvas. The mosaic canvas, which the Tutorial captures and Download saves, is never touched. Choosing a style or a new photo goes back to Mosaic, and so does selecting an object while Original is showing.
+
+### Results
+
+- The mosaic's pixels were identical in all three views, and Download saved the 2048 px mosaic while Density was showing.
+- Checked on both tabs, in light and dark, at 320 px, 375 px and desktop width, with a restored result, the tour, and the Tutorial and back.
+
+### Not measured
+
+The share sheet on a real phone (it only works over HTTPS), and how fast Density redraws on a phone.
+
+---
+
+## December 2026: Relaxing follows the picture
+
+Item D1. The advisors asked for the standard density-weighted Lloyd step (equation 10 of [VoroPlex](https://arxiv.org/abs/2611.33829)).
+
+### Before
+
+Relax and Breathe moved each point to the plain average of its cell. Every step spread the points more evenly, so the subject faded into the background.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Cell center (`lloyd.js`) | `Σx / m` | `Σρx / Σρ`, using the same density as the first sampling |
+| Honeycomb | Evens out | Still evens out, set by `relax: 'even'` on its style |
+| Saved results | No record of the method | Each move records `density` or `even`. A move without a record is `even`, so old results keep their correct explanation |
+| Tutorial | Said the average was not weighted | Explains the method that was used, on screen and in Read Aloud |
+
+### Results
+
+Points on the bird compared with the background, by area. Mean of 5 runs, 60 steps:
+
+| Style | Start | Old | New |
+| --- | ---: | ---: | ---: |
+| Mosaic | 2.28 | 1.02 | 1.90 |
+| Stained glass | 2.30 | 0.90 | 1.92 |
+| Tiles | 1.56 | 0.89 | 1.53 |
+| Low-poly | 5.09 | 0.87 | 4.41 |
+| Honeycomb | 1.36 | 0.97 | 0.97 |
+
+Reproduce with `node docs/qa/adaptive/measure.mjs --relaxed`. On the paper's own two-peak density, counts near the peaks come within 14% of the predicted `√ρ` after 200 steps. After 60 steps they are still up to 27% above it, because the points are still moving.
+
+### Not measured
+
+Phones, and how long Breathe takes in real time. Most full-photo runs stop at or near the 60-step limit.
+
+---
+
+## December 2026: SAM asks before it risks a crash
+
+Item B2, first step.
+
+### Before
+
+The model loaded as soon as the SAM tab opened. On phones the browser could run out of memory and reload, with no explanation, and do the same again on the next visit. When the model failed normally, visitors read "Model unavailable — using placeholder".
+
+### What changed
+
+`sam-guard.js` leaves a small note in browser storage while the model works. If the note is still there on the next visit, the last try probably crashed, so the model waits for *Try anyway*. Phones load the model on the first selection and show the download size first. Failure messages use plain words and say what still works. Computers load it as before.
+
+### Results
+
+Checked in a desktop browser imitating a phone, with a simulated crash.
+
+On a real phone (21 December), SAM still crashed, and the message appeared on the next visit as planned.
+
+### Not measured
+
+Which phones can run it. The model is unchanged, so it can still crash once.
+
+---
+
+## December 2026: New fonts, self-hosted
+
+Item C1, part one. Chosen from `docs/qa/typography/specimen.html` (option A).
+
+### Before
+
+Titles used DM Serif Display and reading text used DM Sans, both loaded from Google Fonts. Without internet, or on slow museum Wi-Fi, text fell back to system fonts or appeared late. The thin strokes of the title faded under its gradient.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Titles (portal and Lens) | DM Serif Display 400 | Fraunces 600 |
+| Reading text | DM Sans | Atkinson Hyperlegible Next, designed so letters like I, l and 1 can't be confused |
+| Headings and numbers | IBM Plex Mono | Unchanged |
+| Where fonts come from | Google Fonts, at page load | Bundled with the site |
+
+### Results
+
+The site makes no requests to Google. The Lens loads about 116 KB of fonts, compared with about 102 KB before.
+
+### Not measured
+
+Load time on museum Wi-Fi, and reading at a distance on the exhibit screen.
+
+---
+
 ## December 2026: Live slider frames on slower devices
 
 Branch: `fix/live-drag-frames`. Found while reviewing `350f690` (live Lens controls).

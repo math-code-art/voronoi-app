@@ -27,7 +27,7 @@ Control inventory and disposition:
 | Upload image / Upload Custom Image | Existing labelled file inputs | Native file chooser; focus ring on visible label | 44px visible label, native input remains accessible |
 | Style: Mosaic, Stained glass, Tiles, Low-poly, Honeycomb | Existing native radio fieldset | Native radio arrows; visible label focus | Minimum 44px; selected underline; original hints retained |
 | Measurement detail, brightness/edge weights, Points | Native select/ranges with labels, bounds, values, help | Native arrows; no computation on focus | Minimum 44px target height; output associated separately |
-| Grow, Relax ×1, Breathe/Pause, Resample, Show points, Original and density | Existing native buttons/checkbox and pressed states | Existing activation preserved | 44px controls/labels; selected-hover contrast corrected |
+| Grow, Relax ×1, Breathe/Pause, Resample, Show points | Existing native buttons/checkbox and pressed states | Existing activation preserved | 44px controls/labels; selected-hover contrast corrected |
 | SAM samples, Select multiple, Clear selection | Buttons; sample pressed state now matches existing class | Native activation | Existing sample tiles plus visible “Selected” marker |
 | SAM Select by position | Native disclosure, required numeric percentages, button | Tab, edit x/y, Enter/Space selects | Wraps on narrow screens; same real prompt handler as pointer |
 | Tutorial stages, Previous / Next, Top | Native buttons; current-step/progress state | Existing stage arrows/Home/End preserved; boundary focus stays in navigation | 44px minimum; arrows move 3px; labels stay still |
@@ -35,7 +35,7 @@ Control inventory and disposition:
 | Explore the math, comparison parts, Describe this view | Native disclosures | Native Enter/Space; logical following content | Enlarged text wraps; disclosure indicators fit |
 | Listen, Pause/Resume, Stop, Replay, detailed math, speed | Labelled button group, native select, concise status | Native activation; disappearing playback controls return focus to Listen | 44px minimum; compact options disclosure |
 | Open this view / Close, Saved data / Close / Clear | Native modal dialogs | Escape, initial safe Close focus, opener restoration | Existing scrollable image; safe-area and mobile checks |
-| Download mosaic, tour, organization link | Existing native controls | Existing behavior preserved | Tour close is 44px; existing tour tests retained |
+| Download, tour, organization link | Existing native controls | Existing behavior preserved | Tour close is 44px; existing tour tests retained |
 | Motion | Native labelled select | Tab/arrows; immediate preference update | Follow device / Reduced / On, wrapping footer |
 
 ## B. Improved interactions

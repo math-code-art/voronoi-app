@@ -9,7 +9,7 @@ import { createDisplayAssets } from './display-assets.js';
 import { nativeLensSource } from './lens-bridge.js';
 import { loadDisplaySource, releaseDisplaySource } from './display-photo.js';
 import { resultView, frameForStep, sitePopulation, resolveStepId } from './exhibition-view.js';
-import { stepPresentation } from './presentation.js';
+import { stepPresentation, relaxedInsight } from './presentation.js';
 import { downloadRecoveryReport } from './recovery-controls.js';
 import { readMathPreference, saveMathPreference, hasMathContent } from './tutorial-preferences.js';
 import { readingAnchor } from './reading-anchor.js';
@@ -168,7 +168,7 @@ export function installTutorial() {
       const inspectingStart=step.id==='sites'&&siteMode==='start';
       const inspectingImageColors=step.id==='colors'&&colorMode==='source'&&(!trace.selection||trace.selection.mask.some(Boolean));
       $('explanation').textContent=inspectingStart?`The faint dots are where the ${population.sampled} points were first placed. Each line runs to where that point is in your mosaic now.`:inspectingImageColors?'This comparison shows the image colors read at each point, before any style color changes.':step.text;
-      $('insight').textContent=inspectingStart?'Relax moved each point toward the middle of its cell. The lines join the start and end; they do not trace the path taken.':inspectingImageColors?(analysis.visibleChangedColors?'Switch to Style colors to see the color changes.':'The style leaves these region colors unchanged in this picture.'):presentation.insight;
+      $('insight').textContent=inspectingStart?`${relaxedInsight(trace)} The lines join the start and end; they do not trace the path taken.`:inspectingImageColors?(analysis.visibleChangedColors?'Switch to Style colors to see the color changes.':'The style leaves these region colors unchanged in this picture.'):presentation.insight;
       $('value').textContent=presentation.value;$('value').hidden=!presentation.value;
       const placement=placementCopy(evidence),compare=step.id==='sites'&&!advanced&&evidence.hasOriginal&&evidence.eligiblePixels>0&&(inspectingStart||!analysis.movement.moved&&!analysis.movement.countDifferent);
       $('placement-comparison').hidden=!compare;

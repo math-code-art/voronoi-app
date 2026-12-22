@@ -1,0 +1,303 @@
+<title>VoroLens Type Specimen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Atkinson+Hyperlegible+Next:ital,wght@0,300..800;1,300..800&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Figtree:ital,wght@0,300..800;1,300..800&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one specimen board in VoroLens's own colors; a pair switcher swaps its fonts, a title strip compares all four at once. */
+:root {
+  --bg: #ffffff;
+  --surface: #f5f8fc;
+  --surface-2: #eaf1f9;
+  --border: #dde6f0;
+  --text: #0f2233;
+  --muted: #4a5a6a;
+  --accent: #2774AE;
+  --accent-strong: #005587;
+  --grad-end: #C99700;
+  --gold: #FFD100;
+  --on-gold: #003B5C;
+
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --display: 'DM Serif Display', Georgia, serif;
+  --body: 'DM Sans', system-ui, sans-serif;
+  --display-weight: 400;
+  --display-track: -0.01em;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1824; --surface: #112536; --surface-2: #17324a; --border: #22405b;
+    --text: #e7eff7; --muted: #a3b6c8; --accent: #8BB8E8; --accent-strong: #DAEBFE;
+    --grad-end: #FFD100; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1824; --surface: #112536; --surface-2: #17324a; --border: #22405b;
+  --text: #e7eff7; --muted: #a3b6c8; --accent: #8BB8E8; --accent-strong: #DAEBFE;
+  --grad-end: #FFD100; color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+/* Each pair only swaps the font tokens. */
+[data-pair="today"]      { --display: 'DM Serif Display', Georgia, serif; --body: 'DM Sans', system-ui, sans-serif; --display-weight: 400; --display-track: -0.01em; }
+[data-pair="fraunces"]   { --display: 'Fraunces', Georgia, serif; --body: 'Atkinson Hyperlegible Next', system-ui, sans-serif; --display-weight: 600; --display-track: -0.02em; }
+[data-pair="instrument"] { --display: 'Instrument Serif', Georgia, serif; --body: 'Instrument Sans', system-ui, sans-serif; --display-weight: 400; --display-track: -0.015em; }
+[data-pair="bricolage"]  { --display: 'Bricolage Grotesque', system-ui, sans-serif; --body: 'Figtree', system-ui, sans-serif; --display-weight: 700; --display-track: -0.03em; }
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.55;
+}
+.page {
+  max-width: 1040px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 40px;
+}
+h1, h2, h3, p { margin: 0; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.intro { display: grid; gap: 10px; max-width: 64ch; }
+.intro h1 { font-size: 1.6rem; font-weight: 600; text-wrap: balance; }
+.intro p { color: var(--muted); }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 12px; border-bottom: 1px solid var(--border); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button {
+  font: 500 14px/1.2 'DM Sans', system-ui, sans-serif; color: var(--text);
+  min-height: 40px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.seg button:focus-visible, .chip:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Title strip: all four at once */
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.strip button {
+  all: unset; cursor: pointer; display: grid; gap: 6px; padding: 16px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface); min-width: 0;
+}
+.strip button[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.strip button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strip .t { font-family: var(--display); font-weight: var(--display-weight); letter-spacing: var(--display-track); font-size: 2.6rem; line-height: 1; }
+.strip .s { font-family: var(--body); font-size: 15px; color: var(--muted); }
+.strip .n { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+/* The specimen board */
+.board { display: grid; gap: 32px; font-family: var(--body); }
+.why { display: grid; gap: 4px; max-width: 70ch; padding: 16px 18px; background: var(--surface); border-radius: 12px; }
+.why strong { font-weight: 650; }
+.why .faces { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+
+.lens { display: grid; gap: 20px; justify-items: center; text-align: center; padding-block: 8px; }
+.title {
+  font-family: var(--display); font-weight: var(--display-weight); letter-spacing: var(--display-track);
+  font-size: clamp(3.2rem, 11vw, 6.5rem); line-height: 0.95;
+  background: linear-gradient(90deg, var(--accent) 10%, var(--grad-end) 90%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding-bottom: 0.08em;
+}
+.portal-line { font-size: 1.15rem; color: var(--muted); max-width: 34ch; text-wrap: balance; }
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.tab { font: inherit; font-size: 14px; font-weight: 500; min-height: 40px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.tab[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chip { font: inherit; font-size: 15px; font-weight: 500; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.hint { font-size: 15px; color: var(--muted); min-height: 1.5em; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.panel { display: grid; gap: 12px; align-content: start; padding: 20px; border: 1px solid var(--border); border-radius: 12px; min-width: 0; }
+.panel h3 { font-family: var(--body); font-size: 1.1rem; font-weight: 650; }
+.panel p { font-size: 1rem; line-height: 1.6; }
+.panel .small { font-size: 14px; color: var(--muted); }
+.tut-step { font-family: var(--display); font-weight: var(--display-weight); letter-spacing: var(--display-track); font-size: 1.9rem; line-height: 1.1; text-wrap: balance; }
+.math { font-family: var(--mono); font-size: 14px; padding: 10px 12px; background: var(--surface-2); border-left: 2px solid var(--accent); overflow-x: auto; white-space: nowrap; }
+.rows { display: grid; gap: 8px; }
+.row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; border-bottom: 1px dashed var(--border); padding-bottom: 6px; }
+.row code { font-family: var(--mono); font-size: 0.9em; background: var(--surface-2); padding: 0.05em 0.3em; border-radius: 3px; }
+.row output { font-family: var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); }
+.btn--secondary { background: transparent; color: var(--accent); }
+.tour { display: grid; gap: 8px; padding: 18px; border-radius: 12px; background: var(--surface-2); }
+.tour .count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.tour .tt { font-weight: 650; font-size: 1.05rem; }
+
+.distance { display: grid; gap: 12px; padding: 24px; border-radius: 12px; background: var(--surface); }
+.distance .big { font-family: var(--display); font-weight: var(--display-weight); letter-spacing: var(--display-track); font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.1; text-wrap: balance; }
+.distance .body { font-size: 1.25rem; line-height: 1.5; max-width: 52ch; }
+.glyphs { font-size: 1.4rem; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+
+.notes { display: grid; gap: 8px; max-width: 70ch; color: var(--muted); font-size: 15px; }
+.notes ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .board { transition: opacity 160ms ease; }
+}
+</style>
+
+<div class="page">
+  <header class="intro">
+    <p class="eyebrow">C1 · Fonts and type · for the 1 December meeting</p>
+    <h1>Which fonts should VoroLens use?</h1>
+    <p>Each option below sets the site's real words in a display face (title and Tutorial headings) and a reading face (everything else). Numbers stay in IBM Plex Mono in every option. Pick an option, switch Light and Dark, and read the large sample from across the room.</p>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Font option" id="pair-seg">
+      <button type="button" data-set="today" aria-pressed="true">Today</button>
+      <button type="button" data-set="fraunces" aria-pressed="false">A · Fraunces</button>
+      <button type="button" data-set="instrument" aria-pressed="false">B · Instrument</button>
+      <button type="button" data-set="bricolage" aria-pressed="false">C · Bricolage</button>
+    </div>
+    <div class="seg" role="group" aria-label="Theme" id="theme-seg">
+      <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+
+  <section class="strip" aria-label="All four titles side by side">
+    <button type="button" data-pair="today" data-set="today" aria-pressed="true"><span class="t">VoroLens</span><span class="s">Explore the world through a new lens.</span><span class="n">Today · DM Serif Display + DM Sans</span></button>
+    <button type="button" data-pair="fraunces" data-set="fraunces" aria-pressed="false"><span class="t">VoroLens</span><span class="s">Explore the world through a new lens.</span><span class="n">A · Fraunces + Atkinson Hyperlegible Next</span></button>
+    <button type="button" data-pair="instrument" data-set="instrument" aria-pressed="false"><span class="t">VoroLens</span><span class="s">Explore the world through a new lens.</span><span class="n">B · Instrument Serif + Instrument Sans</span></button>
+    <button type="button" data-pair="bricolage" data-set="bricolage" aria-pressed="false"><span class="t">VoroLens</span><span class="s">Explore the world through a new lens.</span><span class="n">C · Bricolage Grotesque + Figtree</span></button>
+  </section>
+
+  <main class="board" id="board" data-pair="today" aria-live="polite">
+    <div class="why" id="why"></div>
+
+    <section class="lens" aria-label="Lens page">
+      <h2 class="title">VoroLens</h2>
+      <p class="portal-line">Explore the world through a new lens with mathematical wonder.</p>
+      <div class="tabs">
+        <span class="tab" aria-pressed="true">Adaptive Sampling</span>
+        <span class="tab" aria-pressed="false">Segment Anything (SAM)</span>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Styles"></div>
+      <p class="hint" id="hint"></p>
+    </section>
+
+    <div class="cols">
+      <section class="panel" aria-label="More controls">
+        <h3>More controls</h3>
+        <div class="btns">
+          <button type="button" class="btn btn--secondary">Grow</button>
+          <button type="button" class="btn btn--secondary">Relax</button>
+          <button type="button" class="btn btn--secondary">Breathe</button>
+          <button type="button" class="btn btn--secondary">Resample</button>
+        </div>
+        <div class="rows">
+          <div class="row"><span>Brightness weight <code>w_b</code></span><output>0.10</output></div>
+          <div class="row"><span>Edge weight <code>w_e</code></span><output>0.90</output></div>
+          <div class="row"><span>Points <code>N</code></span><output>500</output></div>
+        </div>
+        <p class="small">Your photo never leaves this device. Nothing is uploaded.</p>
+        <div class="btns">
+          <button type="button" class="btn">Upload image</button>
+          <button type="button" class="btn btn--secondary">Download mosaic</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Tour card">
+        <h3>Guided tour</h3>
+        <div class="tour">
+          <span class="count">1 of 5</span>
+          <span class="tt">Use your own photo</span>
+          <p>Start with this picture, or upload your own. Photos with one clear subject and good lighting work best; very dark or very busy photos give muddier mosaics.</p>
+        </div>
+        <div class="tour">
+          <span class="count">3 of 5</span>
+          <span class="tt">Your mosaic</span>
+          <p>Every cell takes the color of its point. Detailed areas get more, smaller cells.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-label="Tutorial step">
+      <p class="eyebrow">Tutorial · Regions</p>
+      <h3 class="tut-step">Find the nearest-point regions</h3>
+      <p>Each place in the picture belongs to its nearest point. These regions use the 500 points in your Lens result. Together they cover the whole picture with no gaps and no overlaps: that is a Voronoi diagram.</p>
+      <p class="small"><strong>Explore the math.</strong> Where points land depends on how dark each place is and how strong its edges are:</p>
+      <p class="math">density = w_b × (1 − brightness) + w_e × edge &nbsp;·&nbsp; w_b = 0.10, w_e = 0.90</p>
+    </section>
+
+    <section class="distance" aria-label="Reading from a distance">
+      <p class="eyebrow">Read this from about 2 meters away</p>
+      <p class="big">Every location belongs to its nearest point.</p>
+      <p class="body">A hummingbird, a giraffe, a leaf: nature makes these shapes by itself. Scan the code, try your own photo, and see the math underneath.</p>
+      <p class="glyphs">Il1 O0 rn m · 0.10 0.90 2048 px · “quotes” — 3 × 4</p>
+    </section>
+
+    <section class="notes" aria-label="What to look for">
+      <p class="eyebrow">What to look for</p>
+      <ul>
+        <li>Does the title still feel like ours under the blue-to-gold gradient?</li>
+        <li>Can you read the tour card and the 14 px privacy line on a phone, in both themes?</li>
+        <li>Are I, l and 1 distinct in the large sample? Visitors of every age will read this.</li>
+        <li>Does the Tutorial heading feel like a step in a lesson, without shouting?</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<script>
+const PAIRS = {
+  today: { name: 'Today: DM Serif Display + DM Sans', faces: 'Display: DM Serif Display 400 · Reading: DM Sans', why: 'What the site uses now. A classic high-contrast serif with a clean geometric sans. Elegant, but the thin strokes in the title get faint at small sizes and under the gradient.' },
+  fraunces: { name: 'A: Fraunces + Atkinson Hyperlegible Next', faces: 'Display: Fraunces 600 · Reading: Atkinson Hyperlegible Next', why: 'Built for reading by everyone. Atkinson was designed by the Braille Institute so letters like I, l and 1 can never be confused, which suits a museum audience of every age. Fraunces gives a warm, slightly old-style title with a hint of hand-made craft.' },
+  instrument: { name: 'B: Instrument Serif + Instrument Sans', faces: 'Display: Instrument Serif 400 · Reading: Instrument Sans', why: 'The gallery-wall option. A narrow, refined serif title next to a matching sans from the same family, like the labels in a contemporary art museum. The calmest of the three, and the narrow title fits phones well.' },
+  bricolage: { name: 'C: Bricolage Grotesque + Figtree', faces: 'Display: Bricolage Grotesque 700 · Reading: Figtree', why: 'The playful option. A bold, slightly quirky sans title with a friendly rounded reading face. Feels most like an interactive science exhibit and invites kids in, but is the least formal.' },
+};
+const STYLES = [
+  ['Mosaic', 'Flat cells in the photo’s own colors.'],
+  ['Stained glass', 'Bold color held in dark lead lines.'],
+  ['Tiles', 'Hand-set tiles with grout between them.'],
+  ['Low-poly', 'Connect neighboring seeds into triangles (the Delaunay triangulation).'],
+  ['Honeycomb', 'Relax until every cell is even, like a beehive.'],
+];
+const board = document.getElementById('board');
+const why = document.getElementById('why');
+const chips = document.getElementById('chips');
+const hint = document.getElementById('hint');
+
+function setPair(id) {
+  board.dataset.pair = id;
+  const p = PAIRS[id];
+  why.innerHTML = '';
+  const s = document.createElement('strong'); s.textContent = p.name;
+  const f = document.createElement('span'); f.className = 'faces'; f.textContent = p.faces;
+  const w = document.createElement('span'); w.textContent = p.why;
+  why.append(s, f, w);
+  document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === id)));
+  try { localStorage.setItem('specimen-pair', id); } catch {}
+}
+function setStyle(i) {
+  chips.querySelectorAll('.chip').forEach((c, j) => c.setAttribute('aria-pressed', String(i === j)));
+  hint.textContent = STYLES[i][1];
+}
+STYLES.forEach(([label], i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.textContent = label;
+  b.addEventListener('click', () => setStyle(i));
+  chips.append(b);
+});
+document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => setPair(b.dataset.set)));
+
+const root = document.documentElement;
+function currentTheme() {
+  return root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+}
+function syncThemeButtons() {
+  const t = currentTheme();
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+}
+document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => { root.dataset.theme = b.dataset.themeSet; syncThemeButtons(); }));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncThemeButtons);
+
+let start = 'today';
+try { const saved = localStorage.getItem('specimen-pair'); if (saved && PAIRS[saved]) start = saved; } catch {}
+setPair(start);
+setStyle(4);
+syncThemeButtons();
+</script>

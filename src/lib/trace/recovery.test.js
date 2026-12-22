@@ -1,6 +1,7 @@
 import { describe,it,expect,vi } from 'vitest';
 import { createMosaic } from '../voronoi/index.js';
 import { captureComputation } from './engine.js';
+import { presetById } from '../presets.js';
 import { makeRecord,validRecord,validateTrace,fingerprint,MAX_SNAPSHOT_BYTES } from './recovery-record.js';
 import { createCheckpointStore } from './checkpoint-store.js';
 import { restoreMosaic, restoreSourceImage } from './restore-workspace.js';
@@ -71,6 +72,15 @@ describe('rehydrating Lens without another computation',()=>{
   expect(restored.trace.runId).toBe(t.runId);expect(restored.s.seedX).toEqual(t.sites.x);expect(restored.s.dens).toEqual(t.density);expect(restored.s.mask).toEqual(t.selection?.mask??null);
   const out={width:t.final.width,height:t.final.height,data:new Uint8ClampedArray(t.final.rgba.length)};restored.render(out);
   const expected=masked?t.region.rgba:t.final.rgba;expect(out.data).toEqual(expected);
+ });
+ it('relaxes a Honeycomb saved before density weighting evenly, as it did then',()=>{
+  const {t}=fixture(),{relax,...old}=presetById('honeycomb').style;expect(relax).toBe('even');
+  t.style={id:'honeycomb',label:'Honeycomb',effective:old};const restored=createMosaic();restoreMosaic(restored,t);
+  expect(restored.s.style).toEqual({...old,relax:'even'});restored.assign();expect(restored.s.acc.weighting).toBe('even');expect([...restored.s.acc.mass]).toEqual([...restored.s.acc.cnt]);
+  expect(t.style.effective).not.toHaveProperty('relax');
+ });
+ it('relaxes any other restored style by its saved density',()=>{
+  const {t}=fixture(),restored=createMosaic();restoreMosaic(restored,t);restored.assign();expect(restored.s.style).toBeNull();expect(restored.s.acc.weighting).toBe('density');
  });
 });
 

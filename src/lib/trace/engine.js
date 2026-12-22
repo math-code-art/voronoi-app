@@ -14,8 +14,9 @@ export function createExecutionTrace(enabled = true) {
       this.runId = traceId('run'); this.realizationId = traceId('sites');
       this.iterations = []; this.iterationCount = 0; this.pendingIteration = null;
     },
-    beginRelax(x, y, target) {
-      this.pendingIteration = { beforeX: x.slice(), beforeY: y.slice(), targetX: target.x.slice(), targetY: target.y.slice() };
+    // weighting: 'density' or 'even', whichever average produced these targets.
+    beginRelax(x, y, target, weighting) {
+      this.pendingIteration = { beforeX: x.slice(), beforeY: y.slice(), targetX: target.x.slice(), targetY: target.y.slice(), weighting };
     },
     endRelax(x, y) {
       if (!this.pendingIteration) return;
