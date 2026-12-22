@@ -7,7 +7,7 @@ import { cellCount, createPoints, placePoint } from './portal.js';
 // Canvas needs numbers, so the edge colour repeats --ucla-gold in global.css.
 export const BACKDROP = { low: [6, 16, 26], high: [15, 36, 54], edge: [255, 209, 0] };
 export const LIGHT_BACKDROP = {
-  low: [250, 252, 254], high: [229, 242, 246], edge: [188, 214, 228], warmEdge: [224, 211, 168],
+  low: [250, 252, 254], high: [229, 242, 246], edge: [166, 212, 243], warmEdge: [224, 211, 168],
 };
 
 export const OUTLINED_SHARE = 0.2;
