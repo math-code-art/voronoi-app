@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createSamGuard, decideSamLoad, isPhone, samDownloadSize, SAM_NOTE_KEY } from './sam-guard.js';
+import { createSamGuard, decideSamLoad, isPhone, SAM_NOTE_KEY } from './sam-guard.js';
 
 function fakeStorage(note) {
   const data = new Map(note ? [[SAM_NOTE_KEY, note]] : []);
@@ -73,6 +73,14 @@ describe('the note in browser storage', () => {
     expect(nextVisit(storage)).toBe('blocked');
   });
 
+  it('is not claimed when the page before this one was only slow to leave', () => {
+    const storage = fakeStorage(), leaving = createSamGuard(() => storage);
+    leaving.begin();
+    const refreshed = createSamGuard(() => storage);   // opens before the old page has left
+    leaving.stop();
+    expect(refreshed.crashed()).toBe(false);
+  });
+
   it('is forgotten when Try anyway works', () => {
     const storage = fakeStorage('started'), guard = createSamGuard(() => storage);
     guard.begin(); guard.succeed();
@@ -105,9 +113,4 @@ describe('telling phones from computers', () => {
     ['old laptop', { screenWidth: 1366, screenHeight: 768, deviceMemory: 2 }, false],
     ['nothing known', undefined, false],
   ])('%s', (_, device, expected) => expect(isPhone(device)).toBe(expected));
-});
-
-it('names the download for the version the worker picks', () => {
-  expect(samDownloadSize(true)).toBe('about 40\u00a0MB');
-  expect(samDownloadSize(false)).toBe('about 14\u00a0MB');
 });

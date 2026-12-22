@@ -9,7 +9,7 @@ Astro serves Lens (`/`) and Tutorial (`/tutorial`). `/learn` remains only the ex
 compatibility redirect. Both Lens tabs use `src/lib/voronoi/`: browser-decoded image
 → working-grid RGB → linear luminance/Sobel → masked weighted density/CDF → random
 sites → grid nearest-site assignments → optional Lloyd → rendering/style → canvas.
-SAM additionally uses the serialized SlimSAM worker, unions its working-grid object
+SAM additionally uses the serialized selection worker (SlimSAM on computers, EdgeTAM on phones), unions its working-grid object
 masks, renders a transparent processing layer, and composites it over the original
 photo before drawing optional site dots and prompt rings.
 

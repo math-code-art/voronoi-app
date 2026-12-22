@@ -7,7 +7,7 @@
 //
 // The mask here is a PLACEHOLDER (a disc around the clicked point) so we can verify
 // the whole interaction + pipeline before wiring the model. PHASE 2 replaces the
-// placeholder with the real SlimSAM model (src/components/workers/sam.worker.js),
+// placeholder with the real model (src/components/workers/sam.worker.js),
 // which will emit the same kind of mask this pipeline already consumes.
 import PresetPicker from './PresetPicker.astro';
 import LensShell from './LensShell.astro';
@@ -106,7 +106,8 @@ const presets = [
   import { resultView } from '../lib/trace/exhibition-view.js';
   import { captureActiveComputation, registerLensTrace } from '../lib/trace/lens-bridge.js';
   import { acceptsSamResult } from '../lib/trace/engine.js';
-  import { createSamGuard, decideSamLoad, isPhone, samDownloadSize } from '../lib/sam-guard.js';
+  import { createSamGuard, decideSamLoad, isPhone } from '../lib/sam-guard.js';
+  import { SAM_MODELS, chooseSamModel } from '../lib/sam-models.js';
 
   const WORK_LONG = 440, MOS_LONG = 512;
   let chosenTarget=defaultAnalysisTarget(),chosenReason=typeof Worker==='undefined'?'worker-unavailable':'default',computationResolution;
@@ -138,11 +139,13 @@ const presets = [
     let worker = null, samReady = false, samEncoded = false, useSam = true, samMask = null;
     // When the model may load, and whether its last try probably crashed (src/lib/sam-guard.js).
     const guard = createSamGuard();
+    const coarsePointer = matchMedia('(pointer: coarse)').matches;
     const phone = isPhone({
-      coarsePointer: matchMedia('(pointer: coarse)').matches,
+      coarsePointer,
       screenWidth: screen.width, screenHeight: screen.height, deviceMemory: navigator.deviceMemory,
     });
-    const downloadSize = samDownloadSize(!!navigator.gpu);   // the same check the worker makes
+    const samModel = chooseSamModel({ webGpu: !!navigator.gpu, coarsePointer });
+    const downloadSize = SAM_MODELS[samModel].download;
     const loadingText = phone ? `Loading model (${downloadSize})…` : 'Loading model…';
     let requested = false;                          // a selection is waiting for the model
     let tryAnyway = false, modelFailed = false, modelWorked = false, hideTimer = 0;
@@ -397,9 +400,12 @@ const presets = [
       const el = document.getElementById('sam-filename');
       if (el && name) el.textContent = name;
       if (!useSam) return;
-      requested = !!worker;                // a loaded model selects the middle of the new photo by itself
+      // A model that has worked selects the middle of the new photo by itself. A phone that went
+      // to the background unloaded it; loading it again needs no new download.
+      requested = !!worker || modelWorked;
       if (samReady) postEncode();
       else if (worker) setStatus(loadingText);
+      else if (requested) ensureModelWorker();
       else restStatus();
     }
 
@@ -415,15 +421,14 @@ const presets = [
       if (worker || !useSam) return;
       if (decideSamLoad({ crashed: guard.crashed(), tryAnyway, phone, requested }) !== 'load') { if (!samStatus) restStatus(); return; }
       guard.begin();
-      // Spin up the SlimSAM worker (lazy — only once this tab is opened).
+      // Spin up the model's worker (lazy — only once this tab is opened).
       try { worker = new Worker(new URL('./workers/sam.worker.js', import.meta.url), { type: 'module' }); }
       catch { failModel(); return; }
       worker.onerror = event => { event.preventDefault(); failModel(); };
       worker.addEventListener('message', (e) => {
         const m = e.data;
         if (m.type === 'progress') {
-          const pct = m.total ? Math.round((m.loaded / m.total) * 100) : null;
-          setStatus(pct != null ? `${loadingText} ${pct}%` : loadingText);
+          setStatus(`${loadingText} ${m.percent}%`);
         } else if (m.type === 'ready') {
           samReady = true; guard.stop(); setStatus(''); postEncode();   // encoding leaves its own note
         } else if (m.type === 'encoded') {
@@ -449,7 +454,7 @@ const presets = [
           failModel();
         }
       });
-      worker.postMessage({ type: 'load' });
+      worker.postMessage({ type: 'load', model: samModel });
       setStatus(loadingText);
     }
     function suspendResources() {

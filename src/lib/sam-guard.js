@@ -1,4 +1,4 @@
-// Phone guard for the object-selection model (SlimSAM).
+// Phone guard for the object-selection model (src/lib/sam-models.js).
 //
 // Loading the model and encoding a photo can use more memory than a phone browser
 // tab is allowed. The system then ends the tab and no error reaches our code, so a
@@ -10,7 +10,7 @@
 
 // Holds nothing but "started". Rename the key when a lighter model ships, so devices
 // that crashed with this one get a fresh try.
-export const SAM_NOTE_KEY = 'vorolens-sam-note';
+export const SAM_NOTE_KEY = 'vorolens-sam-note-3';
 
 function defaultStorage() {
   try { return globalThis.localStorage ?? null; } catch { return null; }
@@ -28,8 +28,13 @@ export function createSamGuard(getStorage = defaultStorage) {
   const forget = () => { try { getStorage()?.removeItem(SAM_NOTE_KEY); } catch { /* nothing to clear */ } };
 
   return {
-    /** True until the model works once, if an earlier try probably crashed. */
-    crashed: () => crashed,
+    /** True until the model works once, if an earlier try probably crashed. After a quick
+     *  refresh, or with a second tab open, the note may belong to a page that is still alive
+     *  and clears it a moment later. A note that has gone was no crash. */
+    crashed() {
+      try { if (crashed && !trying && getStorage()?.getItem(SAM_NOTE_KEY) == null) crashed = false; } catch { /* keep what we know */ }
+      return crashed;
+    },
     /** The model is about to load or encode. */
     begin() {
       if (trying) return;
@@ -73,9 +78,4 @@ export function decideSamLoad({ crashed = false, tryAnyway = false, phone = fals
   if (crashed && !tryAnyway) return 'blocked';
   if (phone && !requested) return 'wait';
   return 'load';
-}
-
-/** Rounded download for the version the worker picks: full precision with WebGPU, 8-bit without. */
-export function samDownloadSize(hasWebGpu) {
-  return hasWebGpu ? 'about 40\u00a0MB' : 'about 14\u00a0MB';
 }

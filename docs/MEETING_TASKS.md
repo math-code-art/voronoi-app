@@ -29,9 +29,9 @@ email the address to Jiayin by **28 December**.
 | # | Item | Status | Notes |
 | --- | --- | --- | --- |
 | B6 | **Version 0.1.0, public and online** | todo | Setup, script and museum questions are ready to test ([MUSEUM_DEMO.md](MUSEUM_DEMO.md)). MIT license chosen, sample photos are public domain. Before opening the repo, both authors must agree, because their commit emails become public |
-| D1 | **Lloyd relaxation that follows the density** | built, in review | **Top priority.** Relax and Breathe now use the density-weighted center; Honeycomb stays even. Chenchen reviews the Tutorial text and math. See [the plan below](#d1-lloyd-relaxation-that-follows-the-density) |
+| D1 | **Lloyd relaxation that follows the density** | merged, review still open | **Top priority.** Relax and Breathe now use the density-weighted center; Honeycomb stays even. Chenchen reviews the Tutorial text and math. See [the plan below](#d1-lloyd-relaxation-that-follows-the-density) |
 | C1 | **New fonts, part one** | built, to test | Fraunces for titles and Atkinson Hyperlegible Next for reading, both served from our own site |
-| B2 | **SAM on phones, first step** | tested on a phone | Phones load the model on the first selection. After a probable crash, a message offers *Try anyway*. Winxon tried it on a phone on 21 December: SAM still crashed, and the message appeared afterward, as planned. The lighter model is still to come |
+| B2 | **SAM on phones, first step** | tested on a phone | Phones load the model on the first selection. After a probable crash, a message offers *Try anyway*. Winxon tried it on a phone on 21 December: SAM still crashed, and the message appeared afterward, as planned. The lighter model below replaces the one that crashed |
 | B1 | **Test on real phones, first check** | todo | One iPhone and one Android phone on the live address. Also check that the picture keeps moving during a slider drag |
 
 D5, D4, D3 and D2 below join 0.1.0 if there's time, in that order.
@@ -42,13 +42,13 @@ D5, D4, D3 and D2 below join 0.1.0 if there's time, in that order.
 | --- | --- | --- | --- | --- |
 | D2 | **Switch the main picture: Mosaic, Original, Density** | Winxon | built, to test | Beside Show points on both tabs. On the SAM tab, Density colors only the selected object. Download always saves the mosaic |
 | C6 | **Smoothing slider** | Winxon, Chenchen | todo | No longer optional. A Gaussian blur of the density, set by its standard deviation. Default 0, which is off. The density now spikes at edges and drops away suddenly. Build after D1, so the points and the relaxation use the same smoothed density |
-| B2 | **Lighter SAM on phones** | Winxon | todo | The current model (SlimSAM) is already small, but comes in lighter number formats: 21 or 14 MB instead of 40. Choose by what the device can handle, and measure the outline against the hummingbird mask. A smaller photo won't help, because the model pads every picture to 1024 × 1024 |
+| B2 | **Lighter SAM on phones** | Winxon | works on a phone, to merge | Moved up to 0.1.0. Phones run EdgeTAM, with a smaller runtime. The first try on Winxon's iPhone 13 Pro crashed after three selections, because the library's WebGPU runtime took gigabytes in Safari. With the plain one it holds up, even with fast repeated taps (21 December) |
 | D3 | **Say what each button does** | Winxon | built, to test | Appears after 1 second of hover, or at once on keyboard focus. Touch screens show the same text as a list in More controls |
 | D4 | **Move Download higher** | Winxon | built, to test | Now right under the picture. Phones open the share sheet, which needs the live HTTPS site to test |
 | D5 | **Stronger lines in the light background** | Winxon, Chenchen | done | Winxon chose option A, `rgb(166, 212, 243)`, for now. A darker blue would need a change to the small gray text |
 | D6 | **More natural Read Aloud voice** | Chenchen | waiting | An advisor mentioned an AI voice that sounds human, but the link never arrived. Ask on Slack. Check cost, license, privacy and whether it works offline before using it |
 | D9 | **New default photo** | Winxon | waiting | Winxon is looking for one. It needs a clear subject on a plain background, and permission to publish it. Recheck the default weights with it |
-| B1 | **Full phone tests** | Winxon, Chenchen | todo | iPhone and Android, Lens and Tutorial, both themes |
+| B1 | **Full phone tests** | Winxon, Chenchen | todo | iPhone and Android, Lens and Tutorial, both themes. Include SAM on an older iPhone, such as the iPhone 12 base model |
 | C1 | **Fonts, part two** | Winxon, Chenchen | todo | More presence for Tutorial headings, and bold key words |
 | C2 | **Tutorial progress bar** | Chenchen | todo | Make the line for completed steps slightly thicker |
 | C3 | **Shorter Tutorial wording** | Chenchen | todo | Tighten paragraphs, and bold the important words |
