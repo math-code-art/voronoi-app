@@ -64,6 +64,20 @@
 .vdemo__scale-bar { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--ucla-lightest-blue), var(--ucla-blue) 50%, var(--ucla-gold)); box-shadow: inset 0 0 0 1px var(--border-2); }
 .vdemo__scale-ticks { display: flex; justify-content: space-between; font: var(--text-xs)/1.3 var(--font-mono); color: var(--muted); }
 
+.vdemo__button-help { margin: var(--space-3) 0 0; font-size: var(--text-sm); line-height: 1.5; color: var(--muted); }
+.vdemo__button-help div + div { margin-top: var(--space-1); }
+.vdemo__button-help dt { display: inline; font-weight: 600; color: var(--text); }
+.vdemo__button-help dt::after { content: ': '; }
+.vdemo__button-help dd { display: inline; margin: 0; }
+/* With a mouse the same text appears on hover, so the list is only read by screen readers. */
+@media (hover: hover) { .vdemo__button-help { display: none; } }
+.button-hint {
+  position: fixed; z-index: 150; max-width: min(17rem, calc(100vw - 16px)); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control-border); border-radius: var(--radius-control); background: #17171c; color: var(--overlay-text);
+  font-size: var(--text-sm); line-height: 1.4; box-shadow: 0 4px 16px rgba(var(--shadow-rgb), 0.22);
+}
+.button-hint[hidden] { display: none; }
+
 .vdemo__hint { font-size: var(--text-sm); line-height: 1.6; color: var(--muted); margin: var(--space-3) 0 var(--space-4); }
 .vdemo__hint code { font-family: var(--font-mono); }
 .vdemo__hint em { font-style: normal; font-weight: 600; color: var(--text); }

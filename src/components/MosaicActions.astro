@@ -1,0 +1,24 @@
+---
+// Grow, Relax, Breathe and Resample, with a written explanation of each. The list is visible on
+// touch screens, which have no hover; on computers src/lib/button-hints.js shows the same text.
+import { BUTTON_HINTS } from '../lib/button-hints.js';
+interface Props { prefix: string }
+const { prefix } = Astro.props;
+const actions = ['grow', 'relax', 'breathe', 'resample'] as const;
+---
+<div class="vdemo__buttons">
+  {actions.map(id => (
+    <button type="button" class="btn btn--secondary" id={`${prefix}-${id}`} aria-pressed={id === 'breathe' ? 'false' : undefined}
+      aria-describedby={`${prefix}-help-${id}`} data-hint={BUTTON_HINTS[id][1]}>{BUTTON_HINTS[id][0]}</button>
+  ))}
+</div>
+<dl class="vdemo__button-help">
+  {Object.entries(BUTTON_HINTS).map(([id, [name, text]]) => (
+    <div><dt>{name}</dt><dd id={`${prefix}-help-${id}`}>{text}</dd></div>
+  ))}
+</dl>
+
+<script>
+  import { installButtonHints } from '../lib/button-hints.js';
+  installButtonHints();   // once per page load; both tabs share it
+</script>

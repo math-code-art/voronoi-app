@@ -5,11 +5,13 @@
 import PresetPicker from './PresetPicker.astro';
 import LensShell from './LensShell.astro';
 import Stage from './Stage.astro';
+import MosaicActions from './MosaicActions.astro';
+import { BUTTON_HINTS } from '../lib/button-hints.js';
 ---
 
 <LensShell prefix="vdemo">
   <Stage slot="stage" prefix="vdemo" label="Resulting Voronoi mosaic" caption="Voronoi mosaic">
-    <button slot="options" type="button" class="btn btn--secondary" id="vdemo-showpts" aria-pressed="false">Show points</button>
+    <button slot="options" type="button" class="btn btn--secondary" id="vdemo-showpts" aria-pressed="false" aria-describedby="vdemo-help-points" data-hint={BUTTON_HINTS.points[1]}>Show points</button>
     <button slot="options" type="button" class="btn btn--primary" id="vdemo-download" data-tour="download">Download</button>
   </Stage>
 
@@ -48,11 +50,8 @@ import Stage from './Stage.astro';
       <label class="vdemo__hint" for="vdemo-detail">Measurement detail</label>
       <select id="vdemo-detail" aria-describedby="vdemo-detail-note"><option value="440">Detailed · 440</option><option value="220">Lighter · 220</option></select>
       <p class="vdemo__hint" id="vdemo-detail-note" role="status">Changing detail creates a new result. Lighter uses less memory. Small images keep their native detail.</p>
+      <MosaicActions prefix="vdemo" />
       <div class="vdemo__buttons">
-        <button type="button" class="btn btn--secondary" id="vdemo-grow">Grow</button>
-        <button type="button" class="btn btn--secondary" id="vdemo-relax">Relax &times;1</button>
-        <button type="button" class="btn btn--secondary" id="vdemo-breathe" aria-pressed="false">Breathe</button>
-        <button type="button" class="btn btn--secondary" id="vdemo-resample">Resample</button>
         <button type="button" class="btn btn--secondary" id="vdemo-views" aria-pressed="false" aria-controls="vdemo-viewpanel">Original and density</button>
       </div>
       <div class="vdemo__views" id="vdemo-viewpanel" hidden>
@@ -71,8 +70,7 @@ import Stage from './Stage.astro';
       </div>
       <p class="vdemo__hint">
         Turn <code>w_b</code> up to chase dark regions, <code>w_e</code> up to chase edges.
-        <em>Relax</em> moves every seed to the center of its cell; <em>Breathe</em> keeps relaxing until
-        the mosaic settles &mdash; watch it drift from photo toward honeycomb.
+        As the mosaic relaxes, watch it drift from photo toward honeycomb.
       </p>
         <p class="vdemo__method">
           Demonstration of the usage of linearized-luminance + Sobel density,

@@ -12,6 +12,8 @@
 import PresetPicker from './PresetPicker.astro';
 import LensShell from './LensShell.astro';
 import Stage from './Stage.astro';
+import MosaicActions from './MosaicActions.astro';
+import { BUTTON_HINTS } from '../lib/button-hints.js';
 import PhotoRail from './PhotoRail.astro';
 
 const presets = [
@@ -22,7 +24,7 @@ const presets = [
 ---
 <LensShell prefix="sam">
   <Stage slot="stage" prefix="sam" label="Segmented Voronoi mosaic — click to place the segmentation prompt" caption="Tap an object to turn it into a mosaic">
-    <button slot="options" type="button" class="btn btn--secondary" id="sam-showpts" aria-pressed="false">Show points</button>
+    <button slot="options" type="button" class="btn btn--secondary" id="sam-showpts" aria-pressed="false" aria-describedby="sam-help-points" data-hint={BUTTON_HINTS.points[1]}>Show points</button>
     <button slot="options" type="button" class="btn btn--secondary" id="sam-try" aria-describedby="sam-status" hidden>Try anyway</button>
     <button slot="options" type="button" class="btn btn--primary" id="sam-download" data-tour="download">Download</button>
     <div id="sam-status" class="sam__status" hidden></div>
@@ -75,12 +77,7 @@ const presets = [
       <label class="vdemo__hint" for="sam-detail">Measurement detail</label>
       <select id="sam-detail" aria-describedby="sam-detail-note"><option value="440">Detailed · 440</option><option value="220">Lighter · 220</option></select>
       <p class="vdemo__hint" id="sam-detail-note" role="status">Changing detail creates a new result. Lighter uses less memory. Small images keep their native detail.</p>
-      <div class="vdemo__buttons">
-        <button type="button" class="btn btn--secondary" id="sam-grow">Grow</button>
-        <button type="button" class="btn btn--secondary" id="sam-relax">Relax &times;1</button>
-        <button type="button" class="btn btn--secondary" id="sam-breathe" aria-pressed="false">Breathe</button>
-        <button type="button" class="btn btn--secondary" id="sam-resample">Resample</button>
-      </div>
+      <MosaicActions prefix="sam" />
       <p class="vdemo__hint">
         Click an object to mosaic it; clicking another switches to that one. Turn on
         <em>Select multiple</em> to mosaic several objects at once. <em>Clear selection</em> starts over.
