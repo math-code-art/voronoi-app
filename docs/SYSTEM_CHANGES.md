@@ -7,6 +7,30 @@ wasn't measured.
 
 ---
 
+## December 2026: SAM asks before it risks a crash
+
+Item B2, first step.
+
+### Before
+
+The model loaded as soon as the SAM tab opened. On phones the browser could run out of memory and reload, with no explanation, and do the same again on the next visit. When the model failed normally, visitors read "Model unavailable — using placeholder".
+
+### What changed
+
+`sam-guard.js` leaves a small note in browser storage while the model works. If the note is still there on the next visit, the last try probably crashed, so the model waits for *Try anyway*. Phones load the model on the first selection and show the download size first. Failure messages use plain words and say what still works. Computers load it as before.
+
+### Results
+
+Checked in a desktop browser imitating a phone, with a simulated crash.
+
+On a real phone (21 December), SAM still crashed, and the message appeared on the next visit as planned.
+
+### Not measured
+
+Which phones can run it. The model is unchanged, so it can still crash once.
+
+---
+
 ## December 2026: New fonts, self-hosted
 
 Item C1, part one. Chosen from `docs/qa/typography/specimen.html` (option A).
