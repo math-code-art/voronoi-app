@@ -1,5 +1,5 @@
 import {recordedTriangleCount} from './geometry-inspection.js';
-import {siteMovement} from './sampling-inspection.js';
+import {siteMovement,relaxationStyle,moveWeighting,shownMove} from './sampling-inspection.js';
 export function contentFacts(t){
  const positive=t.density.find(v=>v>0),uniform=t.density.every(v=>v===0||v===positive);
  return {empty:!!t.selection&&!t.selection.mask.some(Boolean),uniform,triangles:recordedTriangleCount(t),style:t.style.effective??{},markers:!!t.overlays?.points||!!t.overlays?.prompts?.length};
@@ -7,7 +7,7 @@ export function contentFacts(t){
 // Educational statements are derived from applied settings and captured execution.
 // Source references and runtime identities belong to the audit/developer inspection.
 export function stepMath(t,id,feature='luminance'){
- const f=contentFacts(t),{brightnessWeight:wb,edgeWeight:we,seedCount:N,activeSeedCount:n}=t.parameters,s=f.style,relaxed=siteMovement(t).moved>0;
+ const f=contentFacts(t),{brightnessWeight:wb,edgeWeight:we,seedCount:N,activeSeedCount:n}=t.parameters,s=f.style,relaxed=siteMovement(t).moved>0,settled=relaxationStyle(t);
  const item=(what,how,equations,why)=>({what,how,equations,why});
  if(id==='original')return item(
   'Lens begins with an image made of red, green and blue pixel values. The picture above is the background used for your result.',
@@ -35,7 +35,11 @@ export function stepMath(t,id,feature='luminance'){
    'The map uses the intervals between those stored totals. Fᵢ is the running total at pixel i; before the first pixel use 0, and for the last search pixel use 1 to include any rounding remainder.'],
   [f.empty?'Empty-mask fallback: ρᵢ = 1 for every image pixel':'ρᵢ = max(10⁻⁶, wᵦ(1 − Lᵢ) + wₑ Eᵢ)','Ideal model: Pᵢ = ρᵢ / Σⱼρⱼ','Map: Pᵢ = min(1, Fᵢ) − min(1, Fᵢ₋₁)'],
   ['Gold indicates a higher chance per location, not a larger total for a whole colored area. Positive chances range from pale blue through blue to gold; gray has a zero interval. One full-image maximum sets the color scale, including in a closer view.',
-   `${relaxed?'Relax moved the points after this first placement, toward the unweighted middle of each region, so your final points are spread more evenly than this map alone would give. ':''}There is no separate uniform/background share. Computer rounding can erase tiny intervals or leave a remainder at the final pixel. An exact random value of zero can also select a zero-chance first pixel. These are limitations of the existing sampler.`]);
+   `${relaxed?{
+     even:'Relax moved the points after this first placement, toward the unweighted middle of each region, so your final points are spread more evenly than this map alone would give. ',
+     density:'Relax moved the points after this first placement, toward the density-weighted center of each region, so your final points follow the density more softly than this map alone would give. ',
+     mixed:'Relax moved the points after this first placement. Some moves used the unweighted middle of each region and others its density-weighted center, so your final points follow the density more softly than this map alone would give. ',
+    }[settled]:''}There is no separate uniform/background share. Computer rounding can erase tiny intervals or leave a remainder at the final pixel. An exact random value of zero can also select a zero-chance first pixel. These are limitations of the existing sampler.`]);
  if(id==='sites')return item(
   `The dots are the ${n} points in your Lens result, at their current positions.${t.sampledSites?` They began as ${t.sampledSites.x.length} points placed using the previous map${relaxed?'; Relax has since moved them, and Where they started shows the first placement':''}.`:' Their first placement is unavailable in this saved picture.'}`,
   ['For each point, one random value chooses a pixel from the running totals. Two further values place it horizontally and vertically within that pixel.',
@@ -44,19 +48,23 @@ export function stepMath(t,id,feature='luminance'){
   ['Expected points in an area = N × P(area)'],
   ['N is the number of initial choices and P(area) is the sum of their location chances, including the within-pixel placement. The formula describes an average over repeated placements, not a promised count.',
    'The equal-space table ranks every positive-density location by chance before counting points. Both groups cover exactly half of that area; a middle pixel, if needed, is split left/right. The groups may be scattered and can both include blue. Rounded coordinates can land on a boundary; the picture keeps them unchanged.']);
- if(id==='lloyd')return item(
-  'A Lloyd move finds an average location within each point’s region. The lines show one calculated move; the dots are the positions used for this picture.',
-  ['On the measuring grid, each included integer position (x, y) is assigned to its nearest point. The average of these positions is the destination; this average is not weighted by the sampling density.',
-   'In the formula, m is the number of positions owned by a point; Σx and Σy add their horizontal and vertical positions. An empty region keeps its point. For selected areas, a search of nearby square rings tries to bring an outside destination back inside; it is bounded and can fail.',
+ if(id==='lloyd'){
+  // The text describes the move whose lines are drawn; older moves may have used the other average.
+  const weighted=moveWeighting(shownMove(t))==='density';
+  return item(
+  `A Lloyd move finds ${weighted?'a weighted average':'an average'} location within each point’s region. The lines show one calculated move; the dots are the positions used for this picture.`,
+  [weighted?'On the measuring grid, each included integer position (x, y) is assigned to its nearest point. The destination is the average of these positions weighted by the sampling density, so places with more density pull harder.':'On the measuring grid, each included integer position (x, y) is assigned to its nearest point. The average of these positions is the destination; this average is not weighted by the sampling density.',
+   `${weighted?'In the formula, ρ is the density at a position, the same one behind the chances map. Σρ adds the densities a point owns; Σρx and Σρy add each horizontal and vertical position multiplied by its density.':'In the formula, m is the number of positions owned by a point; Σx and Σy add their horizontal and vertical positions.'} An empty region keeps its point. For selected areas, a search of nearby square rings tries to bring an outside destination back inside; it is bounded and can fail.`,
    'The animation interpolates toward each destination. Lines join the before-position to that calculated destination; they are not a recorded motion path.'],
-  ['destination = (Σx / m, Σy / m), when m > 0'],
-  [`${t.relaxation.count} complete move${t.relaxation.count===1?' has':'s have'} been recorded${t.relaxation.pending?'; a destination set also remains for an unfinished move':''}. ${t.relaxation.pending?'This picture may be between its before-position and destination.':'The lines show the most recent retained move.'}`, 'Repeated moves can make spacing more even. Because the averages are unweighted, they need not preserve the initial image-guided point density.']);
+  [weighted?'destination = (Σρx / Σρ, Σρy / Σρ), when Σρ > 0':'destination = (Σx / m, Σy / m), when m > 0'],
+  [`${t.relaxation.count} complete move${t.relaxation.count===1?' has':'s have'} been recorded${t.relaxation.pending?'; a destination set also remains for an unfinished move':''}. ${t.relaxation.pending?'This picture may be between its before-position and destination.':'The lines show the most recent retained move.'}`, weighted?(f.uniform?'Every available place has the same density with these settings, so this weighted average equals the plain one. Repeated moves can make spacing more even.':'Repeated moves smooth the spacing while denser places stay more crowded. The points follow the density more softly than the first placement did: with many points, a smooth density and enough moves, crowding approaches roughly the square root of the density.'):'Repeated moves can make spacing more even. Because the averages are unweighted, they need not preserve the initial image-guided point density.']);
+ }
  if(id==='ownership')return item(
   'Each included place is assigned to its nearest point. Borders separate these Voronoi regions.',
   ['For a point at (a, b) and a place at (x, y), squared straight-line (Euclidean) distance is given below. The nearest-point search minimizes that value; an exact tie can belong to either point.',
    'Output pixel centers are mapped into the measuring grid before this comparison. A mask excludes unselected output pixels. Color is read at each point while the lookup for these regions is built.'],
   ['d² = (x − a)² + (y − b)²'],
-  [f.triangles?'Low-poly fills these base regions first. Triangles cover parts inside the outline of the point set; the base regions remain elsewhere.': 'The boundaries are between the recorded pixel assignments. They show the actual regions, including their pixel-sized steps.', 'Density guides where initial points are chosen; it does not change the distance rule.']);
+  [f.triangles?'Low-poly fills these base regions first. Triangles cover parts inside the outline of the point set; the base regions remain elsewhere.': 'The boundaries are between the recorded pixel assignments. They show the actual regions, including their pixel-sized steps.', relaxed&&settled!=='even'?'Density guides where initial points are chosen and how Relax moves them; it does not change the distance rule.':'Density guides where initial points are chosen; it does not change the distance rule.']);
  if(id==='colors'){
   const how=['Each point k reads one red, green and blue color from the measuring image at its current position, rounded down and kept within the image. It does not average the whole region.'];
   const eq=['Cₖ = image(floor(xₖ), floor(yₖ))'];

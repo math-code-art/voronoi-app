@@ -10,6 +10,7 @@ const equations = new Map([
   ['Map: Pᵢ = min(1, Fᵢ) − min(1, Fᵢ₋₁)', 'The map uses the difference between consecutive recorded cumulative totals, each capped at one. This is the current total F at pixel i, capped at one, minus the previous total, capped at one.'],
   ['Expected points in an area = N × P(area)', 'The expected number of points in an area is the number of initial choices N multiplied by the total probability of that area.'],
   ['destination = (Σx / m, Σy / m), when m > 0', 'For a cell owning m grid pixels, with m greater than zero, the destination is the mean x coordinate and the mean y coordinate of those pixels.'],
+  ['destination = (Σρx / Σρ, Σρy / Σρ), when Σρ > 0', 'For a cell whose densities rho add up to more than zero, the destination is a weighted average. For the x coordinate, multiply the x coordinate of each pixel by its density, add the results, and divide by the sum of the densities. Do the same for the y coordinate.'],
   ['d² = (x − a)² + (y − b)²', 'Squared distance is x minus a, squared, plus y minus b, squared. Compare a pixel at x, y with a site at a, b.'],
   ['Cₖ = image(floor(xₖ), floor(yₖ))', 'The base color of site k is the image color at its x and y coordinates, each rounded down to an integer pixel coordinate.'],
   ['l = 0.299 R + 0.587 G + 0.114 B', 'The color brightness reference, lowercase l, is 0.299 times red plus 0.587 times green plus 0.114 times blue.'],
@@ -29,6 +30,7 @@ export function equationSpeech(expression) {
 export function spokenProse(value) {
   return String(value || '').replace(/Rₗ/g, 'linear red').replace(/Gₗ/g, 'linear green').replace(/Bₗ/g, 'linear blue')
     .replace(/Gₓ/g, 'horizontal gradient').replace(/Gᵧ/g, 'vertical gradient')
+    .replace(/Σρx/g, 'sum of density times x').replace(/Σρy/g, 'sum of density times y').replace(/Σρ/g, 'sum of densities')
     .replace(/Σx/g, 'sum of x coordinates').replace(/Σy/g, 'sum of y coordinates')
     .replace(/P\(area\)/g, 'probability of the area').replace(/1 − L/g, 'one minus luminance')
     .replace(/wᵦ|w_b/g, 'brightness weight').replace(/wₑ|w_e/g, 'edge weight')

@@ -1,5 +1,6 @@
 // Animated views of the mosaic: Grow (seeds appear coarse-to-fine), Relax (seeds glide to
-// their centroids) and Breathe (relax repeatedly until the mosaic settles).
+// their cells' centroids, weighted by the density unless the style relaxes evenly) and Breathe
+// (relax repeatedly until the mosaic settles).
 // `draw(moving)` is the caller's render; `moving` is true on in-between frames so the
 // caller can render cheaply, and false on the final frame.
 import { reducedMotion } from './motion-preference.js';
@@ -75,7 +76,7 @@ export function createMotion(mosaic, draw, { onBreatheChange } = {}) {
     const fromX = s.seedX.slice(0, n), fromY = s.seedY.slice(0, n);
     const to = mosaic.relaxTargets();
     const shift = meanShift(fromX, fromY, to.x, to.y, n);
-    mosaic.trace?.beginRelax(fromX, fromY, to);
+    mosaic.trace?.beginRelax(fromX, fromY, to, s.acc.weighting);
     run(RELAX_MS, (e) => {
       for (let k = 0; k < n; k++) {
         s.seedX[k] = fromX[k] + (to.x[k] - fromX[k]) * e;

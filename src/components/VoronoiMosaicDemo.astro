@@ -46,14 +46,15 @@ import { BUTTON_HINTS } from '../lib/button-hints.js';
           <output for="vdemo-n" id="vdemo-nv">500</output>
         </label>
       </div>
-      <p id="vdemo-parameter-help" class="vdemo__hint">Weights range from 0 to 1 and guide initial point placement; the point count ranges from 100 to 1200. Arrow keys adjust the focused slider. Changing a value updates the mosaic.</p>
+      <p id="vdemo-parameter-help" class="vdemo__hint">Weights range from 0 to 1. They guide where points are placed and, in every style but Honeycomb, how they relax. The point count ranges from 100 to 1200. Arrow keys adjust the focused slider. Changing a value updates the mosaic.</p>
       <label class="vdemo__hint" for="vdemo-detail">Measurement detail</label>
       <select id="vdemo-detail" aria-describedby="vdemo-detail-note"><option value="440">Detailed · 440</option><option value="220">Lighter · 220</option></select>
       <p class="vdemo__hint" id="vdemo-detail-note" role="status">Changing detail creates a new result. Lighter uses less memory. Small images keep their native detail.</p>
       <MosaicActions prefix="vdemo" />
       <p class="vdemo__hint">
         Turn <code>w_b</code> up to chase dark regions, <code>w_e</code> up to chase edges.
-        As the mosaic relaxes, watch it drift from photo toward honeycomb.
+        As the mosaic relaxes, the areas those settings favor keep smaller cells. Honeycomb is
+        different: its cells even out, like a beehive.
       </p>
         <p class="vdemo__method">
           Demonstration of the usage of linearized-luminance + Sobel density,

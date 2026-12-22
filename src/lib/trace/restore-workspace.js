@@ -2,10 +2,16 @@ import { presetById } from '../presets.js';
 import { buildGrid } from '../voronoi/index.js';
 import { validateTrace } from './recovery-record.js';
 // Rehydrate already-computed arrays. No feature calculation, sampling, Lloyd or rendering.
+// Honeycomb results saved before density-weighted relaxation have no `relax` setting. Without it,
+// relaxing one again would follow the density instead of evening out.
+function restoredStyle({id,effective}){
+  const style=structuredClone(effective),relax=presetById(id).style?.relax;
+  return style&&relax&&!style.relax?{...style,relax}:style;
+}
 export function restoreMosaic(mosaic,t){
   if(!validateTrace(t))throw new Error('invalid-workspace');
   const s=mosaic.s,copy=a=>a?.slice()??null;
-  Object.assign(s,{W:t.source.width,H:t.source.height,npx:t.source.width*t.source.height,rgba:copy(t.source.rgba),lum:copy(t.features.luminance),edge:copy(t.features.edges),dens:copy(t.density),cdf:copy(t.cdf),mask:copy(t.selection?.mask),wb:t.parameters.brightnessWeight,we:t.parameters.edgeWeight,style:structuredClone(t.style.effective),n:t.parameters.seedCount,seedX:copy(t.sites.x),seedY:copy(t.sites.y),colors:copy(t.colors.source),label:new Int32Array(t.source.width*t.source.height),acc:null});
+  Object.assign(s,{W:t.source.width,H:t.source.height,npx:t.source.width*t.source.height,rgba:copy(t.source.rgba),lum:copy(t.features.luminance),edge:copy(t.features.edges),dens:copy(t.density),cdf:copy(t.cdf),mask:copy(t.selection?.mask),wb:t.parameters.brightnessWeight,we:t.parameters.edgeWeight,style:restoredStyle(t.style),n:t.parameters.seedCount,seedX:copy(t.sites.x),seedY:copy(t.sites.y),colors:copy(t.colors.source),label:new Int32Array(t.source.width*t.source.height),acc:null});
   s.grid=buildGrid(s.seedX,s.seedY,t.parameters.activeSeedCount,s.W,s.H);
   Object.assign(mosaic.trace,{sourceId:t.source.id,runId:t.runId,realizationId:t.realizationId,renderRevision:Number(t.frameId.slice(t.frameId.lastIndexOf(':')+1)),densityWeights:{wb:s.wb,we:s.we},lastRender:{runId:t.runId,style:structuredClone(s.style)},sampledSites:structuredClone(t.sampledSites),artifacts:{width:t.final.width,height:t.final.height,labels:copy(t.geometry.labels),colors:copy(t.colors.styled),triangles:copy(t.geometry.triangles),trianglePoints:copy(t.geometry.trianglePoints)},iterations:structuredClone(t.relaxation.iterations),iterationCount:t.relaxation.count,pendingIteration:structuredClone(t.relaxation.pending),animation:{...t.animation,paused:true}});
 }

@@ -37,7 +37,7 @@ Do this again at the museum if the window was closed, because a private window f
 | 0:00 | Show the opening screen for a few seconds. Press **Start** | "This is a Voronoi pattern. Each cell is the area closest to one point. You see it on giraffes, leaves and honeycomb." |
 | 0:20 | Let the mosaic grow. Skip the tour if it opens | "The computer placed 500 points on this photo. There are more where there's more detail, so the bird gets smaller cells." |
 | 0:45 | Choose **Stained glass**, then **Low-poly** | "It's the same idea each time, drawn in a different way." |
-| 1:05 | Go back to **Mosaic**. Open **More controls** and press **Relax ×1** three times | "Each press moves every point to the center of its cell. The cells slowly become more even." |
+| 1:05 | Go back to **Mosaic**. Open **More controls** and press **Relax ×1** three times | "Each press moves every point toward the center of its cell. Detailed areas pull harder, so the bird keeps its small cells." |
 | 1:25 | Choose **Density** under the picture and drag **Edge weight** down, then up. Go back to **Mosaic** | "This map shows where the computer wants more points. Gold gets more, pale blue gets fewer." |
 | 1:50 | Open **Segment Anything (SAM)**. Choose the third sample and tap the hummingbird | "Now only the bird becomes a mosaic. The picture never leaves this laptop." |
 | 2:20 | Open **Tutorial**. Press **Next** two or three times | "This shows how the mosaic you just made was built, one step at a time." |

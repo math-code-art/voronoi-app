@@ -78,7 +78,7 @@ Points adds a compact two-row table outside Explore the math, headed **For the s
 Not implemented:
 
 - More deliberate detail concentration would require evaluating the **effective distributions** of darkness and edge fields, rather than assuming coefficient 0.20 means 20% of points are allocated to edges. Candidate experiments include feature recalibration, an explicitly controlled edge allocation or adaptive/uniform mixture, and weighted stratified sampling. Each changes the actual distribution/artistic outcome and needs Lens-team evaluation.
-- Maintaining initial density during later settling would require density-weighted Lloyd or another density-aware optimization; current Lloyd is unweighted.
+- Maintaining initial density during later settling would require density-weighted Lloyd or another density-aware optimization. *Done in December 2026: every style except Honeycomb now uses density-weighted Lloyd. See [SYSTEM_CHANGES.md](SYSTEM_CHANGES.md).*
 - Correct endpoint conventions, higher-precision CDF accumulation/normalization, mask-safe rounding-tail handling and coordinate-boundary treatment require sampler changes and separate mathematical validation.
 
 No Lens mathematics, presets, parameter mappings, SAM behavior, theme, compositing, motion or final-output logic was changed here.

@@ -23,6 +23,17 @@ export function siteMovement(t) {
   const summarize=a=>({mean:a.reduce((x,y)=>x+y,0)/(a.length||1),median:median(a),max:a.reduce((x,y)=>Math.max(x,y),0)});
   return {available:true,moved,compared:count,countDifferent:a.x.length!==n,working:summarize(working),output:summarize(output)};
 }
+// Which average a recorded move used. Moves saved before density weighting have no field: those were even.
+export const moveWeighting=move=>move?.weighting==='density'?'density':'even';
+export const shownMove=t=>t.relaxation.pending||t.relaxation.iterations?.at(-1)||null;
+// How the recorded moves, taken together, treated the density: 'density', 'even', or 'mixed' when an
+// older saved result was relaxed again. Equal density everywhere is the plain average, so that is 'even'.
+export function relaxationStyle(t){
+  const moves=[...(t.relaxation.iterations??[]),...(t.relaxation.pending?[t.relaxation.pending]:[])];
+  const kinds=new Set(moves.map(moveWeighting)),positive=t.density.find(v=>v>0);
+  if(!kinds.has('density')||t.density.every(v=>v===0||v===positive))return 'even';
+  return kinds.size>1?'mixed':'density';
+}
 // Points-step views: 'lens' = the current Lens points (as Show points draws them),
 // 'start' = the first draw with lines to where each point is now. Older saved
 // names stay readable: 'rendered' was the current points; 'sampled'/'chosen'/'combined'

@@ -14,8 +14,9 @@ The first public version. It grew out of the demo on the
 - Detailed areas get more, smaller cells. The starting settings were changed so this is easy to
   see on the default photo.
 - Five styles: Mosaic, Stained glass, Tiles, Low-poly and Honeycomb.
-- Grow builds the mosaic from a few cells to many. Relax moves each point to the center of its
+- Grow builds the mosaic from a few cells to many. Relax moves each point toward the center of its
   cell once. Breathe keeps going until the cells settle.
+- Relaxing follows the picture: detailed areas keep more points. Honeycomb evens out on purpose.
 - Sliders for brightness, edges and the number of points. The picture changes while you drag.
 - Switch the picture between Mosaic, Original and Density, a map of where points are likely to land. It
   changes while you drag a slider. Show the points on any of them.

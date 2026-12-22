@@ -40,6 +40,43 @@ The share sheet on a real phone (it only works over HTTPS), and how fast Density
 
 ---
 
+## December 2026: Relaxing follows the picture
+
+Item D1. The advisors asked for the standard density-weighted Lloyd step (equation 10 of [VoroPlex](https://arxiv.org/abs/2611.33829)).
+
+### Before
+
+Relax and Breathe moved each point to the plain average of its cell. Every step spread the points more evenly, so the subject faded into the background.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Cell center (`lloyd.js`) | `Σx / m` | `Σρx / Σρ`, using the same density as the first sampling |
+| Honeycomb | Evens out | Still evens out, set by `relax: 'even'` on its style |
+| Saved results | No record of the method | Each move records `density` or `even`. A move without a record is `even`, so old results keep their correct explanation |
+| Tutorial | Said the average was not weighted | Explains the method that was used, on screen and in Read Aloud |
+
+### Results
+
+Points on the bird compared with the background, by area. Mean of 5 runs, 60 steps:
+
+| Style | Start | Old | New |
+| --- | ---: | ---: | ---: |
+| Mosaic | 2.28 | 1.02 | 1.90 |
+| Stained glass | 2.30 | 0.90 | 1.92 |
+| Tiles | 1.56 | 0.89 | 1.53 |
+| Low-poly | 5.09 | 0.87 | 4.41 |
+| Honeycomb | 1.36 | 0.97 | 0.97 |
+
+Reproduce with `node docs/qa/adaptive/measure.mjs --relaxed`. On the paper's own two-peak density, counts near the peaks come within 14% of the predicted `√ρ` after 200 steps. After 60 steps they are still up to 27% above it, because the points are still moving.
+
+### Not measured
+
+Phones, and how long Breathe takes in real time. Most full-photo runs stop at or near the 60-step limit.
+
+---
+
 ## December 2026: SAM asks before it risks a crash
 
 Item B2, first step.

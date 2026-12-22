@@ -2,7 +2,7 @@
 // More controls on touch screens both come from here. Screen readers get the list through aria-describedby.
 export const BUTTON_HINTS = {
   grow: ['Grow', 'Build the mosaic again, from a few cells to many.'],
-  relax: ['Relax ×1', 'Move each point to the center of its cell once.'],
+  relax: ['Relax ×1', 'Move each point toward the center of its cell once. Detailed areas pull harder, except in Honeycomb.'],
   breathe: ['Breathe', 'Keep relaxing until the cells settle.'],
   resample: ['Resample', 'Drop a fresh set of points using the same density.'],
   points: ['Show points', 'Show the point behind each cell.'],

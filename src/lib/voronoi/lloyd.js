@@ -2,25 +2,27 @@ import { nearestSeed } from './partition.js';
 
 // Label every (masked) working-grid pixel with its nearest seed and accumulate each
 // cell's centroid sums. With a mask, centroids are of each cell's masked part.
-export function assignLabels(grid, W, H, mask, label) {
+// `weight` (one value per pixel) makes them weighted centroids, sum(w * x) / sum(w): equation 10 of
+// arXiv 2611.33829 with w = density, where the pixel sum is the quadrature. Null counts every pixel once.
+export function assignLabels(grid, W, H, mask, label, weight = null) {
   const n = grid.next.length;
-  const sumX = new Float64Array(n), sumY = new Float64Array(n), cnt = new Int32Array(n);
+  const sumX = new Float64Array(n), sumY = new Float64Array(n), mass = new Float64Array(n), cnt = new Int32Array(n);
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = y * W + x;
       if (mask && !mask[i]) continue;
-      const k = nearestSeed(grid, x, y);
-      label[i] = k; sumX[k] += x; sumY[k] += y; cnt[k]++;
+      const k = nearestSeed(grid, x, y), w = weight ? weight[i] : 1;
+      label[i] = k; sumX[k] += w * x; sumY[k] += w * y; mass[k] += w; cnt[k]++;
     }
   }
-  return { sumX, sumY, cnt };
+  return { sumX, sumY, mass, cnt };
 }
 
-// One Lloyd step's destinations: each seed's cell centroid. Seeds whose cell is empty stay put.
+// One Lloyd step's destinations: each seed's cell centroid. Seeds whose cell is empty (or weighs nothing) stay put.
 export function centroids(seedX, seedY, acc) {
   const n = acc.cnt.length;
   const x = Float32Array.from(seedX.subarray(0, n)), y = Float32Array.from(seedY.subarray(0, n));
-  for (let k = 0; k < n; k++) { if (acc.cnt[k] > 0) { x[k] = acc.sumX[k] / acc.cnt[k]; y[k] = acc.sumY[k] / acc.cnt[k]; } }
+  for (let k = 0; k < n; k++) { if (acc.mass[k] > 0) { x[k] = acc.sumX[k] / acc.mass[k]; y[k] = acc.sumY[k] / acc.mass[k]; } }
   return { x, y };
 }
 

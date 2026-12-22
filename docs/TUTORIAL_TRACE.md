@@ -105,7 +105,7 @@ iterations, nor model embeddings/logits visualization.
 | Brightness / edge weight | Updates density/CDF and resamples; raw source features stay unchanged |
 | Points N / Resample | Creates a new actual realization; no independent Tutorial draw |
 | Grow | Renders the same sampled prefix at increasing active N |
-| Relax / Breathe | Moves the same sites toward actual unweighted centroids; retains real targets/history |
+| Relax / Breathe | Moves the same sites toward the actual centroids, weighted by the density (unweighted in Honeycomb and in results saved before December 2026); retains real targets/history |
 | Show points | Changes the final overlay without resampling |
 | SAM click / multiple / clear | Uses actual placeholder or predicted mask/union/empty selection, then recomputes the masked result |
 

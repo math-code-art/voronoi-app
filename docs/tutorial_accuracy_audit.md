@@ -4,6 +4,8 @@ Date: **2026-11-06 (America/Chicago)**. Branch: `feat/learn-tutorial`.
 
 This is a source audit plus an implemented content refinement. Lens algorithms, parameter mappings, SAM worker, motion, compositing and theme files are unchanged from the pre-task SHA-256 baseline. No commit, push, merge or deployment was performed. The existing `/learn` compatibility redirect was not replaced with an obsolete Learn page.
 
+> **Update, December 2026:** Lloyd relaxation is now weighted by the density in every style except Honeycomb, so the statements below that call it unweighted describe the older version. See [SYSTEM_CHANGES.md](SYSTEM_CHANGES.md).
+
 ## Review scope and results
 
 **307 reviewed content units** cover step titles, primary explanations, takeaways, detailed mathematical claims, formulas, captions, charts/axes, controls/accessibility labels, dynamic inspection/count branches and recovery/status messages. A unit can be a sentence, a formula, a label, or an explicitly quoted conditional template family; these are not 307 independent mathematical theorems. Repeated identical text is grouped with its applicable paths.

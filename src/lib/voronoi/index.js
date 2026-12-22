@@ -58,7 +58,13 @@ export function createMosaic({ trace: observe = true } = {}) {
     },
 
     // Per-pixel labels + centroid sums for the current partition (needed before relaxTargets).
-    assign() { s.acc = assignLabels(s.grid, s.W, s.H, s.mask, s.label); },
+    // Relaxing follows the density, so detailed areas keep their smaller cells, unless the style
+    // asks for even cells (Honeycomb).
+    assign() {
+      const even = s.style?.relax === 'even';
+      s.acc = assignLabels(s.grid, s.W, s.H, s.mask, s.label, even ? null : s.dens);
+      s.acc.weighting = even ? 'even' : 'density';
+    },
 
     relaxTargets() {
       const t = centroids(s.seedX, s.seedY, s.acc);

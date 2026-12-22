@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
-  createMosaic, buildGrid, nearestSeed, computeDensity, sampleSeeds,
+  createMosaic, buildGrid, nearestSeed, computeDensity, sampleSeeds, assignLabels, centroids,
 } from './index.js';
+import { presetById, PRESETS } from '../presets.js';
 
 // Small deterministic PRNG so failures reproduce.
 function mulberry32(a) {
@@ -61,21 +62,22 @@ describe('density', () => {
 });
 
 describe('createMosaic', () => {
-  it('relaxes seeds to their cell centroids and reduces spread over steps', () => {
+  it.each([['density', null], ['even', { relax: 'even' }]])('relaxes seeds to their cell centroids and reduces spread over steps (%s)', (weighting, style) => {
     const W = 60, H = 60, m = createMosaic();
-    m.setSource(discImage(W, H), W, H);
+    m.setSource(discImage(W, H), W, H); m.setStyle(style);
     m.updateDensity(); m.resample(80, mulberry32(4)); m.partition(); m.assign();
 
     const t = m.relaxTargets(), { acc } = m.s;
+    expect(acc.weighting).toBe(weighting);
     for (let k = 0; k < 80; k++) if (acc.cnt[k] > 0) {
-      expect(t.x[k]).toBeCloseTo(acc.sumX[k] / acc.cnt[k], 4);
-      expect(t.y[k]).toBeCloseTo(acc.sumY[k] / acc.cnt[k], 4);
+      expect(t.x[k]).toBeCloseTo(acc.sumX[k] / acc.mass[k], 4);
+      expect(t.y[k]).toBeCloseTo(acc.sumY[k] / acc.mass[k], 4);
     }
 
-    // Lloyd's energy (sum of squared distance to own seed) never increases.
+    // Lloyd's energy (sum of squared distance to own seed, weighted like the centroids) never increases.
     const energy = () => {
       let e = 0;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = m.s.label[y * W + x]; e += (m.s.seedX[k] - x) ** 2 + (m.s.seedY[k] - y) ** 2; }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = m.s.label[y * W + x]; e += (style ? 1 : m.s.dens[y * W + x]) * ((m.s.seedX[k] - x) ** 2 + (m.s.seedY[k] - y) ** 2); }
       return e;
     };
     let prev = energy();
@@ -94,5 +96,71 @@ describe('createMosaic', () => {
     const out = m.render({ width: 30, height: 30, data: new Uint8ClampedArray(30 * 30 * 4) });
     expect(out.data[3]).toBe(255);                    // (0, 0) inside
     expect(out.data[(29 * 30 + 29) * 4 + 3]).toBe(0); // bottom-right outside
+  });
+});
+
+describe('density-weighted relaxation', () => {
+  // One Lloyd step's plain cell averages, written out the way the engine did it before weighting.
+  function plainTargets(s) {
+    const n = s.n, sumX = new Float64Array(n), sumY = new Float64Array(n), cnt = new Int32Array(n);
+    for (let y = 0; y < s.H; y++) for (let x = 0; x < s.W; x++) { const k = nearestSeed(s.grid, x, y); sumX[k] += x; sumY[k] += y; cnt[k]++; }
+    const t = { x: s.seedX.slice(), y: s.seedY.slice() };
+    for (let k = 0; k < n; k++) if (cnt[k] > 0) { t.x[k] = sumX[k] / cnt[k]; t.y[k] = sumY[k] / cnt[k]; }
+    return t;
+  }
+  function relaxed(style, steps = 1) {
+    const W = 60, H = 45, m = createMosaic(), pairs = [];
+    m.setSource(discImage(W, H), W, H); m.setStyle(style); m.updateDensity();
+    m.resample(60, mulberry32(8)); m.partition(); m.assign();
+    for (let i = 0; i < steps; i++) {
+      const t = m.relaxTargets(); pairs.push([t, plainTargets(m.s)]);
+      m.s.seedX.set(t.x); m.s.seedY.set(t.y); m.partition(); m.assign();
+    }
+    return pairs;
+  }
+
+  it('moves a hand-worked cell three-quarters of the way toward a pixel weighing 3 to 1', () => {
+    const grid = buildGrid(Float32Array.of(0.5), Float32Array.of(0), 1, 2, 1), label = new Int32Array(2);
+    const seed = [Float32Array.of(0.5), Float32Array.of(0)];
+    const weighted = assignLabels(grid, 2, 1, null, label, Float32Array.of(1, 3));
+    expect([...weighted.mass]).toEqual([4]); expect([...weighted.cnt]).toEqual([2]);
+    expect(centroids(...seed, weighted).x[0]).toBe(0.75);
+    expect(centroids(...seed, assignLabels(grid, 2, 1, null, label)).x[0]).toBe(0.5);
+  });
+
+  it('gives the plain averages when the density is constant', () => {
+    const W = 40, H = 30, n = 25, rand = mulberry32(6);
+    const sx = Float32Array.from({ length: n }, () => rand() * W), sy = Float32Array.from({ length: n }, () => rand() * H);
+    const grid = buildGrid(sx, sy, n, W, H), label = new Int32Array(W * H);
+    const plain = centroids(sx, sy, assignLabels(grid, W, H, null, label));
+    // Powers of two scale exactly, so those match to the last bit.
+    for (const c of [1, 0.25]) expect(centroids(sx, sy, assignLabels(grid, W, H, null, label, new Float32Array(W * H).fill(c)))).toEqual(plain);
+    const other = centroids(sx, sy, assignLabels(grid, W, H, null, label, new Float32Array(W * H).fill(0.37)));
+    for (let k = 0; k < n; k++) { expect(other.x[k]).toBeCloseTo(plain.x[k], 4); expect(other.y[k]).toBeCloseTo(plain.y[k], 4); }
+  });
+
+  it('leaves a seed in place when its cell weighs nothing', () => {
+    const grid = buildGrid(Float32Array.of(0.3), Float32Array.of(0), 1, 2, 1);
+    const acc = assignLabels(grid, 2, 1, null, new Int32Array(2), new Float32Array(2));
+    expect(centroids(Float32Array.of(0.3), Float32Array.of(0), acc).x[0]).toBe(Math.fround(0.3));
+  });
+
+  it('keeps every Honeycomb target bit-identical to the plain average', () => {
+    for (const [target, plain] of relaxed(presetById('honeycomb').style, 5)) expect(target).toEqual(plain);
+  });
+
+  it.each(PRESETS.filter((p) => p.id !== 'honeycomb').map((p) => [p.id, p.style]))('follows the density in %s', (_, style) => {
+    const [[target, plain]] = relaxed(style);
+    expect(target).not.toEqual(plain);
+  });
+
+  it('keeps relaxed seeds inside a selection, even a hollow one', () => {
+    const W = 60, H = 60, m = createMosaic();
+    const mask = Uint8Array.from({ length: W * H }, (_, i) => { const r = Math.hypot(i % W - 30, Math.floor(i / W) - 30); return +(r > 14 && r < 26); });
+    m.setSource(discImage(W, H), W, H); m.setMask(mask); m.updateDensity(); m.resample(12, mulberry32(9)); m.partition(); m.assign();
+    for (let step = 0; step < 20; step++) {
+      const t = m.relaxTargets(); m.s.seedX.set(t.x); m.s.seedY.set(t.y); m.partition(); m.assign();
+      for (let k = 0; k < 12; k++) expect(mask[(t.y[k] | 0) * W + (t.x[k] | 0)]).toBe(1);
+    }
   });
 });
