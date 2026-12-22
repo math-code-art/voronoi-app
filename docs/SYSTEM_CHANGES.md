@@ -7,6 +7,33 @@ wasn't measured.
 
 ---
 
+## December 2026: New fonts, self-hosted
+
+Item C1, part one. Chosen from `docs/qa/typography/specimen.html` (option A).
+
+### Before
+
+Titles used DM Serif Display and reading text used DM Sans, both loaded from Google Fonts. Without internet, or on slow museum Wi-Fi, text fell back to system fonts or appeared late. The thin strokes of the title faded under its gradient.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Titles (portal and Lens) | DM Serif Display 400 | Fraunces 600 |
+| Reading text | DM Sans | Atkinson Hyperlegible Next, designed so letters like I, l and 1 can't be confused |
+| Headings and numbers | IBM Plex Mono | Unchanged |
+| Where fonts come from | Google Fonts, at page load | Bundled with the site |
+
+### Results
+
+The site makes no requests to Google. The Lens loads about 116 KB of fonts, compared with about 102 KB before.
+
+### Not measured
+
+Load time on museum Wi-Fi, and reading at a distance on the exhibit screen.
+
+---
+
 ## December 2026: Live slider frames on slower devices
 
 Branch: `fix/live-drag-frames`. Found while reviewing `350f690` (live Lens controls).
