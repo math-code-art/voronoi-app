@@ -7,6 +7,74 @@ wasn't measured.
 
 ---
 
+## December 2026: A lighter SAM for phones
+
+Item B2, second step.
+
+### Before
+
+Every device ran SlimSAM. Without WebGPU, which phones don't get over plain HTTP, it used the 8-bit version. That download is only 14 MB, but the image encoder grew to 1,628 MB of memory while it read a photo. An iPhone 13 Pro crashed.
+
+### What changed
+
+| Part | Old | New |
+| --- | --- | --- |
+| Phones, tablets, and browsers without WebGPU | SlimSAM, 8-bit or WebGPU | EdgeTAM, a SAM 2 model made for phones, in half precision on the processor (`sam-models.js`) |
+| Computers with WebGPU | SlimSAM | The same |
+| Choosing between the model's outlines | Best score | EdgeTAM only: best score, skipping outlines under 0.5% of the photo when there is a larger one |
+| First two sample photos | About 4460 px, 3.2 MB together | 2048 px, 0.6 MB together |
+| Changing the photo after the page was in the background | On phones, a circle until the next tap | The model loads again by itself, with no new download |
+| Runtime on those devices | The build with WebGPU, 27 MB | The plain build, 14 MB |
+| Crash warning | Could appear by mistake after a quick refresh while the model was loading | Checks again whether the note is still there |
+| Loading percentage | Per file, so it jumped back | For the whole model, so it only goes up |
+
+EdgeTAM always runs on the processor, even where a phone offers WebGPU, so a test over local Wi-Fi runs the same version as the live site.
+
+### Results
+
+Measured in Chrome on an Apple M4, one thread, on the hummingbird photo.
+
+| | SlimSAM 8-bit | EdgeTAM |
+| --- | ---: | ---: |
+| Download | 14 MB | 21 MB |
+| Memory after reading a photo | 1,628 MB | 207–215 MB |
+| Time to read a photo | 6.9 s | 1.9 s |
+
+Reading eight photos in a row kept EdgeTAM at 215 MB. Turning off SlimSAM's memory settings didn't help it (1,638 MB).
+
+Outlines from 24 taps spread over the bird, compared with `bird-mask.json`:
+
+| | Mean overlap | Whole bird found (overlap above 0.7) |
+| --- | ---: | ---: |
+| SlimSAM with WebGPU (computers) | 0.886 | 22 of 24 |
+| EdgeTAM, best score | 0.852 | 22 of 24 |
+| EdgeTAM, skipping scraps | 0.893 | 23 of 24 |
+
+That mask was itself made with SlimSAM, and the 0.5% limit was chosen on these same photos, so treat the scores as close rather than as a win.
+
+**The first try still crashed.** On Winxon's iPhone 13 Pro (21 December) it selected three objects, then the page restarted. The table above is the model's own memory in Chrome, and it missed the real problem. The library downloads a 27 MB runtime with WebGPU support even when the model runs on the processor, and Safari's engine used gigabytes just compiling it. Phones now get the plain 14 MB build of the same version (`plainRuntime`).
+
+Measured in Safari's engine on a Mac (WebKit, macOS 26), as the memory of the whole page:
+
+| | WebGPU runtime | Plain runtime |
+| --- | ---: | ---: |
+| Before the first tap | 211 MB | 252 MB |
+| After one selection | 2,217 MB | 667 MB |
+| After six selections | 4,822 MB, still growing | about 630 MB, steady |
+| Model alone, after loading | 990 MB | 339 MB |
+| Time to read a photo, model alone | 4.7 s | 1.9 s |
+| Runtime download, compressed | 5.5 MB | 2.7 MB |
+
+With the plain runtime, the page stayed between 580 and 670 MB through nine selections and three photos. Two rounds of trips to the Tutorial and back didn't raise it.
+
+**Confirmed on the same iPhone 13 Pro** (21 December), including fast repeated taps.
+
+### Not measured
+
+Older phones, such as the iPhone 12 base model, and any Android phone. Memory on the iPhone itself. SlimSAM with WebGPU in Safari on a computer, which still needs the larger runtime. On a computer that lists WebGPU but can't start it, the light model takes over; that check ran in a test, not on such a computer.
+
+---
+
 ## December 2026: Picture switch, button explanations and Download
 
 Items D2, D3 and D4.

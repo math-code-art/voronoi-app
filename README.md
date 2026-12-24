@@ -59,10 +59,10 @@ and check both. A version tag (`v*`) publishes the site through `.github/workflo
 | --- | --- | --- |
 | `src/pages/index.astro` | **Lens** page: Adaptive Sampling and SAM tabs | Winxon |
 | `src/components/VoronoiMosaicDemo.astro` | Density → sampling → Voronoi → Lloyd pipeline (whole image) | Winxon |
-| `src/components/SamMosaicDemo.astro` | Same pipeline restricted to SlimSAM object masks | Winxon |
+| `src/components/SamMosaicDemo.astro` | Same pipeline restricted to the objects SAM selects | Winxon |
 | `src/lib/voronoi/` | The engine both tabs share: density, sampling, cells, Lloyd relaxation, drawing | Winxon |
 | `src/components/workers/mosaic.worker.js` | Paints moving frames and the sharp 2048 px copy off the main thread | Winxon |
-| `src/components/workers/sam.worker.js` | SlimSAM in a Web Worker (transformers.js, WebGPU→WASM) | Winxon |
+| `src/components/workers/sam.worker.js` | SAM in a Web Worker (transformers.js): SlimSAM with WebGPU, EdgeTAM on phones | Winxon |
 | `src/pages/tutorial.astro` | **Tutorial** page: the current Lens execution, real artifacts and optional mathematics | Chenchen |
 | `src/styles/global.css` | Design tokens, including the UCLA blue/gold palette | — |
 
@@ -75,8 +75,9 @@ for artifact provenance, QA, storage/reload limits and preview status.
 Everything runs client-side. Images never leave the browser.
 
 The first time someone opens the SAM tab, the browser downloads the selection model from
-Hugging Face: about **40 MB** with WebGPU, or about **14 MB** without it. It also downloads
-about 5 MB of code from jsDelivr to run the model. The browser normally keeps both for next time.
+Hugging Face: about **40 MB** on computers with WebGPU, or about **21 MB** on phones, tablets
+and other browsers. It also downloads
+3 to 6 MB of code from jsDelivr to run the model. The browser normally keeps both for next time.
 
 ## Color palette
 

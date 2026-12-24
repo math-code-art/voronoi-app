@@ -81,7 +81,7 @@ Goal: an installation, not just a page. Pick 1–2 of these for August 2027 depe
 | --- | --- |
 | Oct – Nov 2026 ✅ | Repo live, shared engine, animated relaxation, style presets, Tutorial connected to the Lens, guided tour, light/dark toggle, mosaic painting in a worker (2048 px), portal, Lens revamp phases 1–3, sharper Tutorial, accessibility pass |
 | Nov – Dec 2026 | ✅ Meeting fixes (see [MEETING_TASKS.md](MEETING_TASKS.md)): American English, privacy line, Show points under the picture, clearer adaptive defaults, controls beside the picture, density color bar. **Version 0.1.0:** weighted Lloyd, new fonts, a first phone check, then open the repo and host it on GitHub Pages. **30 Dec: museum visit** |
-| Jan 2027 | Meetings restart in the week of 19 or 26 Jan. The Mosaic / Original / Density switch, smoothing slider and a lighter SAM for phones. Fonts, Tutorial wording, accessibility prompt and VoiceOver test, color-blind check; simplify Tutorial steps 1–2; kiosk mode; camera snapshot |
+| Jan 2027 | Meetings restart in the week of 19 or 26 Jan. The Mosaic / Original / Density switch, and smoothing slider. Fonts, Tutorial wording, accessibility prompt and VoiceOver test, color-blind check; simplify Tutorial steps 1–2; kiosk mode; camera snapshot |
 | Feb – Mar 2027 | Cleaner SAM selections; nature gallery + spot-the-pattern game; paused layout items (phone/tablet/desktop) |
 | Mar – Apr 2027 | Finish the UI revamp phases. Accessibility review with real assistive technology. **v1 freeze (April).** Test on museum hardware, choose v2 stretch item(s) |
 | May – Jul 2027 | v2 stretch build, content proofreading, museum review |

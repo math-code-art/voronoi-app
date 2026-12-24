@@ -28,8 +28,8 @@ The first public version. It grew out of the demo on the
 - The Segment Anything (SAM) tab turns only the object you tap into a mosaic. The rest stays a photo.
 - Select one object at a time, or turn on Select multiple.
 - Choose a position with the keyboard instead of tapping.
-- The first visit to this tab downloads the selection model: about 40 MB with WebGPU, or about
-  14 MB without it. About 5 MB of code to run the model is downloaded too.
+- The first visit to this tab downloads the selection model: about 40 MB on computers with WebGPU,
+  or a lighter one of about 21 MB on phones, tablets and other browsers. The code to run it is another 3 to 6 MB.
 - On phones, the model downloads only when you first select something. If it probably crashed the last
   time, the site says so and lets you try anyway.
 
@@ -62,6 +62,6 @@ The first public version. It grew out of the demo on the
 
 ### Known limits
 
-- Selecting objects is slow on some devices and has crashed at least one phone.
+- Selecting objects works on an iPhone 13 Pro. Older iPhones and Android phones haven't been tried yet.
 - The site hasn't been fully tested on phones, on museum hardware or with a screen reader.
 - The first visit needs the internet, and so does the first use of the SAM tab.

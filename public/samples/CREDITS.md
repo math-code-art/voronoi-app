@@ -17,13 +17,19 @@ confirmed by Winxon on December 21, 2026. The page address of each photo wasn't 
 
 Every file in this folder is published with the site, even one that no page shows.
 
-## Selection model
+The first two SAM samples were made smaller, to 2048 pixels on the long side.
 
-The SAM tab uses **SlimSAM**, in the version prepared for browsers as
+## Selection models
+
+On computers with WebGPU, the SAM tab uses **SlimSAM**, in the version prepared for browsers as
 [`Xenova/slimsam-77-uniform`](https://huggingface.co/Xenova/slimsam-77-uniform). It is based on
 [`nielsr/slimsam-77-uniform`](https://huggingface.co/nielsr/slimsam-77-uniform).
-License: [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0), as stated on its model page.
-The browser downloads it from Hugging Face. It isn't stored in this repository.
+On phones, tablets and browsers without WebGPU, it uses **EdgeTAM**, as
+[`onnx-community/EdgeTAM-ONNX`](https://huggingface.co/onnx-community/EdgeTAM-ONNX). It is based on
+[`yonigozlan/EdgeTAM-hf`](https://huggingface.co/yonigozlan/EdgeTAM-hf).
+
+License for both: [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0), as stated on their model pages.
+The browser downloads them from Hugging Face. They aren't stored in this repository.
 
 ## Fonts
 
