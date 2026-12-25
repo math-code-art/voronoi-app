@@ -1,10 +1,12 @@
 # Accessibility and interaction review
 
-Review date: 2026-11-20. Development branch: `feat/tutorial-progress-shared-background`, based on `0b1e682`. WCAG 2.2 AA is the target; this report is **not a certification or a claim of complete conformance**. No commit, push, merge, deployment, or modification of main was performed.
+Review date: 2026-11-20. WCAG 2.2 AA is the target; this report is **not a certification or a claim of complete conformance**. The work is on `main` (`41031c2`). Test counts and measurements are from the review date, and features added since then haven't been reviewed.
+
+The raw results and screenshots in `output/playwright/` stayed on the reviewer's computer and aren't in this repository.
 
 ## A. Baseline audit
 
-The audit covered Lens and Tutorial before editing. Local evidence is in `output/playwright/accessibility/before.json`: visible labels, accessible-name sources, roles, tab order, and measured control rectangles for four views. These are browser/DOM observations, not claims about physical screen-reader output.
+The audit covered Lens and Tutorial before editing. The audit recorded visible labels, accessible-name sources, roles, tab order, and measured control rectangles for four views. These are browser/DOM observations, not claims about physical screen-reader output.
 
 Highest priority barriers:
 
@@ -24,7 +26,7 @@ Control inventory and disposition:
 | VoroLens, Lens, Tutorial, Return to Lens | Native links; current-page state | Tab/Enter; added skip destination | Navigation links about 44px; preserved responsive header, now wraps |
 | Theme | Existing button announces current/next theme | Enter/Space; visible ring | 44 × 44; surface/text now change together |
 | Adaptive Sampling / Segment Anything | Native tab buttons with selected state | Manual activation; arrows/Home/End focus; Enter/Space selects | Minimum 44px height; selected underline supplements gold |
-| Upload image / Upload Custom Image | Existing labelled file inputs | Native file chooser; focus ring on visible label | 44px visible label, native input remains accessible |
+| Upload image / Upload Custom Image | Existing labeled file inputs | Native file chooser; focus ring on visible label | 44px visible label, native input remains accessible |
 | Style: Mosaic, Stained glass, Tiles, Low-poly, Honeycomb | Existing native radio fieldset | Native radio arrows; visible label focus | Minimum 44px; selected underline; original hints retained |
 | Measurement detail, brightness/edge weights, Points | Native select/ranges with labels, bounds, values, help | Native arrows; no computation on focus | Minimum 44px target height; output associated separately |
 | Grow, Relax ×1, Breathe/Pause, Resample, Show points | Existing native buttons/checkbox and pressed states | Existing activation preserved | 44px controls/labels; selected-hover contrast corrected |
@@ -33,10 +35,10 @@ Control inventory and disposition:
 | Tutorial stages, Previous / Next, Top | Native buttons; current-step/progress state | Existing stage arrows/Home/End preserved; boundary focus stays in navigation | 44px minimum; arrows move 3px; labels stay still |
 | Light / Edges, point and color comparisons | Existing pressed buttons | Native activation; cancel outdated speech | Existing settings and data preserved; underline supplements color |
 | Explore the math, comparison parts, Describe this view | Native disclosures | Native Enter/Space; logical following content | Enlarged text wraps; disclosure indicators fit |
-| Listen, Pause/Resume, Stop, Replay, detailed math, speed | Labelled button group, native select, concise status | Native activation; disappearing playback controls return focus to Listen | 44px minimum; compact options disclosure |
+| Listen, Pause/Resume, Stop, Replay, detailed math, speed | Labeled button group, native select, concise status | Native activation; disappearing playback controls return focus to Listen | 44px minimum; compact options disclosure |
 | Open this view / Close, Saved data / Close / Clear | Native modal dialogs | Escape, initial safe Close focus, opener restoration | Existing scrollable image; safe-area and mobile checks |
 | Download, tour, organization link | Existing native controls | Existing behavior preserved | Tour close is 44px; existing tour tests retained |
-| Motion | Native labelled select | Tab/arrows; immediate preference update | Follow device / Reduced / On, wrapping footer |
+| Motion | Native labeled select | Tab/arrows; immediate preference update | Follow device / Reduced / On, wrapping footer |
 
 ## B. Improved interactions
 
@@ -114,7 +116,7 @@ The default follows the OS. Footer Motion → Reduced pauses background motion a
 - **35 interaction assertions** passed, including supported/missing speech APIs, valid replacement-result cancellation, error/replay recovery, repeated Play, page hide, focus return and no autoplay. Browser assertions exercise actual skip/tab/range activation, selected states, native disclosure state, step focus, dialog focus, dynamic math semantics, speech lifecycle/cancellation/fallback, reduced motion, and unchanged computation fingerprints.
 - Native speech API presence was probed separately. Chromium exposed both native APIs but returned an empty initial voice list. Playback lifecycle tests use controlled engine/utterance doubles and do not establish audible voice quality.
 
-Local evidence (ignored generated output): `before.json`, `after.json`, `interactions.json`, `readability.json`, `responsive.json`, `production.json`, `scope-verification.json` and screenshots under `output/playwright/accessibility/`. Re-run saved scripts through that folder’s `run.py`; the development server uses port 4380 and production preview 4381. The Vitest coverage is committed-source-ready in `src/lib/trace/accessibility.test.js`; generated QA artifacts are not a runtime dependency.
+The tests that run with the project are in `src/lib/trace/accessibility.test.js`.
 
 ## L. Browser QA
 
@@ -132,7 +134,7 @@ No physical VoiceOver + Safari (macOS/iOS), NVDA + Chrome/Firefox, or other huma
 ## N. Remaining barriers and limits
 
 - Subject-level descriptions of arbitrary uploaded photos are not generated. SAM’s position inputs provide equivalent prompt execution, but identifying the intended object nonvisually still needs a useful image description or human assistance.
-- Mathematical alternatives use reviewed labelled math roles; structural expression navigation is a future enhancement requiring real AT validation.
+- Mathematical alternatives use reviewed labeled math roles; structural expression navigation is a future enhancement requiring real AT validation.
 - Native voice availability, gesture restrictions, pause behavior and long playback need physical iOS/Android/Safari/Firefox review. Resume can repeat a sentence where native pause is unavailable. Speech cancellation is owned by this Tutorial; this feature does not coordinate with unrelated speech from other pages/apps.
 - Canvas/gradient contrast, forced-colors perception, all individual style outputs, actual browser zoom, first-visit tour/portal with AT and exhibition noise conditions still need human review.
 - Overlay reveal is intentionally limited to recorded sets at most 1200; the existing points stage remains available for all supported saved results.
@@ -167,7 +169,7 @@ Added:
 ## P. Human review before exhibition
 
 1. With VoiceOver/Safari and NVDA, traverse headings/landmarks, upload, styles, tabs, sliders, SAM position inputs, stage changes and native disclosures. Confirm visible labels match announced names and focus is never obscured.
-2. Review each equation’s spoken interpretation and labelled math with a mathematics educator and screen-reader user; assess need for structural MathML.
+2. Review each equation’s spoken interpretation and labeled math with a mathematics educator and screen-reader user; assess need for structural MathML.
 3. On physical iPhone/iPad/Android, listen to short and detailed narration, pause/resume/stop/replay, change steps/results rapidly, switch apps and navigate away. Confirm silence on arrival/reload and acceptable English voice fallback.
 4. Test actual 200% browser/OS text enlargement, narrow reflow, high-contrast/forced-colors modes and touch targets. Confirm reduced background behavior before and after navigation.
 5. Ask a first-time visitor to make a result, explore it, listen/stop, open math and return to Lens. Include nonvisual users and evaluate photo descriptions and SAM prompt discoverability.
@@ -178,11 +180,11 @@ Baseline SHA-256 comparison confirms **18 critical source files unchanged**, inc
 
 Browser fingerprints cover source/features/density/CDF, selection, parameters/style, initial/current sites, geometry/colors, original/region/final pixels. They remain identical through narration, reveal, responsive layout, themes and motion preference changes. The real SAM workflow and restoration pass. New reveal/narration tests assert no random-number consumption or trace mutation. The generated worker names/hashes remain `mosaic.worker-BhnyZiS4`, `sam.worker-C2l8Co5Z`, `tutorial-processing.worker-BMf-S79H` and `checkpoint.worker-CW3ILfjL`.
 
-No mathematical output change is intended or observed. `main` remains `0b1e682215b0d08eb43a8d9dea134e9df7e4497d`.
+No mathematical output change is intended or observed.
 
 ## Reference guidance
 
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/): accessibility target and review criteria.
 - [WAI-ARIA APG tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/): tab/panel relationships and keyboard focus model.
-- [WAI-ARIA APG slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/): labelled values and native keyboard behavior.
+- [WAI-ARIA APG slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/): labeled values and native keyboard behavior.
 - [MDN SpeechSynthesis](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis): native synthesis, voice discovery and lifecycle APIs.

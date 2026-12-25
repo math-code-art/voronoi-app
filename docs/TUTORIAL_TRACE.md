@@ -1,7 +1,11 @@
 # Tutorial computation milestone
 
-Implemented on `feat/learn-tutorial`, based on `5df887a` (also the fetched local/remote
-main baseline). Work is uncommitted. No merge, commit, push or deployment was made.
+How the Tutorial gets the visitor's own Lens result. First built in November 2026 and now on `main`.
+
+> **What changed since:** the design below still holds, but some numbers were measured on the first version.
+> The working grid is now 440 px by default, or 220 px, and Tutorial photos are shown at up to 1024 px. Relaxing
+> is weighted by the density, except in Honeycomb. A saved result now reopens in the Lens too. See
+> [SYSTEM_CHANGES.md](SYSTEM_CHANGES.md).
 
 ## Architecture and ownership
 
@@ -50,7 +54,7 @@ adapter publishes the resulting coherent frame, coalesced to 100 ms.
 | Probability view | Differences of the actual Float32 CDF; rounded stored increments, displayed relative to their maximum |
 | Sampled realization | Exact arrays returned by `sampleSeeds`, retained before any relaxation |
 | Current positions | Exact arrays used by the displayed render, distinct from the initial random draw |
-| Output ownership | Labels written during the existing renderer's nearest-site loop, at output pixel centres |
+| Output ownership | Labels written during the existing renderer's nearest-site loop, at output pixel centers |
 | Delaunay | Indices/coordinates captured from the existing `new Delaunay(pts)` call only |
 | Source/styled RGB | Existing `sampleSeedColors` and `styleColors` outputs |
 | Lloyd history | Actual start/target/completed positions from motion; last eight completed iterations plus any pending target set |
@@ -137,19 +141,14 @@ a new identity. Saved-load completion cannot replace a newly live workspace.
 Only one snapshot per adapter revision and one current shared result are retained;
 there is one Tutorial display canvas, not a cache of every step. Current engine
 artifacts reuse output buffers. Iteration history is capped at eight. Images/maps
-are limited by the existing 220-pixel working long side and 512-pixel output long
-side. The optional IndexedDB cache holds the latest result per tab (last four tabs,
-24-hour expiry checked on read and pruned on write). sessionStorage holds only a
-small tab ID, never images. No heavy dependencies were added.
+are limited by the working long side (440 or 220 pixels) and the 512-pixel output long
+side. The browser's IndexedDB keeps one saved result, up to 64 MB. sessionStorage holds
+only which Tutorial step was open, never images. No heavy dependencies were added.
 
-**Hard reload limitation:** ordinary Lens ↔ Tutorial links and history preserve the
-live uploaded image, controls and worker. A hard reload ends those private closures.
-Tutorial can restore the same saved artifact snapshot and labels it “Saved result”;
-it cannot restore the live Lens controls, original full-resolution upload or model
-embeddings. Returning then starts a new Lens workspace. Storage denial/quota failure
-leaves normal in-memory navigation functional; a new tab has no current computation.
-This milestone does not silently substitute an example or claim a saved frame is live.
-A full editable workspace checkpoint is a separate follow-up.
+**After a reload:** the saved result, its settings and the original photo are restored in both
+the Lens and the Tutorial, with motion paused. The SAM model's own working data isn't saved.
+If the browser blocks storage or it is full, moving between the two pages still works, but a
+reload starts over. The Tutorial never shows an example in place of a missing result.
 
 All views preserve the existing processing frame with a width-100%, height-auto
 canvas. Portrait/tall/square/landscape/wide images are displayed in full without
@@ -165,7 +164,7 @@ Lens frame instead of changing a teammate's resizing behavior.
 tests). `npm run build`: passed. No new dependencies or test runner changes.
 
 The trace tests compute actual fixtures to verify image/parameter/site identity,
-owned snapshots, density/CDF provenance, renderer pixel-centre labels, masks,
+owned snapshots, density/CDF provenance, renderer pixel-center labels, masks,
 transparent outside-region compositing, style-specific step inclusion, absent
 unexecuted algorithms, stale-source/generation rejection, stale saved-load rejection,
 new-result render guards, no additional RNG draws, five aspect-ratio mappings,
@@ -194,34 +193,26 @@ identical to the original (excluding visible prompt rings). Direct-entry empty s
 first Lens initialization, Back/Forward and saved-only reload were also checked.
 Production-build smoke checks are recorded with the evidence.
 
-Screenshots and machine-readable measurements are in `docs/qa/tutorial/`.
-Dev-tool overlays were hidden only for development screenshots; the production
+The screenshots and raw measurements were removed from the repository in December 2026.
+They are still in the git history, under `docs/qa/tutorial/`. Dev-tool overlays were hidden only for development screenshots; the production
 build contains no Astro development toolbar. Existing shared Lens control sizes and
 the shared site navigation were not redesigned.
 
-## Preview and next milestone
+## Possible next step
 
-No public HTTPS preview was created or verified for this uncommitted work. The only
-repository workflow, `.github/workflows/build.yml`, runs tests/build for PRs and main
-pushes; it has no preview deployment. Local dev/preview ports are loopback-only and
-are **not phone-accessible links**. Next action requires separate authorization to
-commit/push this feature branch and configure/use a team-approved non-production
-HTTPS preview host; production main must remain untouched. No URL is invented here.
-
-Next animation milestone: a read-only scrubber through the retained completed Lloyd
-positions/actual centroid vectors, clearly separating executed iterations from visual
-interpolation. Capture bounded geometry/output keyframes in Lens before promising
-an animated cell evolution; do not recompute a second Tutorial partition. Also add
-real device Safari QA and an explicit full-workspace reload checkpoint if required.
+A slider through the recorded relaxing steps, showing the positions that were really computed
+and marking anything drawn in between. The Tutorial must not compute a second set of cells.
 
 ## File inventory
+
+Files added or changed by the first version:
 
 New source: `src/components/tutorial/ComputationTutorial.astro` and
 `src/lib/trace/{engine,session,lens-bridge,steps,visuals,tutorial-client,trace.test}.js`.
 Modified source: `src/components/{VoronoiMosaicDemo,SamMosaicDemo}.astro`,
 `src/components/workers/sam.worker.js`, `src/lib/voronoi/{index,render,styles}.js`,
 `src/lib/motion.js`, `src/layouts/Layout.astro`, `src/pages/{index,tutorial}.astro`.
-Documentation: this report, `docs/qa/tutorial/` evidence, `README.md`,
+Documentation: this report, `README.md`,
 `docs/ROADMAP.md`, and the historical `src/components/learn/INTEGRATION.md` notice.
 The theme, dependency manifests/lockfile, redirect configuration, CI workflow and
 core field/sampling/partition/Lloyd definitions match their baseline hashes.
