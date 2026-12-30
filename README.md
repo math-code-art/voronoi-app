@@ -37,8 +37,8 @@ npm run preview    # serves dist/ at http://localhost:4321
 URL. On an iPhone connected to the same Wi-Fi, open that printed URL, make a Lens
 result, then choose Tutorial. Keep the development server running; images and
 workspace state stay within each device's browser. This is local development, not
-a public deployment. Phones can't use WebGPU on this plain `http://` address, so SAM
-behaves differently there than it will on the live site.
+a public deployment. Phones use the same SAM model there as on the
+live site, but the share sheet for Download needs `https://`, so it won't open.
 
 ## Build for a path
 
@@ -68,9 +68,9 @@ and check both. A version tag (`v*`) publishes the site through `.github/workflo
 
 The two pages are **Lens** (`/`) and **Tutorial** (`/tutorial`). Legacy `/learn` URLs
 redirect to Tutorial. `src/components/tutorial/` and `src/lib/trace/` display the actual
-Lens computation without resampling. The previous `src/components/learn/` sample study
-is preserved as historical work. See [the trace implementation report](docs/TUTORIAL_TRACE.md)
-for artifact provenance, QA, storage/reload limits and preview status.
+Lens computation without resampling. The older `src/components/learn/` study
+isn't used by any page. See [the trace implementation report](docs/TUTORIAL_TRACE.md)
+for where each picture comes from, how it was tested, and storage limits.
 
 Everything runs client-side. Images never leave the browser.
 
